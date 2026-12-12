@@ -1042,13 +1042,16 @@ function openApp() {
   $('lock').hidden = true; $('app').hidden = false; restoreQ(); render(); sessTouch();
   setTimeout(() => checkVer(true), 3000);
 }
+// Setelah PIN, aplikasi langsung membuka Catat cepat (sekali per pembukaan halaman); ✕ menuju Beranda.
+let autoQ = false;
+function autoQuick() { if (autoQ || quickMode) return; autoQ = true; setTimeout(() => { if (D && D.quickUrl) openQuick(false); }, 0); }
 async function enter() {
   const c = cacheGet();
-  if (!c) { D = await call('load'); fWho = D.who || 'all'; openApp(); return; }
+  if (!c) { D = await call('load'); fWho = D.who || 'all'; openApp(); autoQuick(); return; }
   D = c; if (D.today < localDay()) D.today = localDay();
   // Awalnya masing-masing melihat pengeluaran sendiri; tombol Semua tetap ada.
   fWho = D.who || 'all';
-  openApp(); refresh();
+  openApp(); refresh(); autoQuick();
 }
 // Kunci di tempat: location.reload() di dalam iframe Apps Script menghasilkan layar putih.
 function lockNow(msg) {
