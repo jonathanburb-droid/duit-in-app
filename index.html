@@ -10,11 +10,25 @@ window.EXEC_URL = "https://script.google.com/macros/s/AKfycbywnkNAGaHZYHkWj085pL
 window.google = { script: { run: (function mk(ok, bad) {
   return { withSuccessHandler: f => mk(f, bad), withFailureHandler: f => mk(ok, f),
     api: (pin, action, p) => {
+      const body = JSON.stringify({ pin, action, p }), fin = (e, r) => { if (e) bad && bad(e); else ok && ok(r); };
+      const q = encodeURIComponent(body);
+      // Jalur utama: tag script (JSONP), tanpa CORS. Kiriman besar (URL terlalu panjang) lewat fetch POST.
+      if (q.length < 6000) {
+        const cb = 'jp' + Math.random().toString(36).slice(2), s = document.createElement('script');
+        let done = false;
+        const end = (e, r) => { if (done) return; done = true; clearTimeout(t); delete window[cb]; s.remove(); if (e) fin(e); else if (!r || !r.ok) fin(new Error(r && r.e || 'Gagal')); else fin(null, r.r); };
+        const t = setTimeout(() => end(new Error('Koneksi timeout')), 45000);
+        window[cb] = r => end(null, r);
+        s.onerror = () => end(new Error('Koneksi gagal'));
+        s.src = window.EXEC_URL + '?cb=' + cb + '&d=' + q;
+        document.head.appendChild(s);
+        return;
+      }
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
-      fetch(window.EXEC_URL, { method: 'POST', body: JSON.stringify({ pin, action, p }), signal: ctl.signal })
+      fetch(window.EXEC_URL, { method: 'POST', body, signal: ctl.signal })
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(j => { if (!j || !j.ok) throw new Error(j && j.e || 'Gagal'); return j.r; })
-        .then(r => ok && ok(r), e => bad && bad(e.name === 'AbortError' ? new Error('Koneksi timeout') : e))
+        .then(r => fin(null, r), e => fin(e.name === 'AbortError' ? new Error('Koneksi timeout') : new Error('Koneksi gagal')))
         .finally(() => clearTimeout(t));
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
