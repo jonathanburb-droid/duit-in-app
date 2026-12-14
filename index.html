@@ -46,7 +46,11 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 // Tema dipasang sebelum halaman tampil supaya tidak berkedip terang dulu.
 var THEME = 'auto';
 try { THEME = localStorage.getItem('duit-theme') || 'auto'; } catch (e) {}
-document.documentElement.dataset.theme = THEME === 'dark' || (THEME === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+// Otomatis = ikut browser; bila 'Gelap otomatis malam' menyala, jam 18.00 sampai 06.00 selalu gelap (browser tertentu tidak melaporkan mode gelap HP).
+var NIGHT = false; try { NIGHT = localStorage.getItem('duit-night') === '1'; } catch (e) {}
+var isNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6; };
+var wantDark = () => THEME === 'dark' || (THEME === 'auto' && (matchMedia('(prefers-color-scheme: dark)').matches || (NIGHT && isNight())));
+document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
 </script>
 <style>
   :root {
@@ -3547,6 +3551,8 @@ ${sec('12 bulan ke depan', 'Kapasitas tabungan', eyeBtn())}
       uang: box(`      <div class="crow"><div class="grow"><b>Pembayaran</b><span>${esc([...(D.rek || []).filter(r => !r.arsip).map(r => metLbl(r.name)), ...(D.cards || []).map(metLbl)].join(', ') || 'Rekening, e-wallet, kartu kredit')}</span></div><button class="btn small" data-act="paymgr">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bayar default ${esc(nameOf(D.who))}</b><span>${esc(D.bayar || 'Otomatis (KrisFlyer)')} · pilihan awal saat mencatat</span></div><button class="btn small" data-act="bayar">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Kategori</b><span>${(D.catx || []).filter(x => !x.h).length ? (D.catx || []).filter(x => !x.h).map(x => x.e + ' ' + esc(x.n)).join(', ') : 'Tambah kategori pengeluaran sendiri'}</span></div><button class="btn small" data-act="cats">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Cadangan tahunan</b><span>${(D.cad || []).length ? D.cad.length + ' biaya setahun sekali' : 'PBB, pajak kendaraan, asuransi'}</span></div><button class="btn small" data-act="cad">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bagi bonus/THR</b><span>${D.bonus ? D.bonus.tujuan + '% tujuan · ' + D.bonus.cadangan + '% cadangan · ' + D.bonus.bebas + '% bebas' : ''}</span></div></div>`, `      <div class="crow"><div class="grow"><b>Tagihan rumah</b><span>IPL, listrik, gaji ART, SPP, tanggal jatuh tempo</span></div><button class="btn small" data-act="bills">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Anak</b><span>${esc((D.kids || []).join(', ') || 'Untuk biaya sekolah dan les per anak')}</span></div><button class="btn small" data-act="kids">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Proyek rumah</b><span>${projActive().length ? projActive().length + ' berjalan' : 'Renovasi dengan anggaran & termin tukang'}</span></div><button class="btn small" data-proj="new">Tambah</button></div>`, `      <div class="crow"><div class="grow"><b>Pengingat dokumen & servis</b><span>${(D.ingat || []).length ? D.ingat.length + ' pengingat' : 'STNK, PBB, servis AC, filter air'}</span></div><button class="btn small" data-act="ingat">Atur</button></div>`),
       app: box(`      <div class="crow"><div class="grow"><b>Tampilan</b><span>Otomatis mengikuti setelan HP</span></div></div>
       <div class="seg" role="group" aria-label="Tema" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px">${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([k, l]) => `<button data-theme-set="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div>
+      ${THEME === 'auto' ? `<div class="crow"><div class="grow"><b>Gelap otomatis malam</b><span>Jam 18.00 sampai 06.00 tampil gelap, walau browser tidak melaporkan mode gelap HP</span></div></div>
+      <div class="seg" role="group" aria-label="Gelap otomatis malam" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${(NIGHT ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
       <div class="crow"><div class="grow"><b>Urutan tampilan</b><span>Atur sendiri, sama untuk ${esc(nameOf('suami'))} dan ${esc(nameOf('istri'))}</span></div></div>
       <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
       data: box(`      <div class="crow"><div class="grow"><b>Kunci otomatis</b><span>Terkunci kalau tidak disentuh atau ditinggal selama ini. Berlaku di HP ini saja</span></div></div>
@@ -4139,13 +4145,14 @@ function tint() {
   if (D.goals && D.goals.length) st.setProperty('--tB', rgba(GTINT[gi % 3]));
 }
 function applyTheme() {
-  const dark = THEME === 'dark' || (THEME === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark = wantDark();
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('meta[name=theme-color]').content = dark ? '#0E1120' : '#EEF0FA';
   document.querySelectorAll('[data-themebtn]').forEach(tb => { tb.firstElementChild.textContent = dark ? '☀️' : '🌙'; tb.setAttribute('aria-label', dark ? 'Ganti ke tampilan terang' : 'Ganti ke tampilan gelap'); });
   tint();
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (THEME === 'auto') applyTheme(); });
+setInterval(() => { if (THEME === 'auto' && NIGHT && (document.documentElement.dataset.theme === 'dark') !== wantDark()) applyTheme(); }, 60000);
 applyTheme();
 function txEdit(t) { if (t) t.type === 'Bayar' ? paySheet(t.cat, t) : t.type === 'Pinjaman' ? pjSheet(t.cat, t) : addSheet(t.type, t); }
 function txDel(t) {
@@ -4186,6 +4193,7 @@ document.addEventListener('click', e => {
   if (b.dataset.atab) { aTab = b.dataset.atab; return render(); }
   if (b.dataset.tab) { const [g, k] = b.dataset.tab.split(':'); return setTab(g, k); }
   if (b.dataset.idle) { try { localStorage.setItem('duit-idle', b.dataset.idle); } catch (x) {} lastAct = Date.now(); toast('Kunci otomatis ' + b.dataset.idle + ' menit'); return render(); }
+  if (b.dataset.night) { NIGHT = b.dataset.night === '1'; try { localStorage.setItem('duit-night', b.dataset.night); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.themeSet) { THEME = b.dataset.themeSet; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.fcat) return openCats(b.dataset.fcat.split('|'));
   if (b.dataset.tfdel) { TF[b.dataset.tfdel] = TF[b.dataset.tfdel].filter(v => v !== b.dataset.v2); return render(); }
