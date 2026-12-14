@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(r, { ignoreSearch: own });
     if (font && hit) return hit;
-    try { const n = await fetch(r); if (n.ok || n.type === 'opaque') c.put(own ? new Request(u.pathname === '/' || u.pathname.endsWith('/') ? './' : r) : r, n.clone()); return n; }
+    try { const n = await fetch(r, own ? { cache: 'no-cache' } : undefined); if (n.ok || n.type === 'opaque') c.put(own ? new Request(u.pathname === '/' || u.pathname.endsWith('/') ? './' : r) : r, n.clone()); return n; }
     catch (err) { if (hit) return hit; if (r.mode === 'navigate') return c.match('index.html'); throw err; }
   }));
 });
