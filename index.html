@@ -513,10 +513,13 @@ document.documentElement.dataset.theme = THEME === 'dark' || (THEME === 'auto' &
   .qopen:not([href]) { opacity: .5; pointer-events: none; }
   .qfab { position: fixed; z-index: 9; right: 12px; bottom: calc(96px + var(--lift) + env(safe-area-inset-bottom)); width: 44px; height: 44px; border: 0; border-radius: 16px; background: var(--accent); color: #fff; font-size: 22px; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
   body.kb .qfab { display: none; }
+  #qWho { white-space: nowrap; } @media (max-width: 360px) { #qWho { font-size: 11px; padding-left: 8px; padding-right: 8px; } }
+  body:not(.qov) #qLock, body.mini #lockTop { display: none; }
+  @media (max-width: 340px) { body:not(.mini) #app header #themeBtn { display: none; } }
+  .lock-theme { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2; }
   .qask { padding: 12px 0; border-top: 1px solid var(--line); } .qask > b, .qask > .legend { display: block; margin-bottom: 6px; }
   .qask .qchips { flex-wrap: wrap; overflow: visible; }
   .qback { bottom: calc(20px + env(safe-area-inset-bottom)); background: var(--card); color: var(--ink); border: 1px solid var(--line); }
-  body.qov #quick [data-qtheme] { display: none; }
   body.qov #quick .brand { white-space: nowrap; }
   .qopen { display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); margin-top: 18px; }
 
@@ -613,7 +616,7 @@ document.documentElement.dataset.theme = THEME === 'dark' || (THEME === 'auto' &
   body.mini nav .bar-in { transform: scale(.86); transform-origin: center bottom; }
   body.mini .mrow .month { transform: scale(.8); }
   @media (max-width: 360px) { body.mini #themeBtn { display: none; } }
-  @media (max-width: 360px) { body:not(.mini) #app header .icon-btn { width: 38px; height: 38px; } body:not(.mini) #app header .head-r { gap: 5px; } #app header .brand { font-size: 20px; white-space: nowrap; } }
+  @media (max-width: 420px) { body:not(.mini) #app header .icon-btn { width: 38px; height: 38px; } body:not(.mini) #app header .head-r { gap: 5px; } #app header .brand { font-size: 20px; white-space: nowrap; } }
   #eyeTop svg { width: 20px; height: 20px; } #eyeTop[aria-pressed="true"] { color: var(--accent); }
   #qFab { background: var(--accent); border-color: transparent; color: #fff; font-size: 20px; }
   body.mini #app header .head-r { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 11; gap: 4px; transform: scale(.76); transform-origin: right top; animation: fade .25s ease both; }
@@ -769,6 +772,7 @@ document.documentElement.dataset.theme = THEME === 'dark' || (THEME === 'auto' &
 <body>
 
 <div id="lock">
+  <button class="icon-btn lock-theme" type="button" data-themebtn data-qtheme aria-label="Ganti ke tampilan gelap"><span aria-hidden="true">🌙</span></button>
   <form id="lockForm" autocomplete="off">
     <div class="lock-coin" id="lockCoin"></div>
     <div class="brand">Duit In</div>
@@ -788,7 +792,7 @@ document.documentElement.dataset.theme = THEME === 'dark' || (THEME === 'auto' &
 <div id="quick" hidden>
   <button class="qfab qback" id="qBack" type="button" hidden aria-label="Kembali ke Duit In"><span aria-hidden="true">✕</span></button>
   <div class="wrap qwrap">
-    <header><div class="brand">Duit In</div><div class="head-r"><span class="chip" id="qWho">Catat cepat</span><button class="icon-btn" type="button" data-themebtn data-qtheme aria-label="Ganti ke tampilan gelap"><span aria-hidden="true">🌙</span></button></div></header>
+    <header><div class="brand">Duit In</div><div class="head-r"><span class="chip" id="qWho">Catat cepat</span><button class="icon-btn" id="qLock" type="button" data-act="lock" aria-label="Kunci aplikasi"><span aria-hidden="true">🔒</span></button><button class="icon-btn" type="button" data-themebtn data-qtheme aria-label="Ganti ke tampilan gelap"><span aria-hidden="true">🌙</span></button></div></header>
     <div class="qhi"><span id="qCoin"></span><span class="bubble">ketik aja, misal: kopi 35rb</span></div>
     <div id="qFav"></div>
     <div id="qStop" class="card pad qstop" role="alert" hidden></div>
@@ -827,6 +831,7 @@ document.documentElement.dataset.theme = THEME === 'dark' || (THEME === 'auto' &
         <button class="icon-btn" id="themeBtn" data-themebtn data-act="themeflip" aria-label="Ganti ke tampilan gelap"><span aria-hidden="true">🌙</span></button>
         <button class="icon-btn tkbtn" data-v="toko" aria-pressed="false" aria-label="Toko kue"><span aria-hidden="true">🧁</span></button>
         <button class="icon-btn" data-act="report" aria-label="Laporan bulanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg></button>
+        <button class="icon-btn" id="lockTop" type="button" data-act="lock" aria-label="Kunci aplikasi"><span aria-hidden="true">🔒</span></button>
       </div>
     </header>
     <div class="mrow">
@@ -1033,18 +1038,23 @@ function toast(msg, bad, act) {
 }
 
 // Sesi: refresh atau pindah aplikasi kurang dari 5 menit tidak perlu PIN lagi. Waktu diperbarui selama dipakai.
-const SESS = 'duit-sess', SESS_MS = 5 * 60 * 1000;
-let hiddenAt = 0;
-const sessTouch = () => { if (!PIN || quickMode || (hiddenAt && Date.now() - hiddenAt > SESS_MS)) return; try { localStorage.setItem(SESS, JSON.stringify({ p: btoa(PIN), t: Date.now(), w: D && D.who })); } catch (e) {} };
+const SESS = 'duit-sess', IDLE_OPTS = [1, 5, 15, 30];
+// Lama diam sebelum terkunci (menit), disimpan per HP; dipakai untuk ditinggal (background) dan untuk diam saat aplikasi terbuka.
+const idleMin = () => { let m = 5; try { m = +localStorage.getItem('duit-idle') || 5; } catch (e) {} return IDLE_OPTS.includes(m) ? m : 5; };
+const SESS_MS = () => idleMin() * 60 * 1000;
+let hiddenAt = 0, lastAct = Date.now();
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(n => addEventListener(n, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => { if (PIN && D && !document.hidden && $('lock').hidden && Date.now() - lastAct > SESS_MS()) lockAsk('Terkunci otomatis karena tidak dipakai'); }, 5000);
+const sessTouch = () => { if (!PIN || quickMode || (hiddenAt && Date.now() - hiddenAt > SESS_MS())) return; try { localStorage.setItem(SESS, JSON.stringify({ p: btoa(PIN), t: Date.now(), w: D && D.who })); } catch (e) {} };
 const sessClear = () => { try { localStorage.removeItem(SESS); } catch (e) {} };
 function openApp() {
   cur = thisMonth(); animIn = true;
-  $('lock').hidden = true; $('app').hidden = false; restoreQ(); render(); sessTouch();
+  lastAct = Date.now(); $('lock').hidden = true; $('app').hidden = false; restoreQ(); render(); sessTouch();
   setTimeout(() => checkVer(true), 3000);
 }
 // Setelah PIN, aplikasi langsung membuka Catat cepat (sekali per pembukaan halaman); ✕ menuju Beranda.
 let autoQ = false;
-function autoQuick() { if (autoQ || quickMode) return; autoQ = true; setTimeout(() => { if (D && D.quickUrl) openQuick(false); }, 0); }
+function autoQuick() { if (autoQ || quickMode) return; autoQ = true; setTimeout(() => { if (D && D.quickUrl && PIN) openQuick(false); }, 0); }
 async function enter() {
   const c = cacheGet();
   if (!c) { D = await call('load'); fWho = D.who || 'all'; openApp(); autoQuick(); return; }
@@ -1054,6 +1064,7 @@ async function enter() {
   openApp(); refresh(); autoQuick();
 }
 // Kunci di tempat: location.reload() di dalam iframe Apps Script menghasilkan layar putih.
+async function lockAsk(msg) { if (qOv) { try { await closeQuick(false); } catch (e) {} } lockNow(msg); }
 function lockNow(msg) {
   PIN = ''; sessClear(); closeSheet();
   D = null; A = null; openTx = null; fWho = 'all';
@@ -1078,7 +1089,7 @@ async function resume(as) {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SESS) || 'null'); } catch (e) {}
   if (as) { pinAs = as; $('lockMsg').innerHTML = 'Masukkan PIN <b>' + as + '</b> untuk membuka'; }
-  if (!s || Date.now() - s.t > SESS_MS) return sessClear();
+  if (!s || Date.now() - s.t > SESS_MS()) return sessClear();
   // Sesi lama (tanpa w) atau milik orang lain tidak dipakai.
   if (as && s.w !== as) return sessClear();
   PIN = atob(s.p); $('pinBtn').disabled = true; $('pinBtn').textContent = '•••';
@@ -1200,7 +1211,7 @@ const toggleEye = () => { hideAmt = !hideAmt; animCount = !hideAmt; render(); };
 // Kembali tersembunyi setiap kali aplikasi ditinggal (pindah app, layar mati).
 document.addEventListener('visibilitychange', () => {
   // Kembali setelah lebih dari 5 menit: kunci lagi.
-  if (!document.hidden) { if (D && !quickMode && hiddenAt && Date.now() - hiddenAt > SESS_MS) { lockNow(); } hiddenAt = 0; return; }
+  if (!document.hidden) { if (D && !quickMode && hiddenAt && Date.now() - hiddenAt > SESS_MS()) { lockNow(); } hiddenAt = 0; return; }
   if (!D) return;
   sessTouch(); hiddenAt = Date.now();
   if (document.activeElement) document.activeElement.blur();
@@ -3538,7 +3549,9 @@ ${sec('12 bulan ke depan', 'Kapasitas tabungan', eyeBtn())}
       <div class="seg" role="group" aria-label="Tema" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px">${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([k, l]) => `<button data-theme-set="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div>
       <div class="crow"><div class="grow"><b>Urutan tampilan</b><span>Atur sendiri, sama untuk ${esc(nameOf('suami'))} dan ${esc(nameOf('istri'))}</span></div></div>
       <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
-      data: box(`      <div class="crow"><div class="grow"><b>Catat cepat tanpa PIN</b><span class="multi">Link khusus ${esc(nameOf(D.who))}. Buka, lalu Tambahkan ke layar utama</span></div><a class="btn small qlink" href="${esc(D.quickUrl || '?m=catat')}" target="_top">Buka</a></div>`, `      ${(D.trash || []).length ? `<div class="crow"><div class="grow"><b>🗑️ Baru dihapus</b><span>${D.trash.length} catatan, disimpan 30 hari</span></div><button class="btn small" data-act="trash">Lihat</button></div>` : ''}`, `      <div class="crow"><div class="grow"><b>Impor transaksi</b><span>File CSV, transaksi yang sudah ada dilewati</span></div><button class="btn small" data-act="import">Impor</button></div>`, `      ${D.who === 'suami' && D.istriPinDefault ? `<div class="crow"><div class="grow"><b>Akses ${esc(nameOf('istri'))}</b><span class="multi">Buka link aplikasi yang sama dengan akun Google-nya, PIN awal 2468</span></div></div>` : ''}`, `      <div class="crow"><div class="grow"><b>PIN</b><span>4 sampai 8 angka</span></div><button class="btn small" data-act="pin">Ganti</button></div>`, `      <div class="crow"><div class="grow"><b>Kunci aplikasi</b><span>Tanpa ini, tetap terbuka 5 menit setelah ditinggal</span></div><button class="btn small" data-act="lock">Kunci</button></div>`, `      ${(D.rek || []).filter(r => r.arsip).map(r => `<div class="crow"><div class="grow"><b>🏦 ${esc(r.name)}</b><span>Rekening diarsipkan</span></div><button class="btn small" data-unrek="${r.row}">Pulihkan</button></div>`).join('')}`, `      ${(D.goalsArch || []).map(g => `<div class="crow"><div class="grow"><b>${esc(g.icon)} ${esc(g.name)}</b><span>Tujuan diarsipkan</span></div><button class="btn small" data-unarch="${g.row}">Pulihkan</button></div>`).join('')}`),
+      data: box(`      <div class="crow"><div class="grow"><b>Kunci otomatis</b><span>Terkunci kalau tidak disentuh atau ditinggal selama ini. Berlaku di HP ini saja</span></div></div>
+      <div class="seg" role="group" aria-label="Kunci otomatis" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">${IDLE_OPTS.map(m => `<button data-idle="${m}" aria-pressed="${idleMin() === m}">${m} mnt</button>`).join('')}</div>
+      <div class="crow"><div class="grow"><b>Catat cepat tanpa PIN</b><span class="multi">Link khusus ${esc(nameOf(D.who))}. Buka, lalu Tambahkan ke layar utama</span></div><a class="btn small qlink" href="${esc(D.quickUrl || '?m=catat')}" target="_top">Buka</a></div>`, `      ${(D.trash || []).length ? `<div class="crow"><div class="grow"><b>🗑️ Baru dihapus</b><span>${D.trash.length} catatan, disimpan 30 hari</span></div><button class="btn small" data-act="trash">Lihat</button></div>` : ''}`, `      <div class="crow"><div class="grow"><b>Impor transaksi</b><span>File CSV, transaksi yang sudah ada dilewati</span></div><button class="btn small" data-act="import">Impor</button></div>`, `      ${D.who === 'suami' && D.istriPinDefault ? `<div class="crow"><div class="grow"><b>Akses ${esc(nameOf('istri'))}</b><span class="multi">Buka link aplikasi yang sama dengan akun Google-nya, PIN awal 2468</span></div></div>` : ''}`, `      <div class="crow"><div class="grow"><b>PIN</b><span>4 sampai 8 angka</span></div><button class="btn small" data-act="pin">Ganti</button></div>`, `      <div class="crow"><div class="grow"><b>Kunci aplikasi</b><span>Tanpa ini, tetap terbuka 5 menit setelah ditinggal</span></div><button class="btn small" data-act="lock">Kunci</button></div>`, `      ${(D.rek || []).filter(r => r.arsip).map(r => `<div class="crow"><div class="grow"><b>🏦 ${esc(r.name)}</b><span>Rekening diarsipkan</span></div><button class="btn small" data-unrek="${r.row}">Pulihkan</button></div>`).join('')}`, `      ${(D.goalsArch || []).map(g => `<div class="crow"><div class="grow"><b>${esc(g.icon)} ${esc(g.name)}</b><span>Tujuan diarsipkan</span></div><button class="btn small" data-unarch="${g.row}">Pulihkan</button></div>`).join('')}`),
     }, 'Kelompok Setting', 'tight')}`;
 }
 
@@ -4172,6 +4185,7 @@ document.addEventListener('click', e => {
   if (b.dataset.v) { scrollMem[view] = window.scrollY; view = b.dataset.v; openTx = null; animIn = true; if (view === 'alloc' && A) loadAssets(); render(); window.scrollTo(0, scrollMem[view] || 0); return; }
   if (b.dataset.atab) { aTab = b.dataset.atab; return render(); }
   if (b.dataset.tab) { const [g, k] = b.dataset.tab.split(':'); return setTab(g, k); }
+  if (b.dataset.idle) { try { localStorage.setItem('duit-idle', b.dataset.idle); } catch (x) {} lastAct = Date.now(); toast('Kunci otomatis ' + b.dataset.idle + ' menit'); return render(); }
   if (b.dataset.themeSet) { THEME = b.dataset.themeSet; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.fcat) return openCats(b.dataset.fcat.split('|'));
   if (b.dataset.tfdel) { TF[b.dataset.tfdel] = TF[b.dataset.tfdel].filter(v => v !== b.dataset.v2); return render(); }
@@ -4263,7 +4277,7 @@ document.addEventListener('click', e => {
   else if (act === 'cadset') cadSet();
   else if (act === 'mail') mailSheet();
   else if (act === 'rumah') { if (TB.h.cur !== 'fam') { TB.h.cur = 'fam'; render(); } const r = $('rumah'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  else if (act === 'lock') lockNow();
+  else if (act === 'lock') lockAsk('Terkunci. Masukkan PIN untuk membuka lagi');
   else if (act === 'tfsheet') tfSheet();
   else if (act === 'tfreset') { Object.assign(TF, { cats: [], mets: [], types: [], q: '', sort: 'new', all: false }); render(); }
   else if (act === 'tfall') { TF.all = !TF.all; $('txList').innerHTML = txListHtml(); }
@@ -4746,10 +4760,12 @@ const qMetKey = () => 'duit-qmet-' + (QT ? 't' : 'h');
 const qMetList = () => { let o = []; try { o = JSON.parse(localStorage.getItem(qMetKey()) || '[]'); } catch (e) {}
   return byOrder(QT ? ['Tunai', D.trek, 'QRIS'].concat(qType === 'Beli' ? D.cards || [] : []) : metodeOpts('Keluar'), Array.isArray(o) ? o : []); };
 let qLP = false;
-(() => { const el = $('qMet'); let t = 0, x0 = 0, y0 = 0;
+(() => { const el = $('qMet'); el.style.webkitTouchCallout = 'none'; el.style.webkitUserSelect = 'none'; el.style.userSelect = 'none'; let t = 0, x0 = 0, y0 = 0;
   el.addEventListener('pointerdown', e => { if (!e.target.closest('[data-qmet]')) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(() => { qLP = true; buzz(); orderSheet('qmet'); }, 550); });
   el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 8) clearTimeout(t); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, () => clearTimeout(t)));
+  // pointercancel sengaja tidak membatalkan: Android memakainya begitu tahan-lama dikenali browser; gulir tetap membatalkan lewat pointermove/touchmove.
+  ['pointerup', 'pointerleave'].forEach(n => el.addEventListener(n, () => clearTimeout(t)));
+  el.addEventListener('touchmove', () => clearTimeout(t), { passive: true });
   el.addEventListener('contextmenu', e => e.preventDefault()); })();
 function qRender() {
   const r = qState(), mu = qMulti(), mi1 = qItems();
