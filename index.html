@@ -520,6 +520,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   #qWho { white-space: nowrap; } @media (max-width: 360px) { #qWho { font-size: 11px; padding-left: 8px; padding-right: 8px; } }
   body:not(.qov) #qLock, body.mini #lockTop { display: none; }
   @media (max-width: 340px) { body:not(.mini) #app header #themeBtn { display: none; } }
+  .month small.prng { display: block; font-size: 10px; font-weight: 500; opacity: .7; line-height: 1.1; margin-top: 1px; }
   .lock-theme { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2; }
   .qask { padding: 12px 0; border-top: 1px solid var(--line); } .qask > b, .qask > .legend { display: block; margin-bottom: 6px; }
   .qask .qchips { flex-wrap: wrap; overflow: visible; }
@@ -896,7 +897,18 @@ const addM = (m, k) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 + k,
 const diffM = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5));
 const activeIn = (f, m) => (!f.from || m >= f.from) && (!f.to || m <= f.to) && diffM(f.from || m, m) % (f.every || 1) === 0;
 const iconOf = cat => (D.cats.find(c => c[0] === cat) || (D.catx || []).map(x => [x.n, x.e]).find(c => c[0] === cat) || [0, '•'])[1];
-const thisMonth = () => D.today.slice(0, 7);
+// Periode laporan: bulan kalender (D.pstart = 1) atau mulai tanggal P (mis. 27) sampai P−1 bulan berikutnya, dinamai bulan akhirnya
+// (27 Des–26 Jan = Januari). Toko kue tetap bulan kalender (calMonth).
+const PD = () => (D && D.pstart) || 1;
+const pLabel = d => { const m = d.slice(0, 7); return PD() > 1 && +d.slice(8) >= PD() ? addM(m, 1) : m; };
+const inP = (d, m) => pLabel(d) === m;
+const pad2 = n => String(n).padStart(2, '0');
+const pStart = m => PD() > 1 ? addM(m, -1) + '-' + pad2(PD()) : m + '-01';
+const pEnd = m => PD() > 1 ? m + '-' + pad2(PD() - 1) : m + '-' + pad2(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate());
+const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
+const pRange = m => { const a = pStart(m), b = pEnd(m); return +a.slice(8) + ' ' + BULAN[+a.slice(5, 7) - 1].slice(0, 3) + ' – ' + +b.slice(8) + ' ' + BULAN[+b.slice(5, 7) - 1].slice(0, 3); };
+const thisMonth = () => pLabel(D.today);
+const calMonth = () => D.today.slice(0, 7);
 
 function call(action, p) {
   return new Promise((res, rej) => {
@@ -1144,7 +1156,7 @@ const nameOf = w => (D.names || {})[w] || (w === 'istri' ? 'Istri' : 'Suami');
 const av = t => D.names ? `<i class="av ${t.oleh || 'suami'}">${esc(nameOf(t.oleh || 'suami').charAt(0))}</i>` : '';
 const whoSeg = () => D.names ? `<div class="whoseg" role="group" aria-label="Tampilkan transaksi">${['all', 'suami', 'istri'].map(w => `<button data-who="${w}" aria-pressed="${fWho === w}">${w === 'all' ? 'Semua' : `<i class="av ${w}">${esc(nameOf(w).charAt(0))}</i>` + esc(nameOf(w))}</button>`).join('')}</div>` : '';
 function stats(m) {
-  const tx = txs().filter(t => t.date.startsWith(m));
+  const tx = txs().filter(t => inP(t.date, m));
   // Reimburse kantor tidak dihitung pengeluaran pribadi (tetap masuk tagihan kartu).
   const out = tx.filter(t => t.type === 'Keluar' && !t.reimb), sav = tx.filter(t => t.type === 'Setor');
   const spent = sum(out), saved = sum(sav);
@@ -1192,14 +1204,14 @@ function fixedAct(action, p, msg) {
 }
 // Data nyata 3 bulan penuh terakhir (rumah tangga). Bulan tanpa catatan sama sekali tidak ikut dirata-rata.
 const last3 = () => [1, 2, 3].map(i => addM(thisMonth(), -i));
-const outOf = m => D.tx.filter(t => t.type === 'Keluar' && !t.reimb && t.date.startsWith(m));
-const avg3 = f => { const ms = last3().filter(m => D.tx.some(t => t.date.startsWith(m))); return ms.length ? ms.reduce((a, m) => a + f(m), 0) / ms.length : null; };
+const outOf = m => D.tx.filter(t => t.type === 'Keluar' && !t.reimb && inP(t.date, m));
+const avg3 = f => { const ms = last3().filter(m => D.tx.some(t => inP(t.date, m))); return ms.length ? ms.reduce((a, m) => a + f(m), 0) / ms.length : null; };
 const fixedOf = m => D.fixed.filter(f => activeIn(f, m)).reduce((a, f) => a + f.amount, 0);
 // Kapasitas tabungan: pemasukan rutin (gaji otomatis; kalau belum ada, rata-rata Masuk 3 bulan tanpa bonus/THR/reimburse;
 // kalau belum ada juga, rencana di Setelan) − pengeluaran di luar pos tetap rata-rata 3 bulan − pos tetap yang aktif di bulan itu.
 function capBase() {
   const rut = (D.rutin || []).filter(r => r.jenis === 'Masuk').reduce((a, r) => a + r.amount, 0);
-  const incAvg = avg3(m => sum(D.tx.filter(t => t.type === 'Masuk' && !['Reimburse', 'Bonus', 'THR'].includes(t.cat) && t.date.startsWith(m))));
+  const incAvg = avg3(m => sum(D.tx.filter(t => t.type === 'Masuk' && !['Reimburse', 'Bonus', 'THR'].includes(t.cat) && inP(t.date, m))));
   const varAvg = avg3(m => Math.max(sum(outOf(m)) - fixedOf(m), 0));
   return { inc: rut || incAvg || D.income || 0, incSrc: rut ? 'gaji rutin' : incAvg ? 'rata-rata pemasukan 3 bulan' : 'rencana di Setelan',
     vari: varAvg != null ? varAvg : D.variable || 0, varSrc: varAvg != null ? 'rata-rata 3 bulan' : 'rencana di Setelan' };
@@ -1252,10 +1264,14 @@ async function loadOlder(m) {
   } catch (e) { toast('Gagal memuat bulan lama: ' + errMsg(e), true); }
   finally { oldBusy = false; $('busy').hidden = true; }
 }
+let lastV = null;
 function render() {
+  // Toko kue memakai bulan kalender, bagian lain memakai periode laporan: label bulan disesuaikan saat pindah halaman.
+  if (D && PD() > 1 && lastV !== view && lastV !== null) { if (view === 'toko' && cur === thisMonth()) cur = calMonth(); else if (lastV === 'toko' && cur === calMonth()) cur = thisMonth(); }
+  lastV = view;
   // Langkah pertama = penjaga: back sampai sini memunculkan pilihan keluar, bukan langsung menutup aplikasi.
   if (hView !== view) { if (hView === null) { H.replace({ v: view, root: 1 }); H.push({ v: view }); } else if (!hPop) H.push({ v: view }); hView = view; }
-  $('mLabel').textContent = ymLabel(cur);
+  $('mLabel').innerHTML = ymLabel(cur) + (PD() > 1 && view !== 'toko' ? `<small class="prng">${pRange(cur)}</small>` : '');
   $('qFab').hidden = !D.quickUrl;
   $('eyeTop').innerHTML = hideAmt ? EYE_OFF : EYE_ON; $('eyeTop').setAttribute('aria-pressed', !hideAmt); $('eyeTop').setAttribute('aria-label', hideAmt ? 'Tampilkan angka' : 'Sembunyikan angka');
   $('nextM').disabled = cur >= thisMonth();
@@ -1297,11 +1313,12 @@ function pickDay(k, dir) {
   if (k > D.today) k = D.today;
   if (k === selDay) return;
   weekDir = dir || ''; selDay = k;
-  if (k.slice(0, 7) !== cur) { cur = k.slice(0, 7); openTx = null; }
+  const lab = view === 'toko' ? k.slice(0, 7) : pLabel(k);
+  if (lab !== cur) { cur = lab; openTx = null; }
   render();
 }
 function weekStrip() {
-  if (!selDay || selDay.slice(0, 7) !== cur) selDay = cur === thisMonth() ? D.today : cur + '-01';
+  if (!selDay || pLabel(selDay) !== cur) selDay = cur === thisMonth() ? D.today : pStart(cur);
   const s = new Date(selDay + 'T00:00'), mon = addD(selDay, -((s.getDay() + 6) % 7));
   const days = Array.from({ length: 7 }, (_, i) => addD(mon, i));
   const list = txs().filter(t => t.date === selDay), out = sum(list.filter(t => t.type === 'Keluar' && !t.reimb));
@@ -1534,7 +1551,7 @@ const dotsOf = (dk, n, at, labels) => `<div class="dots">${Array.from({ length: 
 // Porsi pengeluaran per orang, hanya saat menampilkan Semua.
 function heroSplit() {
   if (!D.names || fWho !== 'all') return '';
-  const out = D.tx.filter(t => t.date.startsWith(cur) && t.type === 'Keluar'), tot = sum(out);
+  const out = D.tx.filter(t => inP(t.date, cur) && t.type === 'Keluar'), tot = sum(out);
   if (!tot) return '';
   const p = w => Math.round(sum(out.filter(t => (t.oleh || 'suami') === w)) / tot * 100), ps = p('suami');
   return `<div class="split2" role="img" aria-label="${esc(nameOf('suami'))} ${ps}%, ${esc(nameOf('istri'))} ${100 - ps}%"><i class="suami" style="width:${ps}%"></i><i class="istri" style="width:${100 - ps}%"></i></div>
@@ -1679,8 +1696,8 @@ const txAmt = t => t.type === 'Pinjaman' ? Math.abs(t.amount) : t.amount;
 // Ramalan bulan berjalan (rumah tangga): pos tetap + laju pengeluaran variabel; aman/hari = sisa setelah pos tetap
 // dan kebutuhan setor tujuan, dibagi sisa hari termasuk hari ini.
 function forecast() {
-  const m = thisMonth(), today = +D.today.slice(8), dim = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
-  const out = D.tx.filter(t => t.type === 'Keluar' && !t.reimb && t.date.startsWith(m));
+  const m = thisMonth(), today = dayDiff(pStart(m), D.today) + 1, dim = dayDiff(pStart(m), pEnd(m)) + 1;
+  const out = D.tx.filter(t => t.type === 'Keluar' && !t.reimb && inP(t.date, m));
   const fixedAll = D.fixed.filter(f => activeIn(f, m) && !skipped(f, m)).reduce((a, f) => a + f.amount, 0);
   const varSpent = sum(out.filter(t => !t.id.startsWith('T-' + m)));
   const need = D.goals.reduce((a, g) => a + goalInfo(g).need, 0);
@@ -1690,7 +1707,7 @@ function forecast() {
 function forecastLine() {
   if (cur !== thisMonth() || !D.income) return '';
   const f = forecast();
-  return `<p class="sub fcast">Perkiraan akhir bulan <b>${short(f.end)}</b> · ${f.perDay > 0 ? 'jatah <b>' + short(f.perDay) + '/hari</b>' : '<b class="lowr">jatah harian habis</b>'}</p>`;
+  return `<p class="sub fcast">Perkiraan akhir ${PD() > 1 ? 'periode' : 'bulan'} <b>${short(f.end)}</b> · ${f.perDay > 0 ? 'jatah <b>' + short(f.perDay) + '/hari</b>' : '<b class="lowr">jatah harian habis</b>'}</p>`;
 }
 
 // Reimburse kantor yang belum cair.
@@ -1890,7 +1907,7 @@ function statGrid(s) {
 }
 
 function flowCard() {
-  const first = D.tx.reduce((m, t) => t.date < m ? t.date : m, cur).slice(0, 7);
+  const first = pLabel(D.tx.reduce((m, t) => t.date < m ? t.date : m, pStart(cur)));
   const ms = Array.from({ length: 6 }, (_, i) => addM(cur, i - 5)).filter(m => m >= first);
   if (ms.length < 2) return `<div>${sec('Arus kas', 'Masuk &amp; keluar')}${empty('Grafik muncul setelah ada data 2 bulan.')}</div>`;
   const st = ms.map(m => stats(m)), out = st.map(x => x.spent), inc = st.map(x => x.income), max = Math.max(...inc, ...out) * 1.12 || 1;
@@ -1980,7 +1997,7 @@ function orderSheet(k) {
 const groupOf = cat => (D.groups || []).find(g => g[2].includes(cat));
 const catsOf = name => { const g = (D.groups || []).find(x => x[0] === name); return g ? g[2] : [name]; };
 const byGroup = list => Object.entries(list.reduce((o, t) => { const k = (groupOf(t.cat) || [t.cat])[0]; o[k] = (o[k] || 0) + t.amount; return o; }, {})).sort((a, b) => b[1] - a[1]);
-const houseOut = m => D.tx.filter(t => t.type === 'Keluar' && !t.reimb && t.date.startsWith(m));
+const houseOut = m => D.tx.filter(t => t.type === 'Keluar' && !t.reimb && inP(t.date, m));
 const isEdu = g => g.cats.includes('Sekolah');
 function groupRows(m) {
   const out = houseOut(m), bud = D.budgets || {};
@@ -2172,7 +2189,7 @@ const CADG = 'Dana cadangan';
 // Kiriman ke orang tua per pihak: bulan ini dan total data yang dimuat (6 bulan terakhir).
 function ortuCard() { const b = ortuBlock(); return b ? `<div>${sec('Keluarga besar', 'Orang tua')}<div class="card">${b}</div></div>` : ''; }
 function ortuBlock() {
-  const all = D.tx.filter(t => t.type === 'Keluar' && t.cat === 'Orang tua'), mo = all.filter(t => t.date.startsWith(cur)), lim = (D.budgets || {})['Orang tua'] || 0;
+  const all = D.tx.filter(t => t.type === 'Keluar' && t.cat === 'Orang tua'), mo = all.filter(t => inP(t.date, cur)), lim = (D.budgets || {})['Orang tua'] || 0;
   if (!all.length && !lim) return '';
   const side = (l, w) => sum(l.filter(t => (t.pihak || t.oleh || 'suami') === w)), used = sum(mo);
   return `<button class="bud" data-fcat="Orang tua"><span class="emo" aria-hidden="true">💝</span>
@@ -2336,6 +2353,24 @@ function bonusSheet(t) {
 }
 
 // Ringkasan email tiap Senin pagi ke alamat yang diisi (dikirim dari akun Google pemilik Sheet).
+function periodSheet() {
+  openSheet(`
+    <p class="eb">Periode laporan</p>
+    <h3 id="sheetTitle" tabindex="-1">Mulai tanggal berapa?</h3>
+    <p class="lead">Untuk gaji tanggal 27, isi 27: periode berjalan 27 sampai 26 bulan berikutnya dan dinamai bulan akhirnya (27 Des sampai 26 Jan = Januari). Isi 1 untuk bulan kalender. Berlaku untuk Beranda, bujet, laporan, tren, dan Tutup buku. Toko kue tetap bulan kalender.</p>
+    <label class="field">Tanggal mulai periode (1 sampai 28)<input id="pdIn" inputmode="numeric" maxlength="2" value="${PD()}"></label>
+    <p class="hint" id="pdHint">${PD() > 1 ? 'Periode ini: ' + pRange(thisMonth()) : 'Bulan kalender'}</p>
+    <p class="err" id="pdErr" role="alert"></p>
+    <button class="btn block" id="pdSave">Simpan</button>`, 'pdIn');
+  const val = () => { const v = Number($('pdIn').value); return v >= 1 && v <= 28 && v % 1 === 0 ? v : null; };
+  $('pdIn').oninput = () => { const v = val(); $('pdHint').textContent = v == null ? '' : v > 1 ? 'Periode ini: ' + (() => { const o = D.pstart; D.pstart = v; const r = pRange(pLabel(D.today)); D.pstart = o; return r; })() : 'Bulan kalender'; };
+  $('pdSave').onclick = async () => {
+    const v = val(); if (v == null) { $('pdErr').textContent = 'Isi angka 1 sampai 28'; return; }
+    $('pdSave').disabled = true;
+    try { await call('pset', { day: v }); D.pstart = v; cur = thisMonth(); selDay = null; closeSheet(); render(); toast(v > 1 ? 'Periode mulai tanggal ' + v : 'Periode = bulan kalender'); }
+    catch (e) { $('pdErr').textContent = errMsg(e); $('pdSave').disabled = false; }
+  };
+}
 function mailSheet() {
   const m = D.mail || { suami: '', istri: '', on: false };
   let on = m.on || (!m.suami && !m.istri), gaji = !!m.gaji;
@@ -2436,7 +2471,7 @@ function tkBulk() {
 let tkSel = null;
 // Catatan toko per hari: strip tanggal (sama dengan Beranda) + 2 kartu bertumpuk, Uang masuk dan Uang keluar.
 function tkDays() {
-  if (!selDay || selDay.slice(0, 7) !== cur) selDay = cur === thisMonth() ? D.today : cur + '-01';
+  if (!selDay || selDay.slice(0, 7) !== cur) selDay = cur === calMonth() ? D.today : cur + '-01';
   const s = new Date(selDay + 'T00:00'), mon = addD(selDay, -((s.getDay() + 6) % 7)), cls = weekDir ? ' from-' + weekDir : ''; weekDir = dayDir = '';
   const day = TK().tx.filter(t => t.date === selDay), at = DK.tkd = wrap(DK.tkd, 2);
   const card = (i, title, rows) => `<div class="day-card dcard ${deckCls(i, 2, at)}"${i === at ? '' : ' aria-hidden="true"'}><div class="dh"><b>${title}</b><span class="dhr"><span>${rows.length ? '<i class="dhn">' + rows.length + ' transaksi · </i>' + short(sum(rows)) : ''}</span>${eyeBtn()}</span></div>
@@ -3321,16 +3356,17 @@ function projSheet(row) {
 let tbMonth = null;
 const tbDone = m => D.checks.includes(m + ':TB');
 const tbMark = (m, i, off) => { const k = m + ':' + i, was = D.checks.includes(k); instant('check', { month: m, i, done: !off }, () => { D.checks = D.checks.filter(x => x !== k); if (!off) D.checks.push(k); }, () => { D.checks = D.checks.filter(x => x !== k); if (was) D.checks.push(k); }); };
-const tbTarget = () => +D.today.slice(8) <= 10 ? addM(thisMonth(), -1) : thisMonth();
+const pDay = () => dayDiff(pStart(thisMonth()), D.today) + 1;
+const tbTarget = () => pDay() <= 10 ? addM(thisMonth(), -1) : thisMonth();
 function tbItems(m) {
-  const nomet = D.tx.filter(t => t.type === 'Keluar' && t.date.startsWith(m) && !t.metode).length;
+  const nomet = D.tx.filter(t => t.type === 'Keluar' && inP(t.date, m) && !t.metode).length;
   const cards = (D.cards || []).map(n => [n, bill(n)]).filter(([, b]) => b.left > 0);
   const rek = (D.rek || []).filter(r => !r.arsip);
   return { pend: pending(m), nomet, cards, rek, rekLeft: rek.filter(r => !D.checks.includes(m + ':R' + r.row)) };
 }
 function tbNote() {
   const m = addM(thisMonth(), -1);
-  if (cur !== thisMonth() || +D.today.slice(8) > 10 || tbDone(m) || !D.tx.some(t => t.date.startsWith(m))) return '';
+  if (cur !== thisMonth() || pDay() > 10 || tbDone(m) || !D.tx.some(t => inP(t.date, m))) return '';
   return `<div class="note"><div><b>📅 Tutup buku ${ymLabel(m)}</b><span>Cocokkan saldo, bayar kartu, cek pos tetap, lalu tandai selesai</span></div><button class="btn small" data-tb="${m}">Mulai</button></div>`;
 }
 function tbSheet(m) {
@@ -3359,13 +3395,13 @@ function tbSheet(m) {
 const oddOk = () => { try { return JSON.parse(localStorage.getItem('duit-oddok') || '[]'); } catch (e) { return []; } };
 function oddList(m) {
   const ok = oddOk(), prev = [1, 2, 3].map(i => addM(m, -i)), med = l => { const a = l.slice().sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
-  const big = txs().filter(t => t.type === 'Keluar' && !t.reimb && !t.id.startsWith('T-') && t.date.startsWith(m) && t.amount >= 250000 && !ok.includes(t.id)).map(t => {
-    const hist = D.tx.filter(x => x.type === 'Keluar' && !x.reimb && x.cat === t.cat && prev.includes(x.date.slice(0, 7))).map(x => x.amount);
+  const big = txs().filter(t => t.type === 'Keluar' && !t.reimb && !t.id.startsWith('T-') && inP(t.date, m) && t.amount >= 250000 && !ok.includes(t.id)).map(t => {
+    const hist = D.tx.filter(x => x.type === 'Keluar' && !x.reimb && x.cat === t.cat && prev.includes(pLabel(x.date))).map(x => x.amount);
     return hist.length >= 3 && t.amount >= med(hist) * 3 ? { t, why: Math.round(t.amount / med(hist)) + '× biasanya (' + short(med(hist)) + ')' } : null;
   }).filter(Boolean);
   const naik = subsList().map(x => {
     const l = D.tx.filter(t => t.type === 'Keluar' && subKey(t) === x.k).sort((a, b) => a.date.localeCompare(b.date)), last = l[l.length - 1], before = l[l.length - 2];
-    return last && before && last.date.startsWith(m) && last.amount >= before.amount * 1.1 && !ok.includes(last.id) ? { t: last, why: 'langganan naik dari ' + short(before.amount) } : null;
+    return last && before && inP(last.date, m) && last.amount >= before.amount * 1.1 && !ok.includes(last.id) ? { t: last, why: 'langganan naik dari ' + short(before.amount) } : null;
   }).filter(Boolean);
   return big.concat(naik);
 }
@@ -3388,12 +3424,12 @@ function oddSheet() {
 // ---------- Saran bujet ----------
 // Rata-rata pengeluaran 3 bulan penuh terakhir per kategori, dibulatkan ke atas Rp50 rb.
 function budgetSuggest() {
-  const ms = last3().filter(m => D.tx.some(t => t.date.startsWith(m)));
+  const ms = last3().filter(m => D.tx.some(t => inP(t.date, m)));
   if (!ms.length) return {};
   const o = {}, up = v => Math.ceil(v / 50000) * 50000;
   // Kategori pos tetap (cicilan, SPP) tidak perlu dibujet: dilewati.
   const fx = new Set(D.fixed.map(f => f.cat));
-  D.tx.filter(t => t.type === 'Keluar' && !t.reimb && !t.id.startsWith('T-') && !fx.has(t.cat) && ms.includes(t.date.slice(0, 7))).forEach(t => { o[t.cat] = (o[t.cat] || 0) + t.amount; });
+  D.tx.filter(t => t.type === 'Keluar' && !t.reimb && !t.id.startsWith('T-') && !fx.has(t.cat) && ms.includes(pLabel(t.date))).forEach(t => { o[t.cat] = (o[t.cat] || 0) + t.amount; });
   (D.groups || []).forEach(g => { const v = g[2].reduce((a, c) => a + (o[c] || 0), 0); if (v) o['G:' + g[0]] = v; });
   return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, up(v / ms.length)]));
 }
@@ -3575,7 +3611,8 @@ ${sec('12 bulan ke depan', 'Kapasitas tabungan', eyeBtn())}
       ${THEME === 'auto' ? `<div class="crow"><div class="grow"><b>Gelap otomatis malam</b><span>Jam 18.00 sampai 06.00 tampil gelap, walau browser tidak melaporkan mode gelap HP</span></div></div>
       <div class="seg" role="group" aria-label="Gelap otomatis malam" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${(NIGHT ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
       <div class="crow"><div class="grow"><b>Urutan tampilan</b><span>Atur sendiri, sama untuk ${esc(nameOf('suami'))} dan ${esc(nameOf('istri'))}</span></div></div>
-      <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}${D.mail && D.mail.gaji ? ' · pengingat gajian aktif' : ''}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
+      <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Periode laporan</b><span>${PD() > 1 ? 'Mulai tanggal ' + PD() + ' (' + pRange(thisMonth()) + '), dinamai bulan akhirnya' : 'Bulan kalender (tanggal 1 sampai akhir bulan)'}</span></div><button class="btn small" data-act="period">Atur</button></div>
+      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}${D.mail && D.mail.gaji ? ' · pengingat gajian aktif' : ''}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
       data: box(`      <div class="crow"><div class="grow"><b>Kunci otomatis</b><span>Terkunci kalau tidak disentuh atau ditinggal selama ini. Berlaku di HP ini saja</span></div></div>
       <div class="seg" role="group" aria-label="Kunci otomatis" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">${IDLE_OPTS.map(m => `<button data-idle="${m}" aria-pressed="${idleMin() === m}">${m} mnt</button>`).join('')}</div>
       <div class="crow"><div class="grow"><b>Catat cepat tanpa PIN</b><span class="multi">Link khusus ${esc(nameOf(D.who))}. Buka, lalu Tambahkan ke layar utama</span></div><a class="btn small qlink" href="${esc(D.quickUrl || '?m=catat')}" target="_top">Buka</a></div>`, `      ${(D.trash || []).length ? `<div class="crow"><div class="grow"><b>🗑️ Baru dihapus</b><span>${D.trash.length} catatan, disimpan 30 hari</span></div><button class="btn small" data-act="trash">Lihat</button></div>` : ''}`, `      <div class="crow"><div class="grow"><b>Impor transaksi</b><span>File CSV, transaksi yang sudah ada dilewati</span></div><button class="btn small" data-act="import">Impor</button></div>`, `      ${D.who === 'suami' && D.istriPinDefault ? `<div class="crow"><div class="grow"><b>Akses ${esc(nameOf('istri'))}</b><span class="multi">Buka link aplikasi yang sama dengan akun Google-nya, PIN awal 2468</span></div></div>` : ''}`, `      <div class="crow"><div class="grow"><b>PIN</b><span>4 sampai 8 angka</span></div><button class="btn small" data-act="pin">Ganti</button></div>`, `      <div class="crow"><div class="grow"><b>Kunci aplikasi</b><span>Tanpa ini, tetap terbuka 5 menit setelah ditinggal</span></div><button class="btn small" data-act="lock">Kunci</button></div>`, `      ${(D.rek || []).filter(r => r.arsip).map(r => `<div class="crow"><div class="grow"><b>🏦 ${esc(r.name)}</b><span>Rekening diarsipkan</span></div><button class="btn small" data-unrek="${r.row}">Pulihkan</button></div>`).join('')}`, `      ${(D.goalsArch || []).map(g => `<div class="crow"><div class="grow"><b>${esc(g.icon)} ${esc(g.name)}</b><span>Tujuan diarsipkan</span></div><button class="btn small" data-unarch="${g.row}">Pulihkan</button></div>`).join('')}`),
@@ -4311,6 +4348,7 @@ document.addEventListener('click', e => {
   else if (act === 'cadnew') cadEdit(null);
   else if (act === 'cadset') cadSet();
   else if (act === 'mail') mailSheet();
+  else if (act === 'period') periodSheet();
   else if (act === 'rumah') { if (TB.h.cur !== 'fam') { TB.h.cur = 'fam'; render(); } const r = $('rumah'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'lock') lockAsk('Terkunci. Masukkan PIN untuk membuka lagi');
   else if (act === 'tfsheet') tfSheet();
@@ -4488,6 +4526,7 @@ function demoApi(pin, action, p) {
   else if (action === 'tedit') Object.assign(DB.toko.tx.find(t => t.id === p.id), p);
   else if (action === 'tdel') { const t = DB.toko.tx.find(x => x.id === p.id); if (t) (DB.trash = DB.trash || []).unshift({ id: t.id, src: 'toko', at: DB.today + ' 12:00', date: t.date, type: t.type, cat: t.cat, amount: t.amount, note: t.note || '', metode: t.metode || '', oleh: t.oleh || '', row: t, pair: DB.tx.find(x => x.id === p.id + '-r') || null }); DB.toko.tx = DB.toko.tx.filter(t => t.id !== p.id); DB.tx = DB.tx.filter(t => t.id !== p.id + '-r'); }
   else if (action === 'tambil') { DB.toko.tx.push({ id: p.id, date: p.date, type: 'Ambil', cat: 'Gaji pemilik', amount: p.amount, note: '', metode: 'Transfer', oleh: who }); DB.tx.push({ id: p.id + '-r', date: p.date, type: 'Masuk', cat: 'Toko kue', amount: p.amount, note: 'Gaji pemilik toko', metode: p.metode, oleh: who }); }
+  else if (action === 'pset') DB.pstart = Number(p.day);
   else if (action === 'tset') Object.assign(DB.toko, { name: p.name, modal: p.modal, hpp: p.hpp }, p.rek ? { rek: p.rek } : {});
   else if (action === 'tbulk') p.rows.forEach(t => { if (!DB.toko.tx.some(x => x.id === t.id)) DB.toko.tx.push({ ...t, oleh: who }); });
   else if (action === 'bonusset') DB.bonus = { tujuan: p.tujuan, cadangan: p.cadangan, bebas: p.bebas };
@@ -4887,7 +4926,7 @@ function qEdStart(t) {
 function qEdStop() { qEd = null; $('qGo').textContent = 'Simpan'; $('qOk').hidden = true; $('qIn').value = ''; qPick.cat = qPick.met = null; if (QT) $('qBuy').value = ''; qRender(); qList(); }
 // Sisa bujet: angka server saat dimuat + catatan dari HP ini sesudahnya (bulan berjalan, bukan reimburse).
 const qBudPlus = {};
-function qBudAdd(t, s) { if (QT || t.reimb || !t.date.startsWith(D.today.slice(0, 7))) return; qBudPlus[t.cat] = (qBudPlus[t.cat] || 0) + s * t.amount; }
+function qBudAdd(t, s) { if (QT || t.reimb || !inP(t.date, thisMonth())) return; qBudPlus[t.cat] = (qBudPlus[t.cat] || 0) + s * t.amount; }
 function qBudLine(cat) {
   const b = D.bud; if (QT || !b) return '';
   const plus = cats => cats.reduce((a, c) => a + (qBudPlus[c] || 0), 0);
