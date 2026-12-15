@@ -1158,7 +1158,8 @@ function goalInfo(g) {
   // Dana cadangan berkurang saat biaya tahunan dibayar darinya (metode "Dana cadangan").
   const collected = g.start + sum(D.tx.filter(t => t.type === 'Setor' && t.cat === g.name)) - (g.name === CADG ? sum(D.tx.filter(t => t.type === 'Keluar' && t.metode === CADG)) : 0);
   const left = g.date ? Math.max(diffM(thisMonth(), g.date), 0) : 0;
-  const need = g.target > collected ? (g.target - collected) / Math.max(left, 1) : 0;
+  // Tujuan % pemasukan: target = persen × pemasukan sejauh ini (dihitung server), kekurangannya disetor sekarang.
+  const need = g.pct ? Math.max(g.target - collected, 0) : g.target > collected ? (g.target - collected) / Math.max(left, 1) : 0;
   return { collected, left, need, pct: g.target ? Math.min(collected / g.target, 1) : 0 };
 }
 // Pos tetap aktif bulan m yang belum tercatat; yang dilewati (penanda 'L' + baris di checklist) tidak dihitung.
@@ -1549,7 +1550,11 @@ function goalDeck() {
 
 function goalCard(g, i) {
   const x = goalInfo(g), k = deckCls(i, D.goals.length, gi);
-  const body = !g.target ? `<p class="gmeta" style="margin-top:44px">Target belum diisi. Ketuk untuk mengisi.</p>` : `
+  const body = !g.target ? `<p class="gmeta" style="margin-top:44px">${g.pct ? g.pct + '% dari pemasukan ' + g.date.slice(0, 4) + '. Target muncul setelah pemasukan ' + g.date.slice(0, 4) + ' tercatat.' : 'Target belum diisi. Ketuk untuk mengisi.'}</p>` : g.pct ? `
+    <p class="gpct">${cnt(Math.round(x.pct * 100), 'int')}<small>%</small><span class="lbl">dari target sejauh ini</span></p>
+    <div class="bar"><i style="width:${x.pct * 100}%"></i></div>
+    <p class="gmeta">${short(x.collected)} dari ${short(g.target)} · ${g.pct}% pemasukan</p>
+    <p class="gmeta">${x.need ? 'Kurang setor <b>' + short(x.need) + '</b>' : 'Sesuai target ✓'}</p>` : `
     <p class="gpct">${cnt(Math.round(x.pct * 100), 'int')}<small>%</small><span class="lbl">terkumpul</span></p>
     <div class="bar"><i style="width:${x.pct * 100}%"></i></div>
     <p class="gmeta">${g.months
@@ -2333,7 +2338,9 @@ function bonusSheet(t) {
 // Ringkasan email tiap Senin pagi ke alamat yang diisi (dikirim dari akun Google pemilik Sheet).
 function mailSheet() {
   const m = D.mail || { suami: '', istri: '', on: false };
-  let on = m.on || (!m.suami && !m.istri);
+  let on = m.on || (!m.suami && !m.istri), gaji = !!m.gaji;
+  // Tanggal gajian: dari Transaksi rutin Gaji kalau ada, kalau tidak dari isian di sini.
+  const rg = (D.rutin || []).find(r => r.jenis === 'Masuk' && r.dari === 'Gaji');
   openSheet(`
     <p class="eb">Email mingguan</p>
     <h3 id="sheetTitle" tabindex="-1">Ringkasan tiap Senin</h3>
@@ -2341,14 +2348,28 @@ function mailSheet() {
     <label class="field">Email ${esc(nameOf('suami'))}<input id="mS" type="email" autocomplete="email" value="${esc(m.suami)}" placeholder="nama@gmail.com"></label>
     <label class="field">Email ${esc(nameOf('istri'))}<input id="mI" type="email" autocomplete="off" value="${esc(m.istri)}" placeholder="nama@gmail.com"></label>
     <div class="seg" style="margin-bottom:12px"><button data-mon="1" aria-pressed="${on}">Aktif</button><button data-mon="0" aria-pressed="${!on}">Mati</button></div>
+    <p class="eb" style="margin-top:18px">Pengingat gajian</p>
+    <p class="lead">Ke email ${esc(nameOf('suami'))}, pukul 07.00 di tanggal gajian: jatah ${D.saveTarget || 10}% dari pemasukan bulan itu dan progres tujuan tabungan berbasis %.</p>
+    ${rg ? `<p class="hint">Tanggal gajian: <b>${rg.day}</b>, dari Transaksi rutin Gaji.</p>` : `<label class="field">Tanggal gajian<input id="mP" inputmode="numeric" maxlength="2" value="${m.payday || ''}" placeholder="1 sampai 31"></label>`}
+    <div class="seg" style="margin-bottom:12px"><button data-mgaji="1" aria-pressed="${gaji}">Aktif</button><button data-mgaji="0" aria-pressed="${!gaji}">Mati</button></div>
     <p class="err" id="mErr" role="alert"></p>
     <button class="btn primary block" id="mSave">Simpan</button>
     <button class="btn block" id="mTest">Kirim contoh sekarang</button>
+    <button class="btn block" id="mGTest">Kirim contoh email gajian</button>
     <button class="btn block" data-close>Batal</button>`, '#sheetTitle');
   $('sheet').querySelectorAll('[data-mon]').forEach(b => b.onclick = () => { on = b.dataset.mon === '1'; $('sheet').querySelectorAll('[data-mon]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
-  const val = () => { const v = { suami: $('mS').value.trim(), istri: $('mI').value.trim(), on }, bad = [v.suami, v.istri].find(e => e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)); if (bad) { $('mErr').textContent = 'Email tidak valid: ' + bad; return null; } return v; };
-  const save = async () => { const v = val(); if (!v) return false; $('mErr').textContent = ''; try { await call('mailset', v); D.mail = { ...v, on: v.on && !!(v.suami || v.istri) }; return true; } catch (e) { $('mErr').textContent = isNet(e) ? 'Offline, coba lagi nanti' : errMsg(e); return false; } };
-  $('mSave').onclick = async () => { $('mSave').disabled = true; if (await save()) { closeSheet(); render(); toast(D.mail.on ? 'Email Senin aktif' : 'Email Senin dimatikan'); } else $('mSave').disabled = false; };
+  $('sheet').querySelectorAll('[data-mgaji]').forEach(b => b.onclick = () => { gaji = b.dataset.mgaji === '1'; $('sheet').querySelectorAll('[data-mgaji]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  const val = () => {
+    const v = { suami: $('mS').value.trim(), istri: $('mI').value.trim(), on, gaji, payday: $('mP') ? Number($('mP').value) || 0 : m.payday || 0 }, bad = [v.suami, v.istri].find(e => e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    if (bad) { $('mErr').textContent = 'Email tidak valid: ' + bad; return null; }
+    if (!(v.payday >= 0 && v.payday <= 31 && v.payday % 1 === 0)) { $('mErr').textContent = 'Tanggal gajian 1 sampai 31'; return null; }
+    if (gaji && !v.suami) { $('mErr').textContent = 'Isi email ' + nameOf('suami') + ' untuk pengingat gajian'; return null; }
+    if (gaji && !rg && !v.payday) { $('mErr').textContent = 'Isi tanggal gajian'; return null; }
+    return v;
+  };
+  const save = async () => { const v = val(); if (!v) return false; $('mErr').textContent = ''; try { await call('mailset', v); D.mail = { ...v, on: v.on && !!(v.suami || v.istri), gaji: v.gaji && !!v.suami }; return true; } catch (e) { $('mErr').textContent = isNet(e) ? 'Offline, coba lagi nanti' : errMsg(e); return false; } };
+  $('mSave').onclick = async () => { $('mSave').disabled = true; if (await save()) { closeSheet(); render(); toast((D.mail.on ? 'Email Senin aktif' : 'Email Senin dimatikan') + (D.mail.gaji ? ' · pengingat gajian aktif' : '')); } else $('mSave').disabled = false; };
+  $('mGTest').onclick = async () => { $('mGTest').disabled = true; if (await save()) { try { const r = await call('gajitest'); toast(r.sent ? 'Contoh email gajian terkirim' : 'Isi email ' + nameOf('suami') + ' dulu'); } catch (e) { $('mErr').textContent = errMsg(e); } } $('mGTest').disabled = false; };
   $('mTest').onclick = async () => { $('mTest').disabled = true; if (await save()) { try { const r = await call('mailtest'); toast(r.sent ? 'Contoh terkirim ke ' + r.sent + ' email' : 'Isi email dulu'); } catch (e) { $('mErr').textContent = errMsg(e); } } $('mTest').disabled = false; };
 }
 
@@ -3554,7 +3575,7 @@ ${sec('12 bulan ke depan', 'Kapasitas tabungan', eyeBtn())}
       ${THEME === 'auto' ? `<div class="crow"><div class="grow"><b>Gelap otomatis malam</b><span>Jam 18.00 sampai 06.00 tampil gelap, walau browser tidak melaporkan mode gelap HP</span></div></div>
       <div class="seg" role="group" aria-label="Gelap otomatis malam" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${(NIGHT ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
       <div class="crow"><div class="grow"><b>Urutan tampilan</b><span>Atur sendiri, sama untuk ${esc(nameOf('suami'))} dan ${esc(nameOf('istri'))}</span></div></div>
-      <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
+      <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}${D.mail && D.mail.gaji ? ' · pengingat gajian aktif' : ''}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
       data: box(`      <div class="crow"><div class="grow"><b>Kunci otomatis</b><span>Terkunci kalau tidak disentuh atau ditinggal selama ini. Berlaku di HP ini saja</span></div></div>
       <div class="seg" role="group" aria-label="Kunci otomatis" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">${IDLE_OPTS.map(m => `<button data-idle="${m}" aria-pressed="${idleMin() === m}">${m} mnt</button>`).join('')}</div>
       <div class="crow"><div class="grow"><b>Catat cepat tanpa PIN</b><span class="multi">Link khusus ${esc(nameOf(D.who))}. Buka, lalu Tambahkan ke layar utama</span></div><a class="btn small qlink" href="${esc(D.quickUrl || '?m=catat')}" target="_top">Buka</a></div>`, `      ${(D.trash || []).length ? `<div class="crow"><div class="grow"><b>🗑️ Baru dihapus</b><span>${D.trash.length} catatan, disimpan 30 hari</span></div><button class="btn small" data-act="trash">Lihat</button></div>` : ''}`, `      <div class="crow"><div class="grow"><b>Impor transaksi</b><span>File CSV, transaksi yang sudah ada dilewati</span></div><button class="btn small" data-act="import">Impor</button></div>`, `      ${D.who === 'suami' && D.istriPinDefault ? `<div class="crow"><div class="grow"><b>Akses ${esc(nameOf('istri'))}</b><span class="multi">Buka link aplikasi yang sama dengan akun Google-nya, PIN awal 2468</span></div></div>` : ''}`, `      <div class="crow"><div class="grow"><b>PIN</b><span>4 sampai 8 angka</span></div><button class="btn small" data-act="pin">Ganti</button></div>`, `      <div class="crow"><div class="grow"><b>Kunci aplikasi</b><span>Tanpa ini, tetap terbuka 5 menit setelah ditinggal</span></div><button class="btn small" data-act="lock">Kunci</button></div>`, `      ${(D.rek || []).filter(r => r.arsip).map(r => `<div class="crow"><div class="grow"><b>🏦 ${esc(r.name)}</b><span>Rekening diarsipkan</span></div><button class="btn small" data-unrek="${r.row}">Pulihkan</button></div>`).join('')}`, `      ${(D.goalsArch || []).map(g => `<div class="crow"><div class="grow"><b>${esc(g.icon)} ${esc(g.name)}</b><span>Tujuan diarsipkan</span></div><button class="btn small" data-unarch="${g.row}">Pulihkan</button></div>`).join('')}`),
@@ -4087,7 +4108,9 @@ function goalSheet(i) {
     <h3 id="sheetTitle" tabindex="-1">${g.row ? esc(g.icon) + ' ' + esc(g.name) : 'Mau nabung untuk apa?'}</h3>
     <label class="field">Nama<input id="gN" maxlength="40" autocomplete="off" value="${esc(g.name)}" placeholder="Misal: Umroh, DP rumah"></label>
     <fieldset class="chips"><legend>Ikon</legend>${icons.map(x => `<button type="button" data-gicon="${x}" aria-pressed="${x === icon}" aria-label="Ikon ${x}">${x}</button>`).join('')}</fieldset>
-    <label class="field">Target<input id="gT" inputmode="numeric" class="${hideAmt && g.row ? 'masked' : ''}" value="${g.target ? g.target.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
+    <label class="field">Target<input id="gT" inputmode="numeric" class="${hideAmt && g.row ? 'masked' : ''}" value="${g.target && !g.pct ? g.target.toLocaleString('id-ID') : ''}" placeholder="Rp0" ${g.pct ? 'disabled' : ''}></label>
+    <label class="field">Atau % dari pemasukan (opsional)<input id="gP" inputmode="decimal" maxlength="5" autocomplete="off" value="${g.pct || ''}" placeholder="Misal 10"></label>
+    <p class="hint" style="margin-top:-6px">Isi persen kalau targetnya ikut gaji. Target Rp dihitung otomatis dari pemasukan Januari sampai bulan target di tahun yang sama.</p>
     <label class="field">Saldo awal (sebelum dicatat di aplikasi)<input id="gS" inputmode="numeric" class="${hideAmt && g.row ? 'masked' : ''}" value="${g.start ? g.start.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
     <label class="field">Target tercapai (bulan)<input id="gD" type="month" value="${g.date}"></label>
     <p class="err" id="gErr" role="alert"></p>
@@ -4095,6 +4118,7 @@ function goalSheet(i) {
     ${g.row ? '<button class="btn block" id="gArch">Arsipkan tujuan</button>' : ''}
     <button class="btn block" data-close>Batal</button>`, g.row ? '#sheetTitle' : '#gN');
   ['gT', 'gS'].forEach(id => $(id).oninput = e => fmtInput(e.target));
+  $('gP').oninput = () => { $('gT').disabled = Number($('gP').value.replace(',', '.')) > 0; };
   $('sheet').querySelectorAll('[data-gicon]').forEach(b => b.onclick = () => {
     icon = b.dataset.gicon; $('sheet').querySelectorAll('[data-gicon]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   });
@@ -4103,14 +4127,17 @@ function goalSheet(i) {
     if (!name) return $('gErr').textContent = 'Isi nama tujuan';
     if (!$('gD').value) return $('gErr').textContent = 'Isi bulan target';
     if ((D.goals.concat(D.goalsArch || [])).some(x => x !== g && String(x.name).trim() === name)) return $('gErr').textContent = 'Nama tujuan sudah dipakai';
-    const v = { name, icon, target: parseRp($('gT').value), start: parseRp($('gS').value), date: $('gD').value };
+    const pct = Math.round((Number($('gP').value.replace(',', '.')) || 0) * 10) / 10;
+    if (!(pct >= 0 && pct <= 100)) return $('gErr').textContent = 'Persen 0 sampai 100';
+    // Tujuan %: target Rp dihitung server dari pemasukan, jadi dimuat ulang setelah tersimpan.
+    const v = { name, icon, target: pct ? (g.pct ? g.target : 0) : parseRp($('gT').value), start: parseRp($('gS').value), date: $('gD').value, pct };
     closeSheet();
     if (!g.row) {
       const ng = { row: null, months: 0, arsip: false, ...v };
       return instant('goalsave', { row: null, ...v }, () => { D.goals.push(ng); gi = D.goals.length - 1; }, () => { D.goals = D.goals.filter(x => x !== ng); }, 'Tujuan ditambahkan', true);
     }
     const old = { ...g }, oldName = g.name, moved = D.tx.filter(t => t.type === 'Setor' && t.cat === oldName);
-    instant('goalsave', { row: g.row, ...v }, () => { Object.assign(g, v); moved.forEach(t => { t.cat = v.name; }); }, () => { Object.assign(g, old); moved.forEach(t => { t.cat = oldName; }); }, 'Tujuan diperbarui');
+    instant('goalsave', { row: g.row, ...v }, () => { Object.assign(g, v); moved.forEach(t => { t.cat = v.name; }); }, () => { Object.assign(g, old); moved.forEach(t => { t.cat = oldName; }); }, 'Tujuan diperbarui', !!(pct || old.pct));
   };
   if (g.row) $('gArch').onclick = () => {
     closeSheet(); gi = 0;
@@ -4399,6 +4426,7 @@ function demoApi(pin, action, p) {
   else if (action === 'cardset') Object.assign(DB.cardInfo.find(c => c.name === p.name), { cetak: p.cetak || null, tempo: p.tempo || null });
   else if (action === 'assets') { const m = DB.today.slice(0, 7); return { ...DEMO_ASSETS, nw: [-3, -2, -1, 0].map((k, i) => ({ m: addM(m, k), v: DEMO_ASSETS.total * (0.9 + i * 0.035) })) }; }
   else if (action === 'mailtest') return { ok: true, sent: [DB.mail.suami, DB.mail.istri].filter(Boolean).length };
+  else if (action === 'gajitest') return { ok: true, sent: DB.mail.suami ? 1 : 0 };
   else if (action === 'reimb') { DB.tx.find(t => t.id === p.id).reimb = p.status; return { ok: true }; }
   else if (action === 'subs') DB.subs = Object.assign({}, DB.subs, { [String(p.key).trim().toLowerCase()]: p.status });
   else if (action === 'budget') DB.budgets = Object.fromEntries(Object.entries(p).filter(([, v]) => v > 0));
@@ -4463,13 +4491,16 @@ function demoApi(pin, action, p) {
   else if (action === 'tset') Object.assign(DB.toko, { name: p.name, modal: p.modal, hpp: p.hpp }, p.rek ? { rek: p.rek } : {});
   else if (action === 'tbulk') p.rows.forEach(t => { if (!DB.toko.tx.some(x => x.id === t.id)) DB.toko.tx.push({ ...t, oleh: who }); });
   else if (action === 'bonusset') DB.bonus = { tujuan: p.tujuan, cadangan: p.cadangan, bebas: p.bebas };
-  else if (action === 'mailset') DB.mail = { suami: p.suami, istri: p.istri, on: !!(p.on && (p.suami || p.istri)) };
+  else if (action === 'mailset') DB.mail = { suami: p.suami, istri: p.istri, on: !!(p.on && (p.suami || p.istri)), gaji: !!(p.gaji && p.suami), payday: p.payday || 0 };
   else if (action === 'kids') { DB.tx.forEach(t => { const k = p.list.find(x => x.old && x.old === t.anak); if (k) t.anak = k.name; }); DB.kids = p.list.map(k => k.name); }
   else if (action === 'check') { const k = p.month + ':' + p.i; DB.checks = DB.checks.filter(x => x !== k); if (p.done) DB.checks.push(k); }
   if (['goalsave', 'goalarch', 'cardset', 'budget', 'subs', 'fixed', 'check', 'order', 'reksave', 'rekarch', 'fixedsave', 'kids', 'cadsave', 'bonusset', 'mailset', 'tadd', 'tedit', 'tdel', 'tambil', 'tset', 'cardadd', 'cardarch', 'untrash'].includes(action)) return { ok: true };
   const out = JSON.parse(JSON.stringify(DB)), o = DB.order || {};
   out.cats = byOrder(out.cats, o.cat || [], c => c[0]); out.cards = byOrder(out.cards, o.card || []); out.cardInfo = byOrder(out.cardInfo, o.card || [], c => c.name);
   out.goals = byOrder(out.goals, o.goal || [], g => g.name);
+  // Tujuan % pemasukan: sama seperti server (pctTarget_).
+  out.goals.forEach(g => { if (!g.pct) return; const y = g.date.slice(0, 4), to = g.date < DB.today.slice(0, 7) ? g.date : DB.today.slice(0, 7);
+    g.inc = sum(DB.tx.filter(t => t.type === 'Masuk' && t.cat !== 'Reimburse' && t.date.slice(0, 7) >= y + '-01' && t.date.slice(0, 7) <= to)); g.target = Math.round(g.inc * g.pct / 100); });
  out.budgets = Object.fromEntries(byOrder(Object.entries(out.budgets || {}), o.bud || [], e => e[0])); out.from = addM(DB.today.slice(0, 7), -1); out.tx = out.tx.filter(t => t.type !== 'Keluar' || t.date >= out.from + '-01'); out.goalsArch = out.goals.filter(g => g.arsip); out.goals = out.goals.filter(g => !g.arsip);
   out.rfrom = out.from; out.htab = o.htab || []; out.ttab = o.ttab || []; out.prod = DEMO_PROD;
   out.rek = byOrder(out.rek, o.rek || [], r => r.name).map(r => ({ ...r, old: -sum(DB.tx.filter(t => t.type === 'Keluar' && t.metode === r.name && t.date >= r.date && t.date < out.from + '-01')) }));
