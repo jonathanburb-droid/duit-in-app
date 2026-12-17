@@ -61,7 +61,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
     --s-lav: #ECE8FC; --s-peach: #FFE9DF; --s-cream: #FBF6E4; --s-mint: #E2F4EA;
     --r: 24px;
     --shadow: 0 1px 2px rgba(28,30,43,.04), 0 10px 28px rgba(28,30,43,.07);
-    --ease: cubic-bezier(.2,.8,.2,1);
+    --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.45,.64,1);
     --glass: rgba(255,255,255,.5); --glass-edge: rgba(255,255,255,.85);
     --grid: #ECE5D9; --track: #F1EBE0;
   }
@@ -147,7 +147,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .gmeta + .gmeta { margin-top: 2px; }
 
   .deck { position: relative; height: 196px; margin: 26px 0 0; touch-action: pan-y; user-select: none; }
-  .deck .dcard { position: absolute; inset: 0; margin: 0; transition: transform .45s var(--ease), opacity .3s; }
+  .deck .dcard { position: absolute; inset: 0; margin: 0; transition: transform .3s var(--ease), opacity .25s; }
   .deck .k0 { z-index: 3; }
   .deck .k1 { z-index: 2; transform: translateY(-14px) rotate(-3deg) scale(.95); }
   .deck .k2 { z-index: 1; transform: translateY(-26px) rotate(3deg) scale(.9); }
@@ -354,13 +354,13 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .err { color: var(--bad); font-size: 13px; min-height: 18px; margin: 0; }
 
   #lock { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-  #lock form { width: 100%; max-width: 320px; text-align: center; animation: up .5s var(--ease) both; }
+  #lock form { width: 100%; max-width: 320px; text-align: center; animation: up .3s var(--ease) both; }
   #lock .brand { font-size: 36px; margin-bottom: 4px; }
   #lock p { color: var(--muted); margin: 0 0 20px; }
   #lock .err { color: var(--bad); margin: 6px 0 0; font-weight: 600; }
   .pinpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
-  .pinpad button { height: 64px; border-radius: 22px; border: 1px solid var(--glass-edge); background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); font-size: 26px; font-weight: 700; color: var(--ink); box-shadow: var(--shadow); transition: transform .12s var(--ease); }
-  .pinpad button:active { transform: scale(.94); }
+  .pinpad button { height: 64px; border-radius: 22px; border: 1px solid var(--glass-edge); background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); font-size: 26px; font-weight: 700; color: var(--ink); box-shadow: var(--shadow); transition: transform .26s var(--spring); }
+  .pinpad button:active { transform: scale(.96); }
   .pinpad .go { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 17px; font-weight: 800; }
   .pinpad .go:disabled { opacity: .6; }
   #pin { width: 100%; min-height: 60px; text-align: center; font-size: 28px; letter-spacing: .4em; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
@@ -472,7 +472,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
 
   .qwrap header { margin-bottom: 8px; }
   .qhi { display: flex; align-items: center; gap: 6px; margin: 6px 0 14px; }
-  .qhi .bubble { animation: bpop .5s var(--ease) .2s both; }
+  .qhi .bubble { animation: bpop .3s var(--ease) .15s both; }
   .qin { display: block; width: 100%; margin-top: 8px; min-height: 60px; border: 1px solid var(--line); border-radius: 16px; padding: 0 16px; background: rgba(255,255,255,.75); font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
   .qprev { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin: 12px 0 4px; }
   /* Hasil baca otomatis: garis putus-putus tanpa isi, supaya beda dari tombol pilihan di bawahnya. */
@@ -631,7 +631,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   #qFav .sec { margin-top: 0; }
   #qFav { margin-bottom: 14px; }
   .favs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .fav { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 12px; border-radius: 18px; border: 1px solid var(--glass-edge); background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); text-align: left; color: var(--ink); box-shadow: var(--shadow); transition: transform .12s var(--ease); }
+  .fav { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 10px 12px; border-radius: 18px; border: 1px solid var(--glass-edge); background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); text-align: left; color: var(--ink); box-shadow: var(--shadow); transition: transform .26s var(--spring); }
   .fav:active { transform: scale(.96); }
   .fav .emo { width: 34px; height: 34px; font-size: 16px; }
   .fav b { font-size: 14px; } .fav .grow span { font-size: 12px; }
@@ -681,7 +681,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .htabs:has(.tbpill.on) button[aria-pressed="true"], :root[data-theme="dark"] .htabs:has(.tbpill.on) button[aria-pressed="true"] { background: transparent; border-color: transparent; }
   :root[data-theme="dark"] .htabs .tbpill { background: #ECEEF8; }
   .hpane.in-r { animation: tbin .34s var(--ease) both; --tx: 32px; } .hpane.in-l { animation: tbin .34s var(--ease) both; --tx: -32px; }
-  .hpane:is(.in-l, .in-r) :is(.meter i, .bbar i, .bar i, .abar i, .proj .pb i) { animation: grow .8s var(--ease) .1s both; }
+  .hpane:is(.in-l, .in-r) :is(.meter i, .bbar i, .bar i, .abar i, .proj .pb i) { animation: grow .5s var(--ease) .1s both; }
   @keyframes tbin { from { opacity: 0; transform: translateX(var(--tx)); } }
   .wkc .crow b { font-size: 22px; }
   button.dtx { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; padding-left: 0; padding-right: 0; cursor: pointer; }
@@ -741,12 +741,16 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .rewv { margin: 4px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
   .txact { flex-wrap: wrap; }
   /* Gerak: kartu masuk berurutan, bar dan grafik tumbuh, efek tekan. */
-  #view.anim > * { animation: up .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
-  #view.anim .meter i, #view.anim .bbar i, #view.anim .bar i, #view.anim .abar i, #view.anim .proj .pb i { animation: grow .9s var(--ease) .2s both; }
-  #view.anim .draw { stroke-dasharray: 1; animation: draw 1.1s var(--ease) .25s both; }
-  #view.anim .arc { animation: arc 1s var(--ease) .2s both; }
-  .goal:active, .stat:active, .btn:active, .icon-btn:active, nav button:active, .chips button:active, .txrow:active { transform: scale(.97); }
-  .btn, .icon-btn, .stat, .txrow, .chips button { transition: transform .15s var(--ease); }
+  #view.anim > * { animation: up .3s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  #view.anim .meter i, #view.anim .bbar i, #view.anim .bar i, #view.anim .abar i, #view.anim .proj .pb i { animation: grow .5s var(--ease) .15s both; }
+  #view.anim .draw { stroke-dasharray: 1; animation: draw .6s var(--ease) .2s both; }
+  #view.anim .arc { animation: arc .6s var(--ease) .15s both; }
+  .goal:active, .stat:active, .btn:active, .icon-btn:active, nav button:active, .chips button:active, .txrow:active { transform: scale(.96); transition-duration: .1s; transition-timing-function: var(--ease); }
+  .btn, .icon-btn, .stat, .txrow, .chips button { transition: transform .26s var(--spring); }
+  .pinpad button:active, .fav:active { transition-duration: .1s; transition-timing-function: var(--ease); }
+  /* Daftar: tiap baris muncul berurutan (jeda 50 ms, 8 baris pertama) */
+  #view.anim .txwrap { animation: up .3s var(--ease) both; animation-delay: calc(.12s + var(--r, 0) * 50ms); }
+
   .deck .goal:active { transform: none; }
   @keyframes sheen { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
   @keyframes up { from { opacity: 0; transform: translateY(14px); } }
@@ -1285,6 +1289,7 @@ function render() {
   v.innerHTML = ({ home: vHome, tx: vTx, alloc: vAssets, month: vMonth, toko: vToko })[view]();
   v.classList.toggle('anim', animIn);
   if (animIn) [...v.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8)));
+  if (animIn) v.querySelectorAll('.txwrap').forEach((c, i) => c.style.setProperty('--r', Math.min(i, 7)));
   if (animIn || animCount) countUp(v);
   animIn = animCount = false;
   loadOlder(addM(cur, -5));
