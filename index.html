@@ -481,6 +481,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .qprev .qlab { border: 0; padding: 4px 2px; font-weight: 600; color: var(--muted); }
   .qprev .amt { border-color: var(--ink); color: var(--ink); }
   .qprev .miss { background: #FFF1C9; color: #5C4700; border-color: #C9A400; }
+  #qDayPick { margin-top: 2px; } #qDayPick .qdpick { position: relative; flex: none; display: inline-flex; } #qDayPick .qdpick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .qday { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
   .qday b { color: var(--ink); }
   .qok { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px 8px 8px 12px; border-radius: 14px; background: rgba(23,96,61,.1); color: var(--good); font-size: 14px; animation: up .3s var(--ease) both; }
@@ -812,6 +813,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
       <label for="qIn" class="eb" id="qLbl">Pengeluaran</label>
       <input id="qIn" class="qin" enterkeyhint="send" placeholder="kopi 35rb mandiri" maxlength="80">
       <div id="qPrev" class="qprev" aria-live="polite"></div>
+      <div class="qchips" id="qDayPick" role="group" aria-label="Tanggal catatan"></div>
       <div id="qProd"></div>
       <div id="qBuyBox" hidden><input id="qBuy" class="qin qbuy" enterkeyhint="send" placeholder="👤 Nama pembeli (boleh kosong)" maxlength="40" aria-label="Nama pembeli" autocapitalize="words">
         <div class="qchips" id="qBuyHit" role="group" aria-label="Pembeli yang pernah dicatat"></div></div>
@@ -4056,7 +4058,7 @@ function addSheet(type, ed, draft) {
   let met = draft.cad ? CADG : same && ed.metode ? ed.metode : draft.metode || pref || (type === 'Keluar' ? ((D.cards || []).find(c => /krisflyer/i.test(c)) || mOpts[0]) : mOpts[0]);
   if (met && !mOpts.includes(met)) mOpts.push(met);
   if (type === 'Pindah' && !same) sel = (opts.find(o => o[0] !== met) || [''])[0];
-  const date = draft.date || (cur === thisMonth() ? D.today : cur + '-01'), hide = ed && hideAmt;
+  const date = draft.date || (cur === thisMonth() ? todayNow() : cur + '-01'), hide = ed && hideAmt;
   openSheet(`
     <h3 id="sheetTitle" tabindex="-1">${ed ? 'Ubah transaksi' : 'Catat'}</h3>
     <div class="seg seg4" style="grid-template-columns:1fr 1fr 1fr 1.5fr"><button data-type="Keluar" aria-pressed="${type === 'Keluar'}">Keluar</button><button data-type="Masuk" aria-pressed="${type === 'Masuk'}">Masuk</button><button data-type="Setor" aria-pressed="${type === 'Setor'}">Tabung</button><button data-type="Pindah" aria-pressed="${type === 'Pindah'}">Pindah dana</button></div>
@@ -4659,7 +4661,7 @@ function metodeFrom(w) {
   return null;
 }
 function parseLine(text) {
-  const out = { amount: 0, cat: null, metode: null, date: D.today, note: [] };
+  const out = { amount: 0, cat: null, metode: null, date: todayNow(), note: [] };
   let learned = null;
   text.toLowerCase().split(/\s+/).filter(Boolean).forEach(w => {
     const m = w.match(/^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta)?$/);
@@ -4671,7 +4673,7 @@ function parseLine(text) {
       else if (n < 1000) n *= 1e3;
       out.amount = Math.round(n); return;
     }
-    if (w === 'kemarin') { out.date = addD(D.today, -1); return; }
+    if (w === 'kemarin') { out.date = addD(todayNow(), -1); return; }
     if (/^(reimburse|reimb|rmb|dinas|kantor)$/.test(w)) { out.reimb = true; return; }
     const met = metodeFrom(w);
     if (met) { out.metode = met; return; }
@@ -4682,6 +4684,7 @@ function parseLine(text) {
   // Kebiasaan sendiri (hasil belajar) mengalahkan kamus bawaan.
   out.cat = learned || out.cat;
   out.note = out.note.join(' ');
+  if (qDay) out.date = qDay === 'T' ? todayNow() : qDay === 'Y' ? addD(todayNow(), -1) : qDay;
   return out;
 }
 // Kamus belajar dari server (qload) + yang baru disimpan di HP ini, supaya catatan berikutnya langsung kenal.
@@ -4857,7 +4860,11 @@ function qRender() {
     r.amount ? `<span class="amt">Rp${r.amount.toLocaleString('id-ID')}</span>` : mi1 && mi1.unk.length ? '<span class="miss">harga item?</span>' : '<span class="miss">nominal?</span>',
     mi1 ? `<span>🧺 ${mi1.items.length} item</span>` : '',
     r.cat ? `<span>${qIcon(r.cat)} ${esc(r.cat)}</span>` : '<span class="miss">pilih kategori</span>',
-    `<span>${esc(r.metode)}</span>`, r.date !== D.today ? '<span>kemarin</span>' : '', r.reimb ? '<span>🏢 reimburse</span>' : ''].join('') : '';
+    `<span>${esc(r.metode)}</span>`, '<span>📅 ' + (r.date === todayNow() ? 'hari ini ' : r.date === addD(todayNow(), -1) ? 'kemarin ' : '') + dayLabel(r.date) + '</span>', r.reimb ? '<span>🏢 reimburse</span>' : ''].join('') : '';
+  { const td = todayNow(), yd = addD(td, -1), d = r.date, other = d !== td && d !== yd;
+    const h = `<button type="button" data-qday="T" aria-pressed="${d === td}">Hari ini</button><button type="button" data-qday="Y" aria-pressed="${d === yd}">Kemarin</button>`
+      + `<span class="qdpick"><button type="button" tabindex="-1" aria-pressed="${other}">📅 ${other ? dayLabel(d) : 'Pilih'}</button><input type="date" id="qDayIn" max="${td}" value="${other ? d : td}" aria-label="Pilih tanggal"></span>`;
+    if ($('qDayPick').dataset.h !== h) { $('qDayPick').dataset.h = h; $('qDayPick').innerHTML = h; } }
   $('qBuyBox').hidden = !(QT && qType === 'Jual');
   $('qProd').innerHTML = qProdHtml();
   qBuyHits();
@@ -4990,7 +4997,11 @@ async function startQuick() {
   try { localStorage.setItem(key, JSON.stringify({ cats: r.cats, cards: r.cards, rek: r.rek, url: r.url, who: r.who, name: r.name, bayar: r.bayar, toko: r.toko, tcats: r.tcats, trek: r.trek, learn: r.learn, tlearn: r.tlearn, buyers: r.buyers })); } catch (e) {}
   ready(r); doRestore();
 }
+// Tanggal 'hari ini' untuk catatan: jam HP saat ini (tidak basi walau data dimuat kemarin), kecuali server lebih baru.
+const todayNow = () => { const l = localDay(); return D && D.today > l ? D.today : l; };
+let qDay = null;
 const localToday = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
+$('quick').addEventListener('change', e => { if (e.target.id === 'qDayIn' && e.target.value) { qDay = e.target.value > todayNow() ? todayNow() : e.target.value; qRender(); } });
 $('qIn').oninput = () => { $('qErr').textContent = ''; qPend = null; qRender(); };
 $('qBuy').oninput = qBuyHits;
 $('quick').addEventListener('click', e => {
@@ -5006,6 +5017,7 @@ $('quick').addEventListener('click', e => {
   const pp = e.target.closest('[data-qprod]'); if (pp) { qCartAdd(pp.dataset.qprod, 1); $('qIn').value = $('qIn').value.split(/\s+/).filter(w => /\d/.test(w) || w.length <= 2).join(' '); return qRender(); }
   if (e.target.closest('[data-qprods]')) return qProdSheet();
   const cq = e.target.closest('[data-qcq]'); if (cq) { qCartAdd(cq.dataset.qcn, +cq.dataset.qcq); return qRender(); }
+  const dd = e.target.closest('[data-qday]'); if (dd) { qDay = dd.dataset.qday; return qRender(); }
   const a = e.target.closest('[data-qamt]');
   if (a) {
     const w = amtWord(+a.dataset.qamt), v = $('qIn').value.trim(), re = /(^|\s)\d+(?:[.,]\d+)*(rb|ribu|k|jt|juta)?(?=\s|$)/i;
@@ -5074,7 +5086,7 @@ function favRender() {
 $('qFav').addEventListener('click', e => {
   const b = e.target.closest('[data-fav]'); if (!b || !D) return;
   const x = favList()[+b.dataset.fav]; if (!x) return;
-  const t = Object.assign(QT ? { type: x.type || 'Jual' } : {}, { id: newId(), date: D.today, cat: x.cat, amount: x.amount, note: x.note, metode: x.metode });
+  const t = Object.assign(QT ? { type: x.type || 'Jual' } : {}, { id: newId(), date: parseLine('').date, cat: x.cat, amount: x.amount, note: x.note, metode: x.metode });
   qGuard([t], () => {
     qPush(t); buzz(); favAdd(t); qBudAdd(t, 1);
     t.job = enqueue(QT ? 'qtadd' : 'qadd', Object.assign({ k: QK }, t), () => { t.fail = true; qBudAdd(t, -1); qSave(); qList(); }, 4000).id;
@@ -5092,7 +5104,7 @@ async function openQuick(toko) {
   qOv = { D, y: window.scrollY };
   await idle();
   if (Q.length) { qOv = null; return toast('Masih menyimpan catatan, coba lagi sebentar', true); }
-  Q = []; qDone.length = 0; qPick.cat = qPick.met = null; qCart = []; qFix = {}; qEd = null; qPend = null; qType = 'Jual';
+  Q = []; qDone.length = 0; qPick.cat = qPick.met = null; qDay = null; qCart = []; qFix = {}; qEd = null; qPend = null; qType = 'Jual';
   document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.qtype === 'Jual')));
   ['qIn', 'qBuy'].forEach(id => { $(id).value = ''; }); $('qErr').textContent = ''; $('qOk').hidden = true; $('qGo').textContent = 'Simpan';
   $('qForm').hidden = false; $('qStop').hidden = true; document.querySelector('.qwrap .hint').hidden = false;
