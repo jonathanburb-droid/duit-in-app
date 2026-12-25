@@ -654,7 +654,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .bill { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .bill:last-child { border-bottom: 0; }
   .bday { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: var(--track); }
-  .bill.due .bday { background: var(--accent); color: #fff; } .bill.paid .bday { opacity: .5; }
+  .bill.due .bday { background: var(--accent); color: #fff; } 
   .subed { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .subrow .grow span { white-space: normal; } .subrow.late .grow span { color: var(--bad); font-weight: 600; }
   .bill .grow span { display: block; font-size: 13px; color: var(--muted); white-space: normal; } .bill.late .grow span { color: var(--bad); font-weight: 600; }
@@ -771,6 +771,25 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   @keyframes pop { from { opacity: 0; transform: translate(-50%, 8px) scale(.96); } }
   @keyframes pulse { 50% { opacity: .3; } }
   @keyframes popin { from { opacity: 0; transform: scale(.9); } }
+  /* Lunas: centang, nama tercoret, baris meredup (geraknya di playPaid). */
+  #view.noglass * { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .chk { position: relative; width: 40px; height: 40px; flex: none; } .chk svg { display: block; width: 40px; height: 40px; } .chk circle { fill: #17603D; } :root[data-theme="dark"] .chk circle { fill: #2F9E68; }
+  .chk path { fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .chk .ghost { position: absolute; right: 0; top: -2px; display: grid; place-items: center; pointer-events: none; }
+  .stk { position: relative; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-decoration: none; vertical-align: bottom; }
+  .stk i { position: absolute; left: 0; right: 0; top: 54%; height: 2px; border-radius: 2px; background: currentColor; transform-origin: left; }
+  [data-done] :is(.emo, .bday, .grow) { opacity: .65; }
+  /* Target tercapai: panggung di dalam kartu tujuan (winBuild). */
+  .deck.win { height: 356px; } .deck.win .deco { display: none; } .deck.win .gname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gwin .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .gwin { position: relative; height: 256px; margin-top: 10px; pointer-events: none; } .gwin .gpct { position: relative; height: 34px; margin: 0 0 8px; } .gwin .gpct > span { position: absolute; left: 0; white-space: nowrap; }
+  .scene { position: relative; height: 212px; } .scene > * { position: absolute; }
+  .scene .floor { left: 0; right: 0; top: 168px; height: 4px; border-radius: 4px; background: rgba(28,30,43,.75); }
+  .scene .sheetb { width: 66px; height: 15px; border-radius: 3px; background: #fff; border: 1.5px solid #1C1E2B; } .sheetb::before { content: ""; position: absolute; left: 7px; top: 5px; width: 26px; height: 2.5px; border-radius: 2px; background: #9A9DB0; } .sheetb::after { content: ""; position: absolute; right: 6px; top: 3.5px; width: 12px; height: 5px; border-radius: 2px; background: #D23E1F; }
+  .scene .lab { padding: 3px 9px; border-radius: 8px; background: #D23E1F; color: #fff; font-size: 13px; font-weight: 700; translate: -50% 0; } .scene .dotp { width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #1C1E2B; opacity: .55; }
+  .cbox, .cbox div { width: 46px; height: 46px; } .cbox .sq { transform-origin: 50% 100%; } .cbox .rot { position: relative; } .cbox svg.coin { position: absolute; inset: 0; animation: none; }
+  .scene .flag { width: 34px; height: 54px; transform-origin: 3px 100%; } .scene .star { width: 22px; height: 22px; margin: -11px; opacity: 0; }
+  .scene .done { left: 0; right: 0; top: 182px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 28px; } .scene .done span { display: inline-block; margin-right: .28em; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -1130,7 +1149,7 @@ setInterval(() => { if (PIN && D && !document.hidden && $('lock').hidden && Date
 const sessTouch = () => { if (!PIN || quickMode || (hiddenAt && Date.now() - hiddenAt > SESS_MS())) return; try { localStorage.setItem(SESS, JSON.stringify({ p: btoa(PIN), t: Date.now(), w: D && D.who })); } catch (e) {} };
 const sessClear = () => { try { localStorage.removeItem(SESS); } catch (e) {} };
 function openApp() {
-  cur = thisMonth(); animIn = true;
+  cur = thisMonth(); animIn = true; homeT0 = performance.now();
   lastAct = Date.now(); $('lock').hidden = true; $('app').hidden = false; restoreQ(); render(); sessTouch();
   setTimeout(() => checkVer(true), 3000);
 }
@@ -1328,6 +1347,111 @@ function countUp(root) {
   });
 }
 
+// ---------- Gerak halus (25 Des): blur ke tajam, tagihan lunas, target tercapai ----------
+// Web Animations tanpa library, hanya transform/opacity/blur. Layar bisa digambar ulang kapan saja (sinkron), jadi tiap gerak
+// punya waktu mulai (t0) dan dilanjutkan dari titik yang sama. HP yang tersendat dua kali memakai versi tanpa blur (duit-fxlite).
+const EASE = 'cubic-bezier(.2,.8,.2,1)', SPRING = 'cubic-bezier(.34,1.45,.64,1)';
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fxLite = navigator.deviceMemory <= 2; try { fxLite = fxLite || +localStorage.getItem('duit-fxlite') >= 2; } catch (e) {}
+const fx = (el, frames, o, at) => { const a = el.animate(frames, { easing: EASE, fill: 'both', ...o }); if (at) a.currentTime = at; return a; };
+const blurIn = (el, delay, at, duration = 300, y = 10) => fx(el, [
+  { opacity: 0, transform: `translateY(${y}px) scale(.98)`, ...(fxLite ? {} : { filter: 'blur(10px)' }) }, { opacity: 1, transform: 'none', ...(fxLite ? {} : { filter: 'blur(0)' }) }], { delay, duration, fill: 'backwards' }, at);
+function fxMeasure(ms) {
+  if (fxLite) return;
+  const dt = []; let last = 0; const end = performance.now() + ms;
+  const tick = t => { if (last) dt.push(t - last); last = t; if (t < end) return requestAnimationFrame(tick);
+    if (document.hidden || !dt.length || dt.reduce((a, b) => a + b, 0) / dt.length < 25) return;
+    try { const n = (+localStorage.getItem('duit-fxlite') || 0) + 1; localStorage.setItem('duit-fxlite', n); fxLite = n >= 2; } catch (e) {} };
+  requestAnimationFrame(tick);
+}
+// 1. Membuka Beranda (setelah PIN atau ✕ Catat cepat): isi layar pertama muncul bergantian.
+let homeT0 = 0, homeT;
+function playHome(v) {
+  const at = performance.now() - homeT0; if (at > 700 || calm()) return;
+  const els = [...v.children].flatMap(c => c.classList.contains('wkbox') ? [$('week'), $('dayCard')] : [c]).filter(c => c.getBoundingClientRect().top < innerHeight).slice(0, 7);
+  els.forEach((c, i) => blurIn(c, i * 60, at));
+  // Dua kertas di belakang kartu hari menyusul, supaya garisnya tidak tembus. Efek kaca dimatikan selama gerak (berat bila digabung blur).
+  v.querySelectorAll('.dghost').forEach(c => fx(c, [{ opacity: 0 }, {}], { duration: 250, delay: 780, fill: 'backwards' }, at));
+  v.classList.add('noglass'); clearTimeout(homeT); homeT = setTimeout(() => v.classList.remove('noglass'), 720 - at);
+  if (at < 50) fxMeasure(500);
+}
+// 2. Tagihan yang tadi tampil "Bayar" dan sekarang lunas. dueSeen = yang belum lunas di gambar sebelumnya.
+const CHK = '<span class="chk" role="img" aria-label="Lunas"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path pathLength="1" d="M12.5 20.5l5 5 10-11"/></svg></span>';
+const stk = n => `<s class="stk">${esc(n)}<i></i></s>`;
+let dueSeen = new Map(), paidAt = new Map(), subHold = new Map();
+function playPaid(v) {
+  const now = performance.now();
+  v.querySelectorAll('[data-done]').forEach(r => {
+    const k = r.dataset.done;
+    if (dueSeen.has(k)) { paidAt.set(k, now); if (dueSeen.get(k)) subHold.set(k, dueSeen.get(k)); }
+    const at = now - paidAt.get(k); if (!(at < 650) || calm()) return;
+    const c = r.querySelector('.chk'), svg = c.querySelector('svg');
+    c.insertAdjacentHTML('beforeend', '<span class="btn small ghost" aria-hidden="true">Bayar</span>');
+    const g = c.lastChild; fx(g, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 200 }, at).onfinish = () => g.remove();
+    fx(svg, [{ opacity: 0, transform: 'scale(.4)', ...(fxLite ? {} : { filter: 'blur(6px)' }) }, { opacity: 1, transform: 'none', ...(fxLite ? {} : { filter: 'blur(0)' }) }], { duration: 300, delay: 80, easing: SPRING, fill: 'backwards' }, at);
+    fx(svg.querySelector('path'), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 220, delay: 180, fill: 'backwards' }, at);
+    fx(r.querySelector('.stk i'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 260, delay: 260, fill: 'backwards' }, at);
+    r.querySelectorAll('.emo, .bday, .grow').forEach(e => fx(e, [{ opacity: 1 }, { opacity: .65 }], { duration: 240, delay: 360, fill: 'backwards' }, at));
+  });
+  dueSeen = new Map([...v.querySelectorAll('[data-due]')].map(r => [r.dataset.due, r.dataset.next || '']));
+}
+// 3. Target tercapai: dipanggil setelah setoran. Tujuan % pemasukan dirayakan sekali tiap periode.
+let WIN = null;
+const winKey = g => 'duit-win-' + g.name + '-' + thisMonth();
+const goalPcts = () => new Map(D.goals.filter(g => g.target).map(g => [g.name, goalInfo(g).pct]));
+function goalCheck(before) {
+  const i = D.goals.findIndex(g => before.has(g.name) && before.get(g.name) < 1 && goalInfo(g).pct >= 1); if (i < 0) return;
+  const g = D.goals[i];
+  if (g.pct) try { if (localStorage.getItem(winKey(g))) return; localStorage.setItem(winKey(g), '1'); } catch (e) {}
+  // Tunggu lembar isian tertutup (termasuk langkah Back-nya) sebelum pindah ke kartu tujuan.
+  setTimeout(() => { if (D && !quickMode && $('sheetWrap').hidden) goalWin(i, before.get(g.name)); }, 420);
+}
+function goalWin(i, from) {
+  const g = D.goals[i]; if (!g) return;
+  if (WIN) winEnd();
+  scrollMem[view] = window.scrollY; view = 'home'; cur = thisMonth(); gi = i; TB.h.cur = 'goal';
+  WIN = { name: g.name, el: null, live: [] };
+  render();
+  const d = $('deck'); if (!d || !WIN) return;
+  d.scrollIntoView({ block: 'center' });
+  winPlay(Math.min(Math.round(from * 100), 99));
+}
+function winEnd() { if (!WIN) return; clearTimeout(WIN.t); WIN.live.forEach(a => a.cancel()); WIN = null; if (D && !quickMode && view === 'home') render(); }
+// Ketuk kartu: pertama melewati ke akhir, berikutnya menutup panggung.
+function winTap() { const l = WIN.live.filter(a => a.playState === 'running' || a.pending); if (l.length) l.forEach(a => a.finish()); else winEnd(); }
+const STAR = c => `<svg viewBox="0 0 20 20" width="22" height="22"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z" fill="${c}"/></svg>`;
+function winPlay(from) {
+  const box = $('gwin'), C = 46, F = 168, J = 800, T = 400, W = box.clientWidth, el = WIN.el = document.createElement('div');
+  el.innerHTML = `<p class="sr" role="status">Target ${esc(WIN.name)} tercapai</p><p class="gpct"><span>${from}<small>%</small></span><span>100<small>%</small></span></p><div class="bar"><i></i></div><div class="scene" aria-hidden="true"><div class="floor"></div>${'<div class="dotp"></div>'.repeat(15)}${'<div class="sheetb"></div>'.repeat(6)}<div class="lab">Tagihan</div>
+    <div class="flag"><svg width="34" height="54" viewBox="0 0 34 54"><path d="M3 2v52" stroke="#1C1E2B" stroke-width="3.5" stroke-linecap="round"/><path d="M4 4c9-5 16 5 28 0v19c-12 5-19-5-28 0z" fill="#17603D"/></svg></div>
+    <div class="cbox"><div class="sq"><div class="rot">${coin('worry', C)}${coin('happy', C)}</div></div></div>${['#D23E1F', '#1C1E2B', '#A85F00'].map(c => `<div class="star">${STAR(c)}</div>`).join('').repeat(3)}<div class="done"><span>Target</span><span>tercapai!</span></div></div>`;
+  box.appendChild(el);
+  const all = q => [...el.querySelectorAll(q)], one = q => el.querySelector(q), A = (e, f, o) => WIN.live.push(fx(e, f, o)), B = (e, d, ms, y) => WIN.live.push(blurIn(e, d, 0, ms, y));
+  const x0 = W * .04, x1 = W * .97 - C - 26, mid = (x0 + x1) / 2 + C / 2, px = k => x0 + (x1 - x0) * k, py = k => -472 * k * (1 - k), [p0, p1] = all('.gpct > span'), [w, h] = all('.rot svg');
+  A(p0, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 }); B(p1, 120);
+  A(one('.bar i'), [{ transform: `scaleX(${from / 100})` }, { transform: 'none' }], { duration: 300 });
+  A(one('.floor'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 300, delay: 120 });
+  all('.sheetb').forEach((e, i) => { e.style.cssText = `left:${mid - 33 + [0, 3, -3, 2, -2, 1][i]}px;top:${F - 14 - i * 13.5}px`; B(e, 180 + i * 45, 240, -16); });
+  one('.lab').style.cssText = `left:${mid}px;top:${F - 112}px`; A(one('.lab'), [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: 470, easing: SPRING });
+  one('.flag').style.cssText = `left:${W * .97 - 24}px;top:${F - 54}px`; A(one('.flag'), [{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 300, delay: 480, easing: SPRING });
+  A(one('.flag svg'), [{ transform: 'none' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-4deg)' }, { transform: 'none' }], { duration: 400, delay: J + T });
+  all('.dotp').forEach((e, i) => { const k = (i + 1) / 16; e.style.cssText = `left:${px(k) + C / 2}px;top:${F - C / 2 + py(k)}px`; A(e, [{ opacity: 0 }, { opacity: .55 }], { duration: 200, delay: 520 + i * 14 }); });
+  // Koin: ancang-ancang, melompat mengikuti parabola sambil berputar, mendarat, wajah berubah senang.
+  one('.cbox').style.cssText = `left:0;top:${F - C}px`;
+  A(one('.cbox'), Array.from({ length: 17 }, (_, i) => ({ transform: `translate(${px(i / 16)}px,${py(i / 16)}px)` })), { duration: T, delay: J, easing: 'linear' });
+  A(one('.cbox'), [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 200 });
+  A(one('.sq'), [{ transform: 'none' }, { transform: 'scale(1.16,.78)', offset: .75 }, { transform: 'scale(.94,1.1)' }], { duration: 220, delay: J - 200, fill: 'none' });
+  A(one('.rot'), [{ transform: 'none' }, { transform: 'rotate(360deg)' }], { duration: T, delay: J, easing: 'linear', fill: 'none' });
+  A(one('.sq'), [{ transform: 'scale(1.22,.74)' }, { transform: 'scale(.94,1.08)', offset: .55 }, { transform: 'none' }], { duration: 280, delay: J + T, fill: 'none' });
+  A(w, [{ opacity: 1 }, { opacity: 0 }], { duration: 60, delay: J + 200 }); A(h, [{ opacity: 0 }, { opacity: 1 }], { duration: 60, delay: J + 180 });
+  all('.star').forEach((e, i) => { const a = Math.PI * (1.02 + i / 8 * .96), d = 46 + i % 3 * 17, tx = Math.cos(a) * d - 8, ty = Math.sin(a) * d; e.style.cssText = `left:${x1 + C / 2}px;top:${F - C / 2}px`;
+    A(e, [{ opacity: .4, transform: 'scale(.2)', easing: 'ease-out' }, { opacity: 1, transform: `translate(${tx * .85}px,${ty * .85}px) rotate(50deg) scale(1.1)`, offset: .55 }, { opacity: 0, transform: `translate(${tx}px,${ty}px) rotate(90deg) scale(.5)` }], { duration: T, delay: J + T + i * 12, easing: 'linear', fill: 'none' }); });
+  all('.done span').forEach((e, i) => B(e, J + T + 40 + i * 70, 300, 8));
+  if (calm()) WIN.live.forEach(a => a.finish());
+  $('toast').hidden = true; buzz(); fxMeasure(1700);
+  WIN.t = setTimeout(winEnd, 4500);
+}
+
 // Bulan lama dimuat saat dibutuhkan (grafik 6 bulan, pindah bulan ke belakang), lalu digabung ke D.tx.
 let oldBusy = false;
 async function loadOlder(m) {
@@ -1360,7 +1484,12 @@ function render() {
   v.querySelectorAll('.htabs[id^="tb-"]').forEach(c => { TBX[c.id.slice(3)] = c.scrollLeft; });
   document.querySelector('header .tkbtn').setAttribute('aria-pressed', String(view === 'toko'));
   v.innerHTML = ({ home: vHome, tx: vTx, alloc: vAssets, month: vMonth, toko: vToko })[view]();
-  v.classList.toggle('anim', animIn);
+  const homeIn = view === 'home' && performance.now() - homeT0 < 700;
+  v.classList.toggle('anim', animIn && !homeIn);
+  if (homeIn) playHome(v);
+  playPaid(v);
+  if (WIN && view === 'home' && $('gwin')) { if (WIN.el) $('gwin').appendChild(WIN.el); } else if (WIN) { clearTimeout(WIN.t); WIN = null; }
+  if (animIn) subHold.clear();
   if (animIn) [...v.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8)));
   if (animIn) v.querySelectorAll('.txwrap').forEach((c, i) => c.style.setProperty('--r', Math.min(i, 7)));
   if (animIn || animCount) countUp(v);
@@ -1646,13 +1775,13 @@ function goalDeck() {
   const n = D.goals.length;
   gi = wrap(gi, n);
   return `<div>${sec('Tujuan', 'Target kita', '<button class="link" data-act="goalnew">+ Tambah</button>')}
-    <div class="deck" id="deck">${D.goals.map(goalCard).join('')}</div>
+    <div class="deck${WIN ? ' win' : ''}" id="deck">${D.goals.map(goalCard).join('')}</div>
     <div class="deck-foot">${dotsOf('goals', n, gi, D.goals.map(g => g.name))}<span>geser atau ketuk</span></div></div>`;
 }
 
 function goalCard(g, i) {
   const x = goalInfo(g), k = deckCls(i, D.goals.length, gi);
-  const body = !g.target ? `<p class="gmeta" style="margin-top:44px">${g.pct ? g.pct + '% dari pemasukan ' + g.date.slice(0, 4) + '. Target muncul setelah pemasukan ' + g.date.slice(0, 4) + ' tercatat.' : 'Target belum diisi. Ketuk untuk mengisi.'}</p>` : g.pct ? `
+  const body = WIN && WIN.name === g.name ? '<div class="gwin" id="gwin"></div>' : !g.target ? `<p class="gmeta" style="margin-top:44px">${g.pct ? g.pct + '% dari pemasukan ' + g.date.slice(0, 4) + '. Target muncul setelah pemasukan ' + g.date.slice(0, 4) + ' tercatat.' : 'Target belum diisi. Ketuk untuk mengisi.'}</p>` : g.pct ? `
     <p class="gpct">${cnt(Math.round(x.pct * 100), 'int')}<small>%</small><span class="lbl">dari target sejauh ini</span></p>
     <div class="bar"><i style="width:${x.pct * 100}%"></i></div>
     <p class="gmeta">${short(x.collected)} dari ${short(g.target)} · ${g.pct}% pemasukan</p>
@@ -1843,14 +1972,15 @@ function subsNotes() {
   return soon.length ? `<div class="note warn"><div><b>${soon[0].days < 0 ? 'Langganan lewat jatuh tempo' : 'Langganan diperpanjang ' + (soon[0].days === 0 ? 'hari ini' : soon[0].days + ' hari lagi')}</b><span>${esc(soon.map(x => x.name + ' ' + short(x.amount)).join(', '))}</span></div><button class="btn small" data-go="subsC">Bayar</button></div>` : '';
 }
 function subsCard() {
-  const l = subsList();
+  // Yang baru saja lunas tetap di tempatnya sampai pindah halaman (jatuh tempo berikutnya akan menaruhnya di bawah).
+  const at = x => { const k = 's' + x.k; return x.paid && (dueSeen.get(k) || subHold.get(k)) || x.next; }, l = subsList().sort((a, b) => at(a).localeCompare(at(b)));
   if (!l.length) return '';
   return `<div id="subsC">${sec('Berulang tiap bulan', 'Langganan', `<button class="link" data-act="subs">Semua →</button>`)}
     <div class="card"><p class="summary">${l.length} langganan · <b>${short(sum(l))}/bulan</b> · <b>${short(sum(l) * 12)}/tahun</b></p>
     ${l.slice(0, 4).map(x => { const st = x.paid ? 'lunas bulan ini' : x.days < 0 ? 'lewat ' + -x.days + ' hari' : x.days === 0 ? 'jatuh tempo hari ini' : x.due ? 'H-' + x.days : 'berikutnya ' + dayLabel(x.next);
-      const inner = `<span class="emo" aria-hidden="true">${iconOf(x.cat)}</span><span class="grow"><b>${esc(x.name)}</b><span>${x.due ? short(x.amount) + ' · ' + st : st + ' · ' + esc(x.metode || '-')}</span></span>`;
+      const inner = `<span class="emo" aria-hidden="true">${iconOf(x.cat)}</span><span class="grow"><b>${x.paid ? stk(x.name) : esc(x.name)}</b><span>${x.due ? short(x.amount) + ' · ' + st : st + ' · ' + esc(x.metode || '-')}</span></span>`;
       // Lunas: baris diam. Belum lunas: ketuk baris = form catat terisi (untuk ubah nominal), tombol Bayar = catat langsung.
-      return `<div class="crow subrow${x.days < 0 && !x.paid ? ' late' : ''}">${x.paid ? `<span class="subed">${inner}</span><span class="tag ok">✓ Lunas</span>`
+      return `<div ${x.paid ? 'data-done' : `data-next="${x.next}" data-due`}="s${esc(x.k)}" class="crow subrow${x.days < 0 && !x.paid ? ' late' : ''}">${x.paid ? `<span class="subed">${inner}</span>${CHK}`
         : `<button class="subed" data-subed="${esc(x.k)}" aria-label="Ubah lalu catat ${esc(x.name)}">${inner}</button>${x.due ? `<button class="btn small" data-subpay="${esc(x.k)}" aria-label="Bayar ${esc(x.name)} ${short(x.amount)}">Bayar</button>` : `<span class="amt">${short(x.amount)}</span>`}`}</div>`; }).join('')}</div></div>`;
 }
 function subsSheet() {
@@ -1953,7 +2083,7 @@ function setDeckAt(dk, i) {
 function bindDeck(id, dk) {
   const deck = $(id); if (!deck || deck.children.length < 2) return;
   let x0 = null, dx = 0, card = null;
-  deck.onpointerdown = e => { card = deck.querySelector('.k0'); if (!card) return; x0 = e.clientX; dx = 0; dragged = false; card.style.transition = 'none'; };
+  deck.onpointerdown = e => { if (WIN && dk === 'goals') return; card = deck.querySelector('.k0'); if (!card) return; x0 = e.clientX; dx = 0; dragged = false; card.style.transition = 'none'; };
   deck.onpointermove = e => {
     if (x0 == null) return;
     dx = e.clientX - x0; if (Math.abs(dx) > 8) dragged = true;
@@ -2170,9 +2300,9 @@ function rumahCard() {
       ${rows(g)}${meta(g)}</div>`; };
   const bill = f => { const paid = billPaid(f, cur), d = cur === thisMonth() ? dueIn(f) : null;
     const st = paid ? 'lunas' : d == null ? (cur < thisMonth() ? 'belum dicatat' : 'belum') : d < 0 ? 'lewat ' + -d + ' hari' : d === 0 ? 'hari ini' : 'H-' + d;
-    return `<div class="bill${paid ? ' paid' : d != null && d <= 3 ? (d < 0 ? ' late due' : ' due') : ''}"><span class="bday" aria-label="Tanggal ${f.due || 'bebas'}">${f.due || '–'}</span>
-      <span class="grow"><b>${esc(f.name)}</b><span>${f.amount ? short(f.amount) : 'nominal berubah'} · ${st}</span></span>
-      ${paid ? '<span class="tag ok">✓ Lunas</span>' : `<button class="btn small" data-bill="${f.row}">${f.amount ? 'Bayar' : 'Catat'}</button>`}</div>`; };
+    return `<div ${paid ? 'data-done' : 'data-due'}="b${f.row}|${cur}" class="bill${paid ? ' paid' : d != null && d <= 3 ? (d < 0 ? ' late due' : ' due') : ''}"><span class="bday" aria-label="Tanggal ${f.due || 'bebas'}">${f.due || '–'}</span>
+      <span class="grow"><b>${paid ? stk(f.name) : esc(f.name)}</b><span>${f.amount ? short(f.amount) : 'nominal berubah'} · ${st}</span></span>
+      ${paid ? CHK : `<button class="btn small" data-bill="${f.row}">${f.amount ? 'Bayar' : 'Catat'}</button>`}</div>`; };
   return `<div id="rumah">${head}<div class="card">${gs.map(block).join('')}
     <div class="ghead"><b>Tagihan rumah</b><button class="link" data-act="bills">Atur →</button></div>
     ${bills.length ? bills.map(bill).join('') : '<p class="hint">Belum ada tagihan. Tambahkan IPL, listrik, gaji ART, atau SPP lewat Atur.</p>'}
@@ -2308,8 +2438,9 @@ function cadCard() {
 function cadSet() {
   const p = cadPlan(), metode = rekNames()[0] || 'Transfer';
   if (!p.left || !p.g) return;
-  const t = { id: newId(), date: D.today, type: 'Setor', cat: CADG, amount: p.left, note: 'Sisihkan cadangan tahunan', metode, oleh: D.who };
+  const t = { id: newId(), date: D.today, type: 'Setor', cat: CADG, amount: p.left, note: 'Sisihkan cadangan tahunan', metode, oleh: D.who }, was = goalPcts();
   instant('add', t, () => { D.tx.push(t); }, () => { D.tx = D.tx.filter(x => x !== t); }, 'Cadangan disisihkan');
+  goalCheck(was);
 }
 function cadSheet() {
   openSheet(`
@@ -2424,8 +2555,10 @@ function bonusSheet(t) {
       if (cadg && part('cadangan')) out.push([CADG, part('cadangan')]);
       closeSheet();
       if (!out.length) return toast('Tidak ada yang disisihkan');
+      const was = goalPcts();
       out.forEach(([cat, amount]) => { const s = { id: newId(), date: t.date, type: 'Setor', cat, amount, note: 'Dari ' + t.cat, metode, oleh: D.who };
         instant('add', s, () => { D.tx.push(s); }, () => { D.tx = D.tx.filter(x => x !== s); }, t.cat + ' dibagi'); });
+      goalCheck(was);
     };
   };
   draw();
@@ -4180,8 +4313,8 @@ function addSheet(type, ed, draft) {
     if (!d) return $('fErr').textContent = 'Isi tanggal';
     const v = { date: d, type, cat: sel, amount, note: $('fNote').value.trim(), metode: met, reimb: type === 'Keluar' && reimb ? (ed && ed.reimb === 'cair' ? 'cair' : 'tunggu') : '', anak: type === 'Keluar' && eduCat(sel) ? anak : '', pihak: type === 'Keluar' && sel === 'Orang tua' ? pihak : '', cad: type === 'Keluar' && met === CADG, proyek: type === 'Keluar' ? proyek : '' };
     if (ed) {
-      const old = { ...ed };
-      Object.assign(ed, v); openTx = null; closeSheet(); render(); toast('Transaksi diubah'); buzz();
+      const old = { ...ed }, was = goalPcts();
+      Object.assign(ed, v); openTx = null; closeSheet(); render(); toast('Transaksi diubah'); buzz(); goalCheck(was);
       return enqueue('edit', { id: ed.id, ...v }, () => { Object.assign(ed, old); });
     }
     if (type === 'Keluar') lastCat = sel;
@@ -4191,8 +4324,8 @@ function addSheet(type, ed, draft) {
       ts.forEach(t => { D.tx.push(t); enqueue('add', t, () => { D.tx = D.tx.filter(y => y !== t); }); });
       closeSheet(); render(); toast('Cicilan ' + ts.length + '× tersimpan'); buzz(); return;
     }
-    const t = { id: newId(), ...v, oleh: D.who };
-    D.tx.push(t); closeSheet(); render(); toast('Tersimpan'); buzz();
+    const t = { id: newId(), ...v, oleh: D.who }, was = goalPcts();
+    D.tx.push(t); closeSheet(); render(); toast('Tersimpan'); buzz(); goalCheck(was);
     enqueue('add', t, () => { D.tx = D.tx.filter(x => x !== t); });
     // Bayar termin: tandai termin itu lunas dengan ID transaksi ini.
     const tm = draft.termin && (D.proyek || []).find(x => x.row === draft.termin.row);
@@ -4369,7 +4502,7 @@ document.addEventListener('click', e => {
   if (b.dataset.who) { fWho = b.dataset.who; animIn = true; return render(); }
   if (b.dataset.day) { if (!dragged) pickDay(b.dataset.day); return; }
   if (b.dataset.dk) return setDeckAt(b.dataset.dk, +b.dataset.i);
-  if (b.dataset.goal) { if (dragged) { dragged = false; return; } return goalSheet(+b.dataset.goal); }
+  if (b.dataset.goal) { if (dragged) { dragged = false; return; } if (WIN) return winTap(); return goalSheet(+b.dataset.goal); }
   if (b.dataset.card != null) { if (dragged) { dragged = false; return; } const it = cardItems()[+b.dataset.card]; return b.classList.contains('k0') && it && it.style !== 'legacy' ? cardSheet(it.name) : setDeckAt('cards', +b.dataset.card); }
   if (b.dataset.cardinfo) return cardSheet(b.dataset.cardinfo);
   if (b.dataset.order) return orderSheet(b.dataset.order);
@@ -5189,7 +5322,7 @@ async function closeQuick(fromBack) {
   mergeWait(D);
   mine.forEach(({ job, k, ...t }) => { const l = tk ? D.toko && D.toko.tx : D.tx; if (l && !l.some(x => x.id === t.id)) l.push(tk ? { oleh: 'istri', ...t } : { type: 'Keluar', oleh: D.who, ...t, reimb: t.reimb ? 'tunggu' : '' }); });
   $('quick').hidden = true; $('qBack').hidden = true; $('qOpen').hidden = false; document.body.classList.remove('qov', 'kb');
-  $('app').hidden = false; restoreQ(); render(); window.scrollTo(0, o.y);
+  $('app').hidden = false; if (o.y < 40) homeT0 = performance.now(); restoreQ(); render(); window.scrollTo(0, o.y);
   needSync = true; showSaving(); flushQ().then(silentSync);
 }
 $('qFab').onclick = () => {
