@@ -318,6 +318,14 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 20px 16px calc(18px + env(safe-area-inset-bottom)); animation: rise .38s var(--ease) both; }
   .backdrop.out { animation: fade .2s ease reverse both; }
   .backdrop.out .sheet { animation: rise .2s ease-in reverse both; }
+  :root:not([data-theme="dark"]) .sheet.kbfit { background: #F7F7FD; }
+  .sheet.kbfit { margin-bottom: var(--kbh, 0px); max-height: min(92vh, calc(var(--vvh, 100vh) - 10px)); scroll-padding: 84px 0 90px; }
+  .sheet.tall { display: flex; flex-direction: column; height: 92vh; padding-bottom: 0; overflow: hidden; }
+  .sheet.tall #qpList { flex: 1; min-height: 0; overflow-y: auto; margin-top: 4px; } .sheet.tall .qpfoot { padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); }
+  .sheet.tall #qpFind { flex: none; min-height: 52px; font-size: 17px; font-weight: 600; margin-top: 5px; }
+  :is(#tProd, #tFav) .qchips { flex-wrap: wrap; overflow: visible; } :is(#tProd, #tFav) .qchips button { max-width: 100%; padding: 6px 12px; text-align: left; white-space: normal; }
+  .shead { position: sticky; top: -20px; z-index: 4; background: inherit; margin: -20px -16px 0; padding: 20px 64px 2px 16px; } .sheet .shead h3 { margin: 4px 0 12px; } .sheet.tall .shead { flex: none; }
+  .sheet.kbfit .sheetx button { right: 0; }
   .sheet h3 { margin: 0 0 14px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
   .sheet .eb + h3 { margin-top: 4px; }
   .sheet .lead { margin: -6px 0 14px; color: var(--muted); font-size: 14px; }
@@ -508,6 +516,8 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .qci { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); } .qci:last-of-type { border-bottom: 0; }
   .qci .grow b, .qpr .grow b { display: block; font-size: 14px; } .qci .grow span, .qpr .grow span { display: block; font-size: 12px; color: var(--muted); }
   .qci .grow b, .qpr .grow b { white-space: normal; overflow: visible; text-overflow: clip; }
+  .qci .grow .cpr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; overflow: visible; white-space: normal; padding: 2px; margin-top: 4px; } .cpr label { display: inline-flex; align-items: center; gap: 3px; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 11px; font-size: 14px; } .cpr input { width: 68px; border: 0; padding: 0; background: none; color: var(--ink); font: 700 16px/1 inherit; font-family: inherit; font-weight: 700; outline: none; } .cpr label:focus-within { outline: 2px solid var(--accent, #D23E1F); } .cpr i { font-style: normal; }
+  #tFav .flb { margin: 2px 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .qcn { min-width: 20px; text-align: center; }
   .qctot { margin: 6px 0; font-size: 13px; color: var(--muted); text-align: right; } .qctot b { color: var(--ink); }
   .qpr { gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); } .qpr:last-child { border-bottom: 0; }
@@ -585,7 +595,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   :root[data-theme="dark"] .week [aria-pressed="true"] .num { background: var(--accent); border-color: transparent; box-shadow: 0 10px 22px rgba(210,62,31,.4); }
   :root[data-theme="dark"] .week .today:not([aria-pressed="true"]) .num { box-shadow: inset 0 0 0 2px var(--accent); }
   :root[data-theme="dark"] .whoseg button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
-  :root[data-theme="dark"] .sheet { background: rgba(26,29,48,.97); }
+  :root[data-theme="dark"] .sheet { background: #1A1D30; }
   :root[data-theme="dark"] :is(.field input, .seg, .qin, .qchips button, .chips button) { background: rgba(255,255,255,.06); }
   :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: rgba(255,255,255,.14); }
   :root[data-theme="dark"] .qwrap header .chip { background: rgba(255,255,255,.1); }
@@ -2834,21 +2844,23 @@ function tkSheet(type, t, keep) {
   }
   type = t ? t.type : type;
   if (!keep) qCart = [];
-  let tEx = keep ? keep.x || '' : '';
-  if (!keep && t && type === 'Jual') { const r = tkNoteCart(t.note); qCart = r.cart; tEx = r.rest; }
+  let tRest = '';
+  if (!keep && t && type === 'Jual') { const r = tkNoteCart(t.note); qCart = r.cart; tRest = r.rest; }
   const tkMets = ['Tunai', TK().rek || 'Transfer', 'QRIS'].concat(type === 'Beli' ? D.cards || [] : []);
   let cat = keep ? keep.c : t ? t.cat : TK().cats[type][0][0], met = keep ? keep.m : t ? t.metode : tkMets[1];
   if (!tkMets.includes(met)) tkMets.push(met);
   const hasProd = type === 'Jual' && (D.prod || []).length;
-  const fNote = `<label class="field">${type === 'Jual' ? 'Produk / catatan' : 'Catatan'}<input id="tN" maxlength="160" autocomplete="off" value="${esc(keep ? keep.n : t ? t.note : '')}" placeholder="${type === 'Jual' ? (hasProd ? 'Cari produk atau tulis sendiri' : 'Misal: Bolu pandan 2 loyang') : 'Misal: Tepung, telur, mentega'}"></label>${hasProd ? '<div id="tProd"></div>' : ''}`;
+  const fNote = `<label class="field">${type === 'Jual' ? (hasProd ? 'Catatan tambahan (opsional)' : 'Produk / catatan') : 'Catatan'}<input id="tN" maxlength="160" autocomplete="off" value="${esc(keep ? keep.n : t ? (hasProd ? tRest : t.note) : '')}" placeholder="${type === 'Jual' ? (hasProd ? 'Misal: diambil sore' : 'Misal: Bolu pandan 2 loyang') : 'Misal: Tepung, telur, mentega'}"></label>`;
+  const fProd = hasProd ? `<label class="field" style="margin-bottom:2px">Cari produk lain<input id="tQ" autocomplete="off" enterkeyhint="done" value="${esc(keep ? keep.q || '' : '')}" placeholder="Misal: meses nouget"></label><div id="tProd"></div><div id="tCart" style="margin-bottom:12px"></div>` : '';
   const fAmt = `<label class="field">Nominal<input id="tA" inputmode="numeric" class="amount" autocomplete="off" placeholder="Rp0" value="${keep ? esc(keep.a) : t ? t.amount.toLocaleString('id-ID') : ''}"></label>`;
   const fCat = `<fieldset class="chips"><legend>${type === 'Jual' ? 'Jenis' : 'Kategori'}</legend>${TK().cats[type].map(c => `<button type="button" data-tkc="${esc(c[0])}" aria-pressed="${c[0] === cat}">${c[1]} ${esc(c[0])}</button>`).join('')}</fieldset>`;
   openSheet(`
-    <p class="eb">${esc(TK().name)}</p>
-    <h3 id="sheetTitle" tabindex="-1">${t ? (type === 'Jual' ? 'Ubah penjualan' : 'Ubah biaya') : type === 'Jual' ? 'Catat penjualan' : 'Catat biaya'}</h3>
+    <div class="shead"><p class="eb">${esc(TK().name)}</p>
+    <h3 id="sheetTitle" tabindex="-1">${t ? (type === 'Jual' ? 'Ubah penjualan' : 'Ubah biaya') : type === 'Jual' ? 'Catat penjualan' : 'Catat biaya'}</h3></div>
     ${t ? '' : `<div class="seg" style="margin-bottom:12px"><button data-tkt="Jual" aria-pressed="${type === 'Jual'}">Penjualan</button><button data-tkt="Beli" aria-pressed="${type === 'Beli'}">Biaya</button></div>`}
-    ${type === 'Jual' ? fNote + fAmt : fAmt + fCat + fNote}
-    ${type === 'Jual' ? `<label class="field">Pembeli (opsional)<input id="tP" maxlength="40" autocomplete="off" autocapitalize="words" value="${esc(keep ? keep.p || '' : t ? t.pembeli || '' : '')}" placeholder="Nama pembeli"></label><div class="chips" id="tPh" role="group" aria-label="Pembeli yang pernah dicatat" style="margin-top:-6px"></div>` : ''}
+    ${type === 'Jual' ? `<label class="field">Pembeli${hasProd ? '' : ' (opsional)'}<input id="tP" maxlength="40" autocomplete="off" autocapitalize="words" value="${esc(keep ? keep.p || '' : t ? t.pembeli || '' : '')}" placeholder="${hasProd ? 'Nama pembeli, boleh dikosongkan' : 'Nama pembeli'}"></label><div class="chips" id="tPh" role="group" aria-label="Pembeli yang pernah dicatat" style="margin-top:-6px"></div>` : ''}
+    ${hasProd ? '<div id="tFav" style="margin-bottom:12px"></div>' : ''}
+    ${type === 'Jual' ? (hasProd ? fProd + fAmt + fNote : fNote + fAmt) : fAmt + fCat + fNote}
     <label class="field">Tanggal<input id="tD" type="date" value="${keep ? keep.d : t ? t.date : D.today}"></label>
     <fieldset class="chips"><legend>Pembayaran</legend>${tkMets.map(m => `<button type="button" data-tkm="${esc(m)}" aria-pressed="${m === met}">${esc(metLbl(m))}</button>`).join('')}</fieldset>
     ${type === 'Beli' && !t ? '<fieldset class="chips cic" id="tCic" hidden></fieldset><p class="hint" id="tCicH" hidden style="margin:-6px 2px 12px"></p>' : ''}
@@ -2857,29 +2869,50 @@ function tkSheet(type, t, keep) {
     <p class="err" id="tErr" role="alert"></p>
     <div class="stickyact"><button class="btn primary block" id="tSave">${t ? 'Simpan perubahan' : 'Simpan'}</button></div>
     <button class="btn block" data-close>Batal</button>
-    ${t ? '<button class="btn danger block" id="tDel">Hapus</button>' : ''}`, keep ? '#tN' : t ? '#sheetTitle' : type === 'Jual' && hasProd ? '#tN' : '#tA');
+    ${t ? '<button class="btn danger block" id="tDel">Hapus</button>' : ''}`, keep || t ? '#sheetTitle' : type === 'Jual' && hasProd ? '#tP' : '#tA', 'kbfit');
+  let drawFav = () => {};
   $('tA').oninput = e => fmtInput(e.target);
-  const capture = () => ({ a: $('tA').value, n: $('tN').value, p: $('tP') ? $('tP').value : '', d: $('tD').value, c: cat, m: met, x: tEx });
+  const capture = () => ({ a: $('tA').value, n: $('tN').value, p: $('tP') ? $('tP').value : '', d: $('tD').value, c: cat, m: met, q: $('tQ') ? $('tQ').value : '' });
   if (hasProd) {
-    const full = () => [qCartNote(), tEx].filter(Boolean).join(', ');
-    const drawP = () => { $('tProd').innerHTML = prodBlock($('tN').value === full() ? '' : $('tN').value, 'tk'); };
-    const cartChanged = () => { $('tN').value = full(); if (qCart.length) $('tA').value = qCartSum().toLocaleString('id-ID'); drawP(); };
-    $('tN').oninput = drawP; drawP(); if (keep && qCart.length) cartChanged();
+    let favK = null, fav;
+    drawFav = () => {
+      const b = $('tP').value.trim(); if (favK !== b.toLowerCase()) { favK = b.toLowerCase(); fav = prodFav(b); }
+      const grp = (t, l) => l.length ? `<p class="flb">${t}</p><div class="qchips" role="group" aria-label="${t}">${l.map(favBtn).join('')}</div>` : '';
+      $('tFav').innerHTML = grp('Biasa dibeli ' + esc(b), fav.mine) + grp('Paling laku', fav.laku);
+    };
+    const drawP = () => { $('tProd').innerHTML = prodBlock($('tQ').value, 'tk'); };
+    const drawAll = () => { drawFav(); drawP(); $('tCart').innerHTML = prodCart('tk'); };
+    const sumA = () => { $('tA').value = qCartSum().toLocaleString('id-ID'); };
+    // Nominal mengikuti keranjang; dikosongkan bila keranjang dikosongkan dan nominalnya memang dari keranjang.
+    const setCart = (n, d) => { const was = qCartSum(); qCartAdd(n, d); if (qCart.length) sumA(); else if (parseRp($('tA').value) === was) $('tA').value = ''; drawAll(); };
+    // Kemasan (Box) harganya sering beda: begitu ditambah, kolom harganya langsung siap diganti.
+    const pickP = n => {
+      const baru = !qCart.some(x => x.n === n), cari = !!$('tQ').value; $('tQ').value = ''; setCart(n, 1);
+      if (baru && D.prod.some(x => x[1] === n && x[0] === 'Kemasan')) { const i = [...$('tCart').querySelectorAll('[data-cp]')].find(x => x.dataset.cp === n); i.focus(); i.select(); }
+      else if (cari) $('tQ').focus();
+    };
+    $('tQ').oninput = drawP; drawAll(); if (keep && qCartSum() !== keep.s) $('tA').value = qCart.length ? qCartSum().toLocaleString('id-ID') : '';
+    $('tFav').onclick = e => { const pp = e.target.closest('[data-tkprod]'); if (pp) pickP(pp.dataset.tkprod); };
+    $('tCart').onclick = e => { const cq = e.target.closest('[data-tkcq]'); if (cq) setCart(cq.dataset.tkcn, +cq.dataset.tkcq); };
+    $('tCart').oninput = e => { if (e.target.dataset.cp) cartPrice(e.target, $('tCart'), sumA); };
+    $('tCart').addEventListener('focusout', e => { const x = e.target.dataset.cp && qCart.find(y => y.n === e.target.dataset.cp); if (x) e.target.value = x.p.toLocaleString('id-ID'); });
+    $('tQ').onkeydown = e => { if (e.key !== 'Enter') return; const h = prodFind($('tQ').value); if (h.length === 1) pickP(h[0][1]); else e.target.blur(); };
     $('tProd').onclick = e => {
-      const pp = e.target.closest('[data-tkprod]'); if (pp) { qCartAdd(pp.dataset.tkprod, 1); return cartChanged(); }
-      const cq = e.target.closest('[data-tkcq]'); if (cq) { qCartAdd(cq.dataset.tkcn, +cq.dataset.tkcq); return cartChanged(); }
-      if (e.target.closest('[data-tkprods]')) { const k = capture(); qProdSheet(() => {}, () => tkSheet(type, t, k)); }
+      const pp = e.target.closest('[data-tkprod]'); if (pp) return pickP(pp.dataset.tkprod);
+      if (e.target.closest('[data-tknote]')) { $('tN').value = [$('tN').value.trim(), $('tQ').value.trim()].filter(Boolean).join(', '); $('tQ').value = ''; drawP(); return $(parseRp($('tA').value) ? 'tN' : 'tA').focus(); }
+      if (e.target.closest('[data-tkprods]')) { const k = { ...capture(), s: qCartSum() }; qProdSheet(() => {}, () => tkSheet(type, t, k)); }
     };
   }
-  if ($('tP')) { const ph = () => { const v = $('tP').value.trim().toLowerCase(), h = buyChips($('tP').value, tkBuyers(), 'tkp'); $('tPh').innerHTML = (h.match(/<button/g) || []).length === 1 && tkBuyers().some(n => n.toLowerCase() === v) ? '' : h; }; $('tP').oninput = ph; ph();
-    $('tPh').onclick = e => { const b = e.target.closest('[data-tkp]'); if (b) { $('tP').value = b.dataset.tkp; ph(); } }; }
+  if ($('tP')) { const ph = () => { const v = $('tP').value.trim().toLowerCase(), h = v ? buyChips($('tP').value, tkBuyers(), 'tkp') : tkBuyers().slice(0, 5).map(n => `<button type="button" data-tkp="${esc(n)}" aria-pressed="false">👤 ${esc(n)}</button>`).join(''); $('tPh').innerHTML = (h.match(/<button/g) || []).length === 1 && tkBuyers().some(n => n.toLowerCase() === v) ? '' : h; drawFav(); }; $('tP').oninput = ph; ph();
+    $('tPh').onclick = e => { const b = e.target.closest('[data-tkp]'); if (b) { $('tP').value = b.dataset.tkp; ph(); $('tP').blur(); } }; }
   $('sheet').querySelectorAll('[data-tkt]').forEach(b => b.onclick = () => { const a = $('tA').value; tkSheet(b.dataset.tkt); $('tA').value = a; });
   const pick = (attr, fn) => $('sheet').querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { fn(b.dataset[attr]); $('sheet').querySelectorAll(`[data-${attr}]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   const cic = cicUI('tCic', { on: () => type === 'Beli' && !t && (D.cards || []).includes(met), amt: () => parseRp($('tA').value), date: () => $('tD').value });
   pick('tkc', v => { cat = v; }); pick('tkm', v => { met = v; cic.draw(); }); cic.draw();
   $('tA').addEventListener('input', cic.hint); $('tD').addEventListener('change', cic.hint);
   $('tSave').onclick = () => {
-    const v = { date: $('tD').value, type, cat, amount: parseRp($('tA').value), note: $('tN').value.trim(), metode: met, pembeli: type === 'Jual' ? tkBuyerName($('tP').value) : '' };
+    const v = { date: $('tD').value, type, cat, amount: parseRp($('tA').value), note: [hasProd ? qCartNote() : '', $('tN').value.trim()].filter(Boolean).join(', '), metode: met, pembeli: type === 'Jual' ? tkBuyerName($('tP').value) : '' };
+    if ($('tQ') && $('tQ').value.trim()) return $('tErr').textContent = '"' + $('tQ').value.trim() + '" belum dipilih. Pilih produknya atau pakai sebagai catatan.';
     if (!v.amount) return $('tErr').textContent = 'Isi nominal';
     if (!v.date) return $('tErr').textContent = 'Isi tanggal';
     if (cic.n() > 1) {
@@ -4136,7 +4169,8 @@ function exitSheet() {
     <button class="btn block" data-close>Tetap di sini</button>`, '#sheetTitle');
   $('xOut').onclick = () => { try { localStorage.removeItem(CACHE); } catch (e) {} lockNow('Sudah log out. Masukkan PIN untuk masuk lagi'); toast('Sudah log out'); };
 }
-function openSheet(html, focusSel) {
+function openSheet(html, focusSel, cls) {
+  $('sheet').className = 'sheet' + (cls ? ' ' + cls : '');
   if (!hSheet && !quickMode) { hSheet = true; H.push({ v: view, s: 1 }); }
   clearTimeout(sheetT); $('sheetWrap').classList.remove('out');
   // ✕ di pojok kanan atas, tetap terlihat saat lembar digulir: batal tanpa harus turun ke bawah.
@@ -4150,6 +4184,11 @@ function closeSheet(fromBack) {
   sheetT = setTimeout(() => { $('sheetWrap').hidden = true; $('sheetWrap').classList.remove('out'); $('sheet').innerHTML = ''; }, 200);
 }
 $('sheetWrap').addEventListener('click', e => { if (e.target === $('sheetWrap')) closeSheet(); });
+// Lembar .kbfit berdiri di atas keyboard: tingginya mengikuti bagian layar yang benar-benar terlihat.
+if (window.visualViewport) {
+  const vv = visualViewport, fit = () => { const st = document.documentElement.style, h = Math.max(0, innerHeight - vv.height - vv.offsetTop); st.setProperty('--kbh', (h > 80 ? h : 0) + 'px'); st.setProperty('--vvh', vv.height + 'px'); };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+}
 
 // Versi baru: halaman membawa versinya sendiri (BOOT_V). Dicek saat aplikasi dibuka lagi dan tiap 5 menit;
 // kalau server sudah lebih baru, muncul tombol Muat ulang yang membuka alamat aplikasi di tab yang sama.
@@ -4923,11 +4962,13 @@ function qGuard(ts, run) {
 // Produk toko (Penjualan): ketik nama untuk saran, atau buka Semua produk. Nominal = total keranjang kecuali nominal diketik sendiri.
 let qCart = [];
 const qCartSum = () => qCart.reduce((a, x) => a + x.p * x.q, 0);
-const qCartNote = () => qCart.map(x => x.n + (x.q > 1 ? ' x' + x.q : '')).join(', ');
+// Harga khusus ikut di catatan ("Box @7.000 x2") supaya terbaca lagi saat penjualan diubah.
+const prodPrice = n => ((D.prod || []).find(x => x[1] === n) || [])[2];
+const qCartNote = () => qCart.map(x => x.n + (x.p !== prodPrice(x.n) ? ' @' + x.p.toLocaleString('id-ID') : '') + (x.q > 1 ? ' x' + x.q : '')).join(', ');
 function qCartAdd(n, d) {
   const pr = (D.prod || []).find(x => x[1] === n); if (!pr) return;
   const it = qCart.find(x => x.n === n);
-  if (it) it.q += d; else if (d > 0) qCart.push({ n, p: pr[2], q: 1 });
+  if (it) it.q += d; else if (d > 0) qCart.push({ n, p: pr[2], q: d });
   qCart = qCart.filter(x => x.q > 0); buzz();
 }
 // Baca catatan lama ("Donut gula x5, Roti isi coklat") jadi isi keranjang. Hanya yang namanya persis produk; sisanya tetap teks.
@@ -4937,44 +4978,82 @@ function tkNoteCart(note) {
   for (let i = 0; i < sg.length;) {
     let hit = null;
     for (let j = sg.length; j > i && !hit; j--) {
-      const m = sg.slice(i, j).join(', ').match(/^(.*?)(?:\s+x(\d{1,3}))?$/i), pr = D.prod.find(x => x[1].toLowerCase() === m[1].toLowerCase());
-      if (pr) hit = { pr, q: +(m[2] || 1), j };
+      const m = sg.slice(i, j).join(', ').match(/^(.*?)(?:\s+@(\d[\d.]*))?(?:\s+x(\d{1,3}))?$/i), pr = D.prod.find(x => x[1].toLowerCase() === m[1].toLowerCase());
+      if (pr) hit = { pr, p: m[2] ? parseRp(m[2]) : pr[2], q: +(m[3] || 1), j };
     }
     if (!hit) { rest.push(sg[i++]); continue; }
     const it = cart.find(x => x.n === hit.pr[1]);
-    if (it) it.q += hit.q; else cart.push({ n: hit.pr[1], p: hit.pr[2], q: hit.q });
+    if (it) it.q += hit.q; else cart.push({ n: hit.pr[1], p: hit.p, q: hit.q });
     i = hit.j;
   }
   return { cart, rest: rest.join(', ') };
 }
 const rbk = n => n >= 1e6 ? amtWord(n) : String(+(n / 1e3).toFixed(1)).replace('.', ',') + 'rb';
 // Blok produk bersama (Catat cepat toko dan form Toko): keranjang + saran dari teks + "Semua produk". p = awalan atribut ('q' atau 'tk').
+// Cari per kata, urutan bebas, tanda baca dan beda ejaan umum diabaikan ("meses nouget" menemukan "Topping meses dan nouget").
+const prodNorm = t => String(t).toLowerCase().replace(/(\d)\s*[×x]\s*(?=\d)/g, '$1x').replace(/nougat/g, 'nouget').replace(/blueberry/g, 'bluberry').replace(/cokelat/g, 'coklat').replace(/[^a-z0-9]+/g, ' ').trim();
+function prodFind(text) {
+  const ws = prodNorm(text).split(' ').filter(w => w.length > 1 && w !== 'dan');
+  return ws.length ? D.prod.filter(x => { const n = prodNorm(x[0] + ' ' + x[1]); return ws.every(w => n.includes(w)); }) : [];
+}
+// Produk yang paling sering muncul di sekumpulan penjualan. Nama persis dihitung penuh; catatan lama yang umum ("Donut") hanya
+// memberi bobot kecil ke produk terlaris yang cocok.
+function prodRank(sales, pop) {
+  const w = new Map(), add = (n, v) => w.set(n, (w.get(n) || 0) + v);
+  sales.forEach(t => {
+    const r = tkNoteCart(t.note); r.cart.forEach(x => add(x.n, 1));
+    r.rest.split(/,|&|\bdan\b/).map(x => x.replace(/\s+x?\d+$/, '')).forEach(x => {
+      const h = prodFind(x).map(y => y[1]); if (h.length > 3) h.sort((c, d) => (pop && pop.get(d) || 0) - (pop && pop.get(c) || 0));
+      h.slice(0, 3).forEach(n => add(n, h.length === 1 ? 1 : h.length <= 3 ? .5 : .2));
+    });
+  });
+  return w;
+}
+// Pilihan cepat di form: langganan pembeli ini, lalu yang paling laku 90 hari terakhir.
+function prodFav(buyer) {
+  const from = addD(D.today, -90), jual = TK().tx.filter(t => t.type === 'Jual' && t.note), top = w => [...w].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const pop = prodRank(jual.filter(t => t.date >= from)), b = buyer.trim().toLowerCase(), mine = b ? top(prodRank(jual.filter(t => (t.pembeli || '').toLowerCase() === b), pop)).slice(0, 6) : [];
+  return { mine, laku: top(pop).filter(n => !mine.includes(n)).slice(0, mine.length ? 4 : 8) };
+}
+const favBtn = n => { const q = (qCart.find(x => x.n === n) || {}).q; return `<button type="button" data-tkprod="${esc(n)}" aria-pressed="${!!q}">${esc(n)} · ${rbk(prodPrice(n))}${q ? ' <b>×' + q + '</b>' : ''}</button>`; };
 function prodBlock(text, p) {
-  const words = text.toLowerCase().split(/\s+/).filter(w => w.length > 2 && !/\d/.test(w));
-  const hits = words.length ? D.prod.filter(x => words.every(w => (x[0] + ' ' + x[1]).toLowerCase().includes(w))).slice(0, 6) : [];
-  return `${qCart.length ? `<div class="qcart">${qCart.map(x => `<div class="qci"><span class="grow"><b>${esc(x.n)}</b><span>${rbk(x.p)} × ${x.q} = Rp${(x.p * x.q).toLocaleString('id-ID')}</span></span>
+  // Catat cepat menulis beberapa item dipisah koma dan angka = jumlah/nominal: yang dicari item terakhir, tanpa angka.
+  const q = p === 'q' ? text.split(/\s*[;\n]\s*|,\s+/).pop().split(/\s+/).filter(w => w.length > 2 && !/\d/.test(w)).join(' ') : text.trim(), hits = prodFind(q).slice(0, 6);
+  return `<div class="qchips" role="group" aria-label="Produk">${hits.map(x => `<button type="button" data-${p}prod="${esc(x[1])}">🧁 ${esc(x[1])} · ${rbk(x[2])}</button>`).join('')}${p === 'tk' && q.length > 2 ? `<button type="button" data-tknote="1">✍️ Pakai "${esc(q)}" sebagai catatan</button>` : ''}<button type="button" data-${p}prods="1">📋 Semua produk</button></div>`;
+}
+const cartRow = x => `Rp${(x.p * x.q).toLocaleString('id-ID')}`;
+function prodCart(p) {
+  return qCart.length ? `<div class="qcart">${qCart.map(x => `<div class="qci"><span class="grow"><b>${esc(x.n)}</b><span class="cpr"><label>Rp<input data-cp="${esc(x.n)}" inputmode="numeric" autocomplete="off" value="${x.p.toLocaleString('id-ID')}" aria-label="Harga ${esc(x.n)}"></label><i data-cs="${esc(x.n)}">${x.q > 1 ? '= ' + cartRow(x) : ''}</i></span></span>
       <button type="button" class="icon-btn" data-${p}cq="-1" data-${p}cn="${esc(x.n)}" aria-label="Kurangi ${esc(x.n)}">−</button><b class="qcn">${x.q}</b><button type="button" class="icon-btn" data-${p}cq="1" data-${p}cn="${esc(x.n)}" aria-label="Tambah ${esc(x.n)}">+</button></div>`).join('')}
-    <p class="qctot">Total produk <b>Rp${qCartSum().toLocaleString('id-ID')}</b></p></div>` : ''}
-    <div class="qchips" role="group" aria-label="Produk">${hits.map(x => `<button type="button" data-${p}prod="${esc(x[1])}">🧁 ${esc(x[1])} · ${rbk(x[2])}</button>`).join('')}<button type="button" data-${p}prods="1">📋 Semua produk</button></div>`;
+    <p class="qctot">Total produk <b data-ct>Rp${qCartSum().toLocaleString('id-ID')}</b></p></div>` : '';
+}
+// Harga diketik langsung di keranjang; dikosongkan = kembali ke harga daftar.
+function cartPrice(el, box, done) {
+  const x = qCart.find(y => y.n === el.dataset.cp); if (!x) return;
+  if (el.value) fmtInput(el);
+  x.p = el.value.trim() ? parseRp(el.value) : prodPrice(x.n);
+  box.querySelectorAll('[data-cs]').forEach(i => { if (i.dataset.cs === x.n) i.textContent = x.q > 1 ? '= ' + cartRow(x) : ''; });
+  box.querySelector('[data-ct]').textContent = 'Rp' + qCartSum().toLocaleString('id-ID'); done();
 }
 function qProdHtml() {
   if (!QT || qType !== 'Jual' || !(D.prod || []).length) return '';
-  return prodBlock($('qIn').value, 'q');
+  return prodBlock($('qIn').value, 'q') + prodCart('q');
 }
 function qProdSheet(after = qRender, onDone) {
   let f = '';
   const draw = () => {
-    const l = D.prod.filter(x => !f || (x[0] + ' ' + x[1]).toLowerCase().includes(f)), cats = [...new Set(l.map(x => x[0]))];
+    const l = f ? prodFind(f) : D.prod, cats = [...new Set(l.map(x => x[0]))];
     $('qpList').innerHTML = cats.length ? cats.map(c => `<p class="eb" style="margin:14px 0 4px">${esc(c)}</p><div class="card">${l.filter(x => x[0] === c).map(x => { const q = (qCart.find(y => y.n === x[1]) || {}).q || 0; return `<div class="crow qpr">
       <div class="grow"><b>${esc(x[1])}</b><span>Rp${x[2].toLocaleString('id-ID')}</span></div>${q ? `<button type="button" class="icon-btn" data-qpq="-1" data-qpn="${esc(x[1])}" aria-label="Kurangi ${esc(x[1])}">−</button><b class="qcn">${q}</b>` : ''}<button type="button" class="icon-btn" data-qpq="1" data-qpn="${esc(x[1])}" aria-label="Tambah ${esc(x[1])}">+</button></div>`; }).join('')}</div>`).join('') : '<p class="lead">Produk tidak ketemu.</p>';
     $('qpTot').textContent = qCart.length ? qCart.reduce((a, x) => a + x.q, 0) + ' produk · Rp' + qCartSum().toLocaleString('id-ID') : 'Belum ada yang dipilih';
   };
-  openSheet(`<p class="eb">${esc((QT ? D.name : TK().name) || 'Toko')}</p><h3 id="sheetTitle" tabindex="-1">Pilih produk</h3>
+  openSheet(`<div class="shead"><p class="eb">${esc((QT ? D.name : TK().name) || 'Toko')}</p><h3 id="sheetTitle" tabindex="-1">Pilih produk</h3></div>
     <input id="qpFind" class="qin" placeholder="🔍 Cari, misal nastar" aria-label="Cari produk" autocomplete="off">
     <div id="qpList"></div>
-    <p class="qctot" id="qpTot"></p><button class="btn primary block" id="qpDone" ${onDone ? '' : 'data-close'}>Selesai</button>`, '#sheetTitle');
+    <div class="qpfoot"><p class="qctot" id="qpTot"></p><button class="btn primary block" id="qpDone" style="margin:0" ${onDone ? '' : 'data-close'}>Selesai</button></div>`, '#sheetTitle', 'kbfit tall');
   if (onDone) $('qpDone').onclick = onDone;
-  $('qpFind').oninput = e => { f = e.target.value.trim().toLowerCase(); draw(); };
+  $('qpFind').oninput = e => { f = e.target.value.trim(); draw(); $('qpList').scrollTop = 0; };
+  $('qpFind').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
   $('qpList').onclick = e => { const b = e.target.closest('[data-qpq]'); if (!b) return; qCartAdd(b.dataset.qpn, +b.dataset.qpq); draw(); after(); };
   draw();
 }
@@ -5201,7 +5280,7 @@ async function startQuick() {
 const todayNow = () => { const l = localDay(); return D && D.today > l ? D.today : l; };
 let qDay = null;
 const localToday = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
-$('quick').addEventListener('change', e => { if (e.target.id === 'qDayIn' && e.target.value) { qDay = e.target.value > todayNow() ? todayNow() : e.target.value; qRender(); } });
+$('quick').addEventListener('change', e => { if (e.target.dataset.cp) return cartPrice(e.target, $('qProd'), qRender); if (e.target.id === 'qDayIn' && e.target.value) { qDay = e.target.value > todayNow() ? todayNow() : e.target.value; qRender(); } });
 $('qIn').oninput = () => { $('qErr').textContent = ''; qPend = null; qRender(); };
 $('qBuy').oninput = qBuyHits;
 $('quick').addEventListener('click', e => {
@@ -5214,7 +5293,14 @@ $('quick').addEventListener('click', e => {
   const ed = e.target.closest('[data-qed]'); if (ed) { const t = qDone.find(x => x.id === ed.dataset.qed); return t && qEdStart(t); }
   const u = e.target.closest('[data-qbuy]'); if (u) { $('qBuy').value = u.dataset.qbuy; return qBuyHits(); }
   const dq = e.target.closest('[data-qdup]'); if (dq) { const f = qPend; qPend = null; $('qErr').textContent = ''; return dq.dataset.qdup === 'ok' && f && f(); }
-  const pp = e.target.closest('[data-qprod]'); if (pp) { qCartAdd(pp.dataset.qprod, 1); $('qIn').value = $('qIn').value.split(/\s+/).filter(w => /\d/.test(w) || w.length <= 2).join(' '); return qRender(); }
+  const pp = e.target.closest('[data-qprod]'); if (pp) {
+    const it = qItems();
+    if (it) { // "2 roti coklat, meses nouget": item sebelumnya ikut masuk keranjang, yang tak dikenal tetap teks, total tetap berlaku.
+      const last = it.items.pop(); it.items.filter(x => x.pn).forEach(x => qCartAdd(x.pn, x.q)); qCartAdd(pp.dataset.qprod, last.q);
+      $('qIn').value = [it.total ? it.total.toLocaleString('id-ID') : '', it.items.filter(x => !x.pn).map(x => x.name).join(', ')].filter(Boolean).join(' ');
+      return qRender();
+    }
+    qCartAdd(pp.dataset.qprod, 1); $('qIn').value = $('qIn').value.split(/\s+/).filter(w => /\d/.test(w) || w.length <= 2).join(' '); return qRender(); }
   if (e.target.closest('[data-qprods]')) return qProdSheet();
   const cq = e.target.closest('[data-qcq]'); if (cq) { qCartAdd(cq.dataset.qcn, +cq.dataset.qcq); return qRender(); }
   const dd = e.target.closest('[data-qday]'); if (dd) { qDay = dd.dataset.qday; return qRender(); }
