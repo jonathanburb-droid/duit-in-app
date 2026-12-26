@@ -323,7 +323,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .sheet.tall { display: flex; flex-direction: column; height: 92vh; padding-bottom: 0; overflow: hidden; }
   .sheet.tall #qpList { flex: 1; min-height: 0; overflow-y: auto; margin-top: 4px; } .sheet.tall .qpfoot { padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); }
   .sheet.tall #qpFind { flex: none; min-height: 52px; font-size: 17px; font-weight: 600; margin-top: 5px; }
-  :is(#tProd, #tFav) .qchips { flex-wrap: wrap; overflow: visible; } :is(#tProd, #tFav) .qchips button { max-width: 100%; padding: 6px 12px; text-align: left; white-space: normal; }
+  :is(#tProd, #tFav, #qFavP) .qchips { flex-wrap: wrap; overflow: visible; } :is(#tProd, #tFav, #qFavP) .qchips button { max-width: 100%; padding: 6px 12px; text-align: left; white-space: normal; }
   .shead { position: sticky; top: -20px; z-index: 4; background: inherit; margin: -20px -16px 0; padding: 20px 64px 2px 16px; } .sheet .shead h3 { margin: 4px 0 12px; } .sheet.tall .shead { flex: none; }
   .sheet.kbfit .sheetx button { right: 0; }
   .sheet h3 { margin: 0 0 14px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
@@ -517,7 +517,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .qci .grow b, .qpr .grow b { display: block; font-size: 14px; } .qci .grow span, .qpr .grow span { display: block; font-size: 12px; color: var(--muted); }
   .qci .grow b, .qpr .grow b { white-space: normal; overflow: visible; text-overflow: clip; }
   .qci .grow .cpr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; overflow: visible; white-space: normal; padding: 2px; margin-top: 4px; } .cpr label { display: inline-flex; align-items: center; gap: 3px; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 11px; font-size: 14px; } .cpr input { width: 68px; border: 0; padding: 0; background: none; color: var(--ink); font: 700 16px/1 inherit; font-family: inherit; font-weight: 700; outline: none; } .cpr label:focus-within { outline: 2px solid var(--accent, #D23E1F); } .cpr i { font-style: normal; }
-  #tFav .flb { margin: 2px 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  :is(#tFav, #qFavP) .flb { margin: 2px 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .qcn { min-width: 20px; text-align: center; }
   .qctot { margin: 6px 0; font-size: 13px; color: var(--muted); text-align: right; } .qctot b { color: var(--ink); }
   .qpr { gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); } .qpr:last-child { border-bottom: 0; }
@@ -534,15 +534,16 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .qin.qbuy { min-height: 48px; font-size: 17px; font-weight: 600; } #qBuyHit:empty, #tPh:empty { display: none; }
   .bnew { align-self: center; font-size: 13px; font-weight: 600; color: var(--muted); }
   .qopen:not([href]) { opacity: .5; pointer-events: none; }
-  .qfab { position: fixed; z-index: 9; right: 12px; bottom: calc(96px + var(--lift) + env(safe-area-inset-bottom)); width: 44px; height: 44px; border: 0; border-radius: 16px; background: var(--accent); color: #fff; font-size: 22px; display: grid; place-items: center; box-shadow: var(--shadow); cursor: pointer; }
-  body.kb .qfab { display: none; }
   #qWho { white-space: nowrap; } @media (max-width: 360px) { #qWho { font-size: 11px; padding-left: 8px; padding-right: 8px; } }
   body:not(.qov) #qLock, body.mini #lockTop { display: none; }
   .month small.prng { display: block; font-size: 10px; font-weight: 500; opacity: .7; line-height: 1.1; margin-top: 1px; }
   .lock-theme { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2; }
   .qask { padding: 12px 0; border-top: 1px solid var(--line); } .qask > b, .qask > .legend { display: block; margin-bottom: 6px; }
   .qask .qchips { flex-wrap: wrap; overflow: visible; }
-  .qback { bottom: calc(20px + env(safe-area-inset-bottom)); background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  body.qov #qWho, body.qtoko .qhi { display: none; } body.qtoko #qFav { display: none; }
+  #qBack[hidden] { display: none; } body.qtoko #qGo { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; }
+  .qmore .btn.btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  .qmore { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; } .qmore[hidden] { display: none; } .qmore .btn { flex: 1 1 auto; margin: 0; }
   body.qov #quick .brand { white-space: nowrap; }
   .qopen { display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); margin-top: 18px; }
 
@@ -640,7 +641,6 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   body.mini .mrow .month { transform: scale(.8); }
   @media (max-width: 420px) { body:not(.mini) #app header .icon-btn { width: 38px; height: 38px; } body:not(.mini) #app header .head-r { gap: 5px; } #app header .brand { font-size: 20px; white-space: nowrap; } }
   #eyeTop svg { width: 20px; height: 20px; } #eyeTop[aria-pressed="true"] { color: var(--accent); }
-  #qFab { background: var(--accent); border-color: transparent; color: #fff; font-size: 20px; }
   body.mini #app header .head-r { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 10px; z-index: 11; gap: 4px; transform: scale(.76); transform-origin: right top; animation: fade .25s ease both; }
   @media (prefers-reduced-motion: reduce) { .mrow .month, .mrow .todaybtn, nav .bar-in { transition: none; } }
   .mrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 9; touch-action: pan-y; }
@@ -676,7 +676,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .tkbig { font-size: 30px; font-weight: 800; letter-spacing: -.02em; } .tkbig.neg { color: var(--bad); } .tkbig.pos { color: var(--good); }
   .tkgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   .tkgrid div { padding: 10px; border-radius: 14px; background: var(--track); min-width: 0; } .tkgrid span { display: block; font-size: 12px; color: var(--muted); } .tkgrid b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tkacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .tkmore summary { min-height: 44px; margin: 6px 0 -10px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; list-style: none; } .tkmore summary::-webkit-details-marker { display: none; } .tkmore summary::after { content: '▾'; } .tkmore[open] summary { margin-bottom: 0; } .tkmore[open] summary::after { content: '▴'; }
   .kidrow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; } .kidrow input { flex: 1; min-width: 0; min-height: 44px; }
   .rekrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: inherit; font: inherit; }
   .baybtn { width: 100%; border-width: 0 0 1px; border-style: solid; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
@@ -836,9 +836,9 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
 </div>
 
 <div id="quick" hidden>
-  <button class="qfab qback" id="qBack" type="button" hidden aria-label="Kembali ke Duit In"><span aria-hidden="true">✕</span></button>
   <div class="wrap qwrap">
-    <header><div class="brand">Duit In</div><div class="head-r"><span class="chip" id="qWho">Catat cepat</span><button class="icon-btn" id="qLock" type="button" data-act="lock" aria-label="Kunci aplikasi"><span aria-hidden="true">🔒</span></button><button class="icon-btn" type="button" data-themebtn data-qtheme aria-label="Ganti ke tampilan gelap"><span aria-hidden="true">🌙</span></button></div></header>
+    <header><div class="brand">Duit In</div><div class="head-r"><span class="chip" id="qWho">Catat cepat</span><button class="icon-btn" id="qLock" type="button" data-act="lock" aria-label="Kunci aplikasi"><span aria-hidden="true">🔒</span></button><button class="icon-btn" type="button" data-themebtn data-qtheme aria-label="Ganti ke tampilan gelap"><span aria-hidden="true">🌙</span></button><button class="icon-btn" id="qBack" type="button" hidden aria-label="Kembali ke Duit In"><span aria-hidden="true">✕</span></button></div></header>
+    <div class="seg" id="qSw" role="group" aria-label="Catat untuk" hidden><button type="button" data-qsw="" aria-pressed="true">🏠 Rumah</button><button type="button" data-qsw="1" aria-pressed="false">🧁 Toko</button></div>
     <div class="qhi"><span id="qCoin"></span><span class="bubble">ketik aja, misal: kopi 35rb</span></div>
     <div id="qFav"></div>
     <div id="qStop" class="card pad qstop" role="alert" hidden></div>
@@ -846,13 +846,14 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
       <p class="qday" id="qDay" hidden></p>
       <div class="qok" id="qOk" role="status" hidden></div>
       <div class="seg" id="qType" style="margin-bottom:12px" hidden><button type="button" data-qtype="Jual" aria-pressed="true">Penjualan</button><button type="button" data-qtype="Beli" aria-pressed="false">Biaya</button></div>
+      <div id="qBuyBox" hidden><label for="qBuy" class="eb">Pembeli</label><input id="qBuy" class="qin qbuy" enterkeyhint="send" placeholder="Nama pembeli (boleh kosong)" maxlength="40" autocapitalize="words">
+        <div class="qchips" id="qBuyHit" role="group" aria-label="Pembeli yang pernah dicatat"></div></div>
+      <div id="qFavP"></div>
       <label for="qIn" class="eb" id="qLbl">Pengeluaran</label>
       <input id="qIn" class="qin" enterkeyhint="send" placeholder="kopi 35rb mandiri" maxlength="80">
+      <div id="qProd"></div>
       <div id="qPrev" class="qprev" aria-live="polite"></div>
       <div class="qchips" id="qDayPick" role="group" aria-label="Tanggal catatan"></div>
-      <div id="qProd"></div>
-      <div id="qBuyBox" hidden><input id="qBuy" class="qin qbuy" enterkeyhint="send" placeholder="👤 Nama pembeli (boleh kosong)" maxlength="40" aria-label="Nama pembeli" autocapitalize="words">
-        <div class="qchips" id="qBuyHit" role="group" aria-label="Pembeli yang pernah dicatat"></div></div>
       <div class="qchips" id="qAmt" role="group" aria-label="Nominal cepat"></div>
       <div class="qchips" id="qCats" role="group" aria-label="Kategori"></div>
       <div class="qchips" id="qMet" role="group" aria-label="Bayar pakai"></div>
@@ -862,8 +863,9 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
       <p class="err" id="qErr" role="alert"></p>
       <button class="btn primary block" id="qGo">Simpan</button>
     </form>
-    <p class="hint">Tanpa nama kartu = BCA KrisFlyer · tulis <b>kemarin</b> untuk tanggal kemarin · angka kecil dibaca ribu (35 = 35rb)</p>
+    <p class="hint" id="qHint">Tanpa nama kartu = BCA KrisFlyer · tulis <b>kemarin</b> untuk tanggal kemarin · angka kecil dibaca ribu (35 = 35rb)</p>
     <div id="qList"></div>
+    <div id="qMore" class="qmore" hidden></div>
     <a class="btn block qopen" id="qOpen" target="_top" aria-disabled="true">Buka aplikasi lengkap</a>
   </div>
 </div>
@@ -874,7 +876,6 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
       <div class="brand">Duit In</div>
       <div class="head-r">
         <button class="icon-btn" id="eyeTop" type="button" data-act="eye" aria-label="Tampilkan angka"></button>
-        <button class="icon-btn" id="qFab" type="button" hidden aria-label="Catat cepat"><span aria-hidden="true">⚡</span></button>
         <button class="icon-btn tkbtn" data-v="toko" aria-pressed="false" aria-label="Toko kue"><span aria-hidden="true">🧁</span></button>
         <button class="icon-btn" data-act="report" aria-label="Laporan bulanan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg></button>
         <button class="icon-btn" id="lockTop" type="button" data-act="lock" aria-label="Kunci aplikasi"><span aria-hidden="true">🔒</span></button>
@@ -1483,7 +1484,6 @@ function render() {
   // Langkah pertama = penjaga: back sampai sini memunculkan pilihan keluar, bukan langsung menutup aplikasi.
   if (hView !== view) { if (hView === null) { H.replace({ v: view, root: 1 }); H.push({ v: view }); } else if (!hPop) H.push({ v: view }); hView = view; }
   $('mLabel').innerHTML = ymLabel(cur) + (PD() > 1 && view !== 'toko' ? `<small class="prng">${pRange(cur)}</small>` : '');
-  $('qFab').hidden = !D.quickUrl;
   $('eyeTop').innerHTML = hideAmt ? EYE_OFF : EYE_ON; $('eyeTop').setAttribute('aria-pressed', !hideAmt); $('eyeTop').setAttribute('aria-label', hideAmt ? 'Tampilkan angka' : 'Sembunyikan angka');
   $('nextM').disabled = cur >= thisMonth();
   $('todayBtn').hidden = cur === thisMonth() && (view !== 'home' || !selDay || selDay === D.today);
@@ -2708,6 +2708,8 @@ function tkDays() {
     <div class="deck ndeck tkdeck" id="tkdDeck">${card(0, '💰 Uang masuk', day.filter(t => t.type === 'Jual'))}${card(1, '💸 Uang keluar', day.filter(t => t.type !== 'Jual'))}</div>
     <div class="deck-foot">${dotsOf('tkd', 2, at, ['Uang masuk', 'Uang keluar'])}<span>geser untuk masuk/keluar</span></div>`;
 }
+let tkOpen = false;
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tkmore')) tkOpen = e.target.open; }, true);
 function vToko() {
   const k = TK(), s = tkStats(cur), prev = tkStats(addM(cur, -1));
   const bc = Object.entries(s.l.filter(t => t.type === 'Beli' && !HPPC.includes(t.cat)).reduce((o, t) => (o[t.cat] = (o[t.cat] || 0) + t.amount, o), {})).sort((a, b) => b[1] - a[1]);
@@ -2734,7 +2736,7 @@ function vToko() {
       <div class="grow"><b>${esc(q)}</b><i class="bbar"><i class="ok" style="width:${v.a / tot * 100}%"></i></i><span class="bmeta">${v.n} catatan · ${Math.round(v.a / tot * 100)}%</span></div><span class="amt">${fmt(v.a)}</span></button>`).join('')}</div></div>`; }).join('');
   const panes = {
     cat: `<div>${sec('Catatan', ymLabel(cur))}${s.l.length ? tkDays()
-    : `<div class="empty">${coin('calm', 56)}<p>Belum ada catatan toko bulan ini. Catat penjualan dan belanja bahan supaya labanya kelihatan.</p><button class="btn" data-tk="Jual">Catat penjualan</button></div>`}</div>`,
+    : `<div class="empty">${coin('calm', 56)}<p>Belum ada catatan toko bulan ini. Catat penjualan dan belanja bahan supaya labanya kelihatan.</p><button class="btn" data-act="add">Catat penjualan</button></div>`}</div>`,
     bia: bc.length ? `<div>${sec('Di luar HPP', 'Biaya lain')}<div class="card">${bc.map(([c, n]) => `<div class="crow"><span class="emo" aria-hidden="true">${tkIcon({ type: 'Beli', cat: c })}</span>
     <div class="grow"><b>${esc(c)}</b><i class="bbar"><i class="ok" style="width:${n / s.opex * 100}%"></i></i></div><span class="amt">${fmt(n)}</span></div>`).join('')}</div></div>` : '',
     bay: bayHtml,
@@ -2747,14 +2749,14 @@ function vToko() {
     <div class="card">
       <div class="crow"><div class="grow"><b class="tkbig${s.laba < 0 ? ' neg' : s.laba > 0 ? ' pos' : ''}">${fmt(s.laba)}</b><span>laba ${ymLabel(cur)}${s.jual ? ' · margin ' + Math.round(s.margin * 100) + '%' : ''}</span></div></div>
       <div class="tkgrid"><div><span>Penjualan</span><b>${short(s.jual)}</b></div><div><span>HPP ${hppPct()}%</span><b>${short(s.hpp)}</b></div><div><span>Biaya lain</span><b>${short(s.opex)}</b></div></div>
+      ${s.hpp && s.belanja > s.hpp * 1.1 ? '<p class="gsub" style="margin:10px 0 0;color:var(--bad)"><b>Belanja bahan lebih besar dari HPP</b></p>' : ''}
+      <details class="tkmore"${tkOpen ? ' open' : ''}><summary>Rincian</summary>
       <p class="gsub" style="margin:10px 0 0">Laba kotor ${short(s.kotor)} · Kas toko ${short(tkKas())}</p>
-      ${s.belanja || s.hpp ? `<p class="gsub" style="margin:6px 0 0">Belanja bahan & kemasan ${short(s.belanja)} vs HPP ${short(s.hpp)}${s.hpp && s.belanja > s.hpp * 1.1 ? ' · <b style="color:var(--bad)">lebih besar dari HPP</b>' : ''}</p>` : ''}
+      ${s.belanja || s.hpp ? `<p class="gsub" style="margin:6px 0 0">Belanja bahan & kemasan ${short(s.belanja)} vs HPP ${short(s.hpp)}</p>` : ''}
       ${prev.jual || prev.beli ? `<p class="gsub" style="margin:10px 0 0">Bulan lalu: penjualan ${short(prev.jual)}, laba ${short(prev.laba)}</p>` : ''}
       ${s.ambil ? `<p class="gsub" style="margin:6px 0 0">Gaji pemilik diambil ${short(s.ambil)}</p>` : ''}
+      </details>
     </div>
-    <div class="tkacts"><button class="btn primary" data-tk="Jual">+ Penjualan</button><button class="btn" data-tk="Beli">+ Biaya</button></div>
-    <button class="btn block" data-act="tkbulk" style="margin-top:8px">🧾 Catat sekaligus (merapel catatan lama)</button>
-    <button class="btn block" data-act="tkambil" style="margin-top:8px">👛 Pemilik ambil gaji</button>
   </div>`
     + chipTabs('t', tOrder(), panes, 'Kelompok Toko');
 }
@@ -2767,7 +2769,7 @@ function tkCustData() {
 function tkCust() {
   const { all, named, by } = tkCustData();
   const head = sec('Pelanggan', 'Siapa paling banyak beli', Object.keys(by).length ? `<div class="secr"><button class="link" data-act="custall">Semua ${Object.keys(by).length} →</button></div>` : '');
-  if (!named.length) return `<div>${head}<div class="card"><p class="hint" style="margin:0">Isi nama pembeli saat mencatat penjualan (Catat cepat toko atau + Penjualan). Pelanggan terbanyak, yang lama tidak pesan, dan riwayat tiap pelanggan muncul di sini.</p></div></div>`;
+  if (!named.length) return `<div>${head}<div class="card"><p class="hint" style="margin:0">Isi nama pembeli saat mencatat penjualan (tombol Catat). Pelanggan terbanyak, yang lama tidak pesan, dan riwayat tiap pelanggan muncul di sini.</p></div></div>`;
   const rank = l => { const g = {}; l.forEach(t => { const x = g[t.pembeli] = g[t.pembeli] || { n: t.pembeli, amt: 0, k: 0 }; x.amt += t.amount; x.k++; }); return Object.values(g).sort((a, b) => b.amt - a.amt || b.k - a.k); };
   const wk0 = addD(D.today, -((new Date(D.today + 'T00:00').getDay() + 6) % 7));
   const mon = named.filter(t => t.date.startsWith(cur)), week = named.filter(t => t.date >= wk0 && t.date <= D.today);
@@ -2874,28 +2876,21 @@ function tkSheet(type, t, keep) {
   $('tA').oninput = e => fmtInput(e.target);
   const capture = () => ({ a: $('tA').value, n: $('tN').value, p: $('tP') ? $('tP').value : '', d: $('tD').value, c: cat, m: met, q: $('tQ') ? $('tQ').value : '' });
   if (hasProd) {
-    let favK = null, fav;
-    drawFav = () => {
-      const b = $('tP').value.trim(); if (favK !== b.toLowerCase()) { favK = b.toLowerCase(); fav = prodFav(b); }
-      const grp = (t, l) => l.length ? `<p class="flb">${t}</p><div class="qchips" role="group" aria-label="${t}">${l.map(favBtn).join('')}</div>` : '';
-      $('tFav').innerHTML = grp('Biasa dibeli ' + esc(b), fav.mine) + grp('Paling laku', fav.laku);
-    };
+    drawFav = () => { $('tFav').innerHTML = favHtml($('tP').value, 'tk'); };
     const drawP = () => { $('tProd').innerHTML = prodBlock($('tQ').value, 'tk'); };
     const drawAll = () => { drawFav(); drawP(); $('tCart').innerHTML = prodCart('tk'); };
     const sumA = () => { $('tA').value = qCartSum().toLocaleString('id-ID'); };
     // Nominal mengikuti keranjang; dikosongkan bila keranjang dikosongkan dan nominalnya memang dari keranjang.
     const setCart = (n, d) => { const was = qCartSum(); qCartAdd(n, d); if (qCart.length) sumA(); else if (parseRp($('tA').value) === was) $('tA').value = ''; drawAll(); };
-    // Kemasan (Box) harganya sering beda: begitu ditambah, kolom harganya langsung siap diganti.
     const pickP = n => {
       const baru = !qCart.some(x => x.n === n), cari = !!$('tQ').value; $('tQ').value = ''; setCart(n, 1);
-      if (baru && D.prod.some(x => x[1] === n && x[0] === 'Kemasan')) { const i = [...$('tCart').querySelectorAll('[data-cp]')].find(x => x.dataset.cp === n); i.focus(); i.select(); }
-      else if (cari) $('tQ').focus();
+      if (!(baru && cartFocus(n, $('tCart'))) && cari) $('tQ').focus();
     };
     $('tQ').oninput = drawP; drawAll(); if (keep && qCartSum() !== keep.s) $('tA').value = qCart.length ? qCartSum().toLocaleString('id-ID') : '';
     $('tFav').onclick = e => { const pp = e.target.closest('[data-tkprod]'); if (pp) pickP(pp.dataset.tkprod); };
     $('tCart').onclick = e => { const cq = e.target.closest('[data-tkcq]'); if (cq) setCart(cq.dataset.tkcn, +cq.dataset.tkcq); };
     $('tCart').oninput = e => { if (e.target.dataset.cp) cartPrice(e.target, $('tCart'), sumA); };
-    $('tCart').addEventListener('focusout', e => { const x = e.target.dataset.cp && qCart.find(y => y.n === e.target.dataset.cp); if (x) e.target.value = x.p.toLocaleString('id-ID'); });
+    $('tCart').addEventListener('focusout', cartBlur);
     $('tQ').onkeydown = e => { if (e.key !== 'Enter') return; const h = prodFind($('tQ').value); if (h.length === 1) pickP(h[0][1]); else e.target.blur(); };
     $('tProd').onclick = e => {
       const pp = e.target.closest('[data-tkprod]'); if (pp) return pickP(pp.dataset.tkprod);
@@ -4513,7 +4508,6 @@ document.addEventListener('click', e => {
   // Pengingat yang isinya sama dengan card lain: lompat ke card itu dan kedipkan sebentar.
   if (b.dataset.go) { if (TABOF[b.dataset.go] && TB.h.cur !== TABOF[b.dataset.go]) { TB.h.cur = TABOF[b.dataset.go]; render(); } const r = $(b.dataset.go); if (!r) return; r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); return; }
   if (b.dataset.subed) { const x = subsList().find(s => s.k === b.dataset.subed); if (x) addSheet('Keluar', null, { cat: x.cat, note: x.name, amount: x.amount, metode: x.metode }); return; }
-  if (b.dataset.tk) return tkSheet(b.dataset.tk);
   if (b.dataset.cust) { if (dragged) { dragged = false; return; } return custSheet(b.dataset.cust, !!b.dataset.all); }
   if (b.dataset.tkedit) { if (dragged) { dragged = false; return; } const t = TK().tx.find(x => x.id === b.dataset.tkedit); if (t) tkSheet(null, t); return; }
   if (b.dataset.proj) return projSheet(b.dataset.proj === 'new' ? null : +b.dataset.proj);
@@ -4563,7 +4557,7 @@ document.addEventListener('click', e => {
   if (b.dataset.del) return txDel(D.tx.find(x => x.id === b.dataset.del));
   const act = b.dataset.act;
   if (act === 'reknew') return rekSheet();
-  if (act === 'add') view === 'toko' ? tkSheet('Jual') : addSheet();
+  if (act === 'add') openQuick(view === 'toko');
   else if (act === 'import') importSheet();
   else if (act === 'trash') trashSheet();
   else if (act === 'pin') pinSheet();
@@ -4945,7 +4939,7 @@ function qStop(msg, url) {
     <p>${old ? (QT ? 'Buka aplikasi, masuk dengan PIN, lalu ambil link baru di Toko → Atur → Catat cepat toko. Hapus ikon lama dari layar utama.' : 'Sejak bisa dipakai berdua, tiap orang punya link Catat cepat sendiri. Buka aplikasi, masuk dengan PIN, lalu ambil link baru di Setting → Data &amp; keamanan → Catat cepat. Hapus ikon lama dari layar utama.') : esc(msg) + '. Cek sinyal lalu coba lagi.'}</p>
     ${url ? `<a class="btn primary block" href="${esc(url)}" target="_top">Buka aplikasi</a>` : '<button class="btn primary block" onclick="location.reload()">Coba lagi</button>'}`;
   $('qStop').hidden = false;
-  $('qOpen').hidden = true; document.querySelector('.qwrap .hint').hidden = true;
+  $('qOpen').hidden = true; $('qHint').hidden = true;
   document.querySelector('.qhi .bubble').textContent = old ? 'link-nya sudah ganti' : 'ada kendala';
 }
 // Cegah catat dobel (rumah tangga): sidik kategori+nominal pengeluaran pasangan hari ini/kemarin dari qload (D.dup).
@@ -5010,15 +5004,31 @@ function prodRank(sales, pop) {
   return w;
 }
 // Pilihan cepat di form: langganan pembeli ini, lalu yang paling laku 90 hari terakhir.
+// Riwayat toko hanya ada di aplikasi (setelah PIN); link Catat cepat toko tidak membacanya.
+const tokoTx = () => ((qOv ? qOv.D : D).toko || {}).tx || [];
 function prodFav(buyer) {
-  const from = addD(D.today, -90), jual = TK().tx.filter(t => t.type === 'Jual' && t.note), top = w => [...w].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  const pop = prodRank(jual.filter(t => t.date >= from)), b = buyer.trim().toLowerCase(), mine = b ? top(prodRank(jual.filter(t => (t.pembeli || '').toLowerCase() === b), pop)).slice(0, 6) : [];
-  return { mine, laku: top(pop).filter(n => !mine.includes(n)).slice(0, mine.length ? 4 : 8) };
+  const from = addD(D.today, -90), jual = tokoTx().filter(t => t.type === 'Jual' && t.note), top = w => [...w].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const pop = prodRank(jual.filter(t => t.date >= from)), b = buyer.trim().toLowerCase(), own = b ? prodRank(jual.filter(t => (t.pembeli || '').toLowerCase() === b), pop) : new Map(), mine = top(own).slice(0, 6);
+  return { score: n => (own.get(n) || 0) * 1000 + (pop.get(n) || 0), mine, laku: top(pop).filter(n => !mine.includes(n)).slice(0, mine.length > 3 ? 3 : 6) };
 }
-const favBtn = n => { const q = (qCart.find(x => x.n === n) || {}).q; return `<button type="button" data-tkprod="${esc(n)}" aria-pressed="${!!q}">${esc(n)} · ${rbk(prodPrice(n))}${q ? ' <b>×' + q + '</b>' : ''}</button>`; };
+const favBtn = (n, p) => { const q = (qCart.find(x => x.n === n) || {}).q; return `<button type="button" data-${p}prod="${esc(n)}" aria-pressed="${!!q}">${esc(n)} · ${rbk(prodPrice(n))}${q ? ' <b>×' + q + '</b>' : ''}</button>`; };
+let favC = null;
+function favHtml(buyer, p) {
+  const b = buyer.trim(), k = b.toLowerCase() + '|' + tokoTx().length + '|' + (D.prod || []).length;
+  if (!favC || favC.k !== k) favC = { k, ...prodFav(b) };
+  const grp = (t, x) => x.length ? `<p class="flb">${t}</p><div class="qchips" role="group" aria-label="${t}">${x.map(n => favBtn(n, p)).join('')}</div>` : '';
+  return grp('Biasa dibeli ' + esc(b), favC.mine) + grp('Paling laku', favC.laku);
+}
+// Kemasan (Box) harganya sering beda: begitu ditambah, kolom harganya langsung siap diganti.
+function cartFocus(n, box) {
+  if (!D.prod.some(x => x[1] === n && x[0] === 'Kemasan')) return false;
+  const i = [...box.querySelectorAll('[data-cp]')].find(x => x.dataset.cp === n); if (i) { i.focus(); i.select(); } return !!i;
+}
+const cartBlur = e => { const x = e.target.dataset.cp && qCart.find(y => y.n === e.target.dataset.cp); if (x) e.target.value = x.p.toLocaleString('id-ID'); };
 function prodBlock(text, p) {
+  // Yang biasa dibeli pembeli ini lalu yang paling laku tampil lebih dulu.
   // Catat cepat menulis beberapa item dipisah koma dan angka = jumlah/nominal: yang dicari item terakhir, tanpa angka.
-  const q = p === 'q' ? text.split(/\s*[;\n]\s*|,\s+/).pop().split(/\s+/).filter(w => w.length > 2 && !/\d/.test(w)).join(' ') : text.trim(), hits = prodFind(q).slice(0, 6);
+  const q = p === 'q' ? text.split(/\s*[;\n]\s*|,\s+/).pop().split(/\s+/).filter(w => w.length > 2 && !/\d/.test(w)).join(' ') : text.trim(), hits = prodFind(q); if (favC) hits.sort((a, b) => favC.score(b[1]) - favC.score(a[1])); hits.length = Math.min(hits.length, 6);
   return `<div class="qchips" role="group" aria-label="Produk">${hits.map(x => `<button type="button" data-${p}prod="${esc(x[1])}">🧁 ${esc(x[1])} · ${rbk(x[2])}</button>`).join('')}${p === 'tk' && q.length > 2 ? `<button type="button" data-tknote="1">✍️ Pakai "${esc(q)}" sebagai catatan</button>` : ''}<button type="button" data-${p}prods="1">📋 Semua produk</button></div>`;
 }
 const cartRow = x => `Rp${(x.p * x.q).toLocaleString('id-ID')}`;
@@ -5035,7 +5045,16 @@ function cartPrice(el, box, done) {
   box.querySelectorAll('[data-cs]').forEach(i => { if (i.dataset.cs === x.n) i.textContent = x.q > 1 ? '= ' + cartRow(x) : ''; });
   box.querySelector('[data-ct]').textContent = 'Rp' + qCartSum().toLocaleString('id-ID'); done();
 }
+// Saran catatan dari riwayat sendiri (hanya di aplikasi, setelah PIN): mengisi nama, kategori, cara bayar. Nominal tidak pernah diisi.
+function noteHits(text) {
+  if (!qOv) return [];
+  const q = text.toLowerCase().split(/\s+/).filter(w => w && !/\d/.test(w)).join(' '); if (q.length < 2 || /[,;]/.test(text)) return [];
+  const by = {}, src = QT ? tokoTx().filter(t => t.type === 'Beli') : qOv.D.tx.filter(t => t.type === 'Keluar' && (t.oleh || 'suami') === qOv.D.who);
+  src.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(t => { const n = (t.note || '').trim(), k = n.toLowerCase(); if (!n || /[\d,;]/.test(n) || k === q || !(' ' + k).includes(' ' + q)) return; const x = by[k] = by[k] || { k: 0 }; x.k++; x.n = n; x.c = t.cat; x.m = t.metode; });
+  return Object.values(by).sort((a, b) => b.k - a.k).slice(0, 4);
+}
 function qProdHtml() {
+  if (!QT || qType === 'Beli') { const h = noteHits($('qIn').value); return h.length ? `<div class="qchips" role="group" aria-label="Pernah dicatat">${h.map((x, i) => `<button type="button" data-qnote="${i}">${qIcon(x.c)} ${esc(x.n)}</button>`).join('')}</div>` : ''; }
   if (!QT || qType !== 'Jual' || !(D.prod || []).length) return '';
   return prodBlock($('qIn').value, 'q') + prodCart('q');
 }
@@ -5109,7 +5128,7 @@ function qtState() {
   const card = qType === 'Beli' && r.metode && (D.cards || []).includes(r.metode) ? r.metode : null;
   const mi = qItems(), ct = qType === 'Jual' && qCart.length;
   if (ct) r.note = r.note.split(' ').filter(w => !(D.prod || []).some(x => x[1].toLowerCase().includes(w))).join(' ');
-  return { amount: mi ? mi.total || (mi.unk.length ? 0 : mi.sum) : r.amount || (ct ? qCartSum() : 0), date: r.date, note: mi ? mi.note : ct ? [qCartNote(), r.note].filter(Boolean).join(' · ') : r.note, cat: qPick.cat || cat, metode: (qType === 'Jual' && (D.cards || []).includes(qPick.met) ? null : qPick.met) || card || met || D.trek };
+  return { amount: mi ? mi.total || (mi.unk.length ? 0 : mi.sum) : r.amount || (ct ? qCartSum() : 0), date: r.date, note: mi ? mi.note : ct ? [qCartNote(), r.note].filter(Boolean).join(', ') : r.note, cat: qPick.cat || cat, metode: (qType === 'Jual' && (D.cards || []).includes(qPick.met) ? null : qPick.met) || card || met || D.trek };
 }
 const defMetode = () => D.bayar && metodeOpts('Keluar').includes(D.bayar) ? D.bayar : (D.cards || []).find(c => /krisflyer/i.test(c)) || 'Tunai';
 // Banyak sekaligus (rumah tangga): pisah dengan koma+spasi, titik koma, atau baris baru. "1,5jt" tetap satu nominal.
@@ -5132,7 +5151,7 @@ let qLP = false;
   ['pointerup', 'pointerleave'].forEach(n => el.addEventListener(n, () => clearTimeout(t)));
   el.addEventListener('touchmove', () => clearTimeout(t), { passive: true });
   el.addEventListener('contextmenu', e => e.preventDefault()); })();
-function qRender() {
+function qRender(keepCart) {
   const r = qState(), mu = qMulti(), mi1 = qItems();
   $('qPrev').innerHTML = mu ? `<span class="qlab">✨ ${mu.length} catatan · Rp${amtWord(mu.reduce((a, x) => a + x.amount, 0))}</span>` + mu.map(x => `<span${x.amount && x.cat ? '' : ' class="miss"'}>${x.cat ? qIcon(x.cat) : '❔'} ${esc(x.note || x.cat || '?')} ${x.amount ? amtWord(x.amount) : 'nominal?'}</span>`).join('')
     : $('qIn').value.trim() || (QT && qType === 'Jual' && qCart.length) ? ['<span class="qlab">✨ Terbaca</span>',
@@ -5145,12 +5164,14 @@ function qRender() {
       + `<span class="qdpick"><button type="button" tabindex="-1" aria-pressed="${other}">📅 ${other ? dayLabel(d) : 'Pilih'}</button><input type="date" id="qDayIn" max="${td}" value="${other ? d : td}" aria-label="Pilih tanggal"></span>`;
     if ($('qDayPick').dataset.h !== h) { $('qDayPick').dataset.h = h; $('qDayPick').innerHTML = h; } }
   $('qBuyBox').hidden = !(QT && qType === 'Jual');
-  $('qProd').innerHTML = qProdHtml();
+  if (keepCart !== true) $('qProd').innerHTML = qProdHtml();
   qBuyHits();
   const amts = qAmts();
   $('qAmt').innerHTML = amts.map(n => `<button type="button" data-qamt="${n}" aria-pressed="${n === r.amount}">⚡ ${amtWord(n)}</button>`).join('');
+  $('qCats').hidden = QT && D.tcats[qType].length < 2;
   $('qCats').innerHTML = (QT ? D.tcats[qType] : D.cats).map(c => `<button type="button" data-qcat="${esc(c[0])}" aria-pressed="${c[0] === r.cat}">${c[1]} ${esc(c[0])}</button>`).join('');
   $('qMet').innerHTML = qMetList().map(m => `<button type="button" data-qmet="${esc(m)}" aria-pressed="${m === r.metode}">${esc(metLbl(m))}</button>`).join('');
+  $('qGo').textContent = (qEd ? 'Simpan perubahan' : 'Simpan') + (QT && r.amount ? ' · Rp' + r.amount.toLocaleString('id-ID') : '');
   const cf = $('qCic'), co = qCicOn();
   cf.hidden = !co; $('qCicH').hidden = !(co && qCicN > 1);
   if (co) { if (!cf.contains(document.activeElement)) cf.innerHTML = cicInner(qCicN); $('qCicH').textContent = cicHint(qCicN, r.amount, r.date); }
@@ -5169,7 +5190,12 @@ function buyChips(v, l, attr) {
   return hit.map(n => `<button type="button" data-${attr}="${esc(n)}" aria-pressed="${lo(n) === q}">👤 ${esc(n)}${lo(n) === q ? ' ✓' : ''}</button>`).join('')
     + (hit.length ? '' : '<span class="bnew">✨ pembeli baru</span>');
 }
-function qBuyHits() { $('qBuyHit').innerHTML = buyChips($('qBuy').value, D.buyers || [], 'qbuy'); }
+function qBuyHits() {
+  const v = $('qBuy').value.trim();
+  const pas = (D.buyers || []).some(n => n.toLowerCase() === v.toLowerCase()) && (D.buyers || []).filter(n => n.toLowerCase().includes(v.toLowerCase())).length === 1;
+  $('qBuyHit').innerHTML = pas ? '' : v ? buyChips(v, D.buyers || [], 'qbuy') : (D.buyers || []).slice(0, 5).map(n => `<button type="button" data-qbuy="${esc(n)}" aria-pressed="false">👤 ${esc(n)}</button>`).join('');
+  $('qFavP').innerHTML = QT && qType === 'Jual' && (D.prod || []).length ? favHtml(v, 'q') : '';
+}
 // Catatan hari ini dari HP ini (disimpan supaya tetap ada setelah halaman dibuka ulang). Link ini tidak bisa membaca data server.
 const qDone = [];
 const qdKey = () => 'duit-qd-' + QK;
@@ -5198,6 +5224,7 @@ function qList() {
 function qRemove(id, silent) {
   const t = qDone.find(x => x.id === id); if (!t) return;
   if (qEd === t && !silent) qEdStop();
+  if (qOv) { const l = QT ? qOv.D.toko && qOv.D.toko.tx : qOv.D.tx, i = l ? l.findIndex(x => x.id === id) : -1; if (i >= 0) l.splice(i, 1); }
   qDone.splice(qDone.indexOf(t), 1); qBudAdd(t, -1); qSave(); qList(); if (!silent) $('qOk').hidden = true;
   if (!(t.job && cancelJob(t.job))) enqueue(QT ? 'qtdel' : 'qdel', { k: QK, id }, () => { qPush(t); qList(); toast('Gagal menghapus, coba lewat aplikasi lengkap'); });
   if (!silent) { toast('Dihapus'); buzz(); }
@@ -5209,12 +5236,14 @@ function qEdStart(t) {
   // Nominal di depan: pembaca mengambil angka pertama, jadi angka di catatan ("Bolu 25 × 12") tidak boleh menang.
   $('qIn').value = ((t.amount >= 1000 ? t.amount.toLocaleString('id-ID') : t.amount / 1000 + 'rb') + ' ' + (t.note || '')).trim();
   qPick.cat = t.cat; qPick.met = t.metode; qDay = t.date;
-  if (QT) { qType = t.type; document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.qtype === qType))); $('qBuy').value = t.pembeli || ''; }
+  if (QT) { qType = t.type; document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.qtype === qType))); qTokoCls(); $('qBuy').value = t.pembeli || '';
+    const r = t.type === 'Jual' ? tkNoteCart(t.note) : { cart: [] }; qCart = r.cart;
+    if (qCart.length) $('qIn').value = [qCartSum() === t.amount && !/\d/.test(r.rest) ? '' : t.amount.toLocaleString('id-ID'), r.rest].filter(Boolean).join(' '); }
   $('qOk').innerHTML = `<span aria-hidden="true">✏️</span><span class="grow">Mengubah <b>${esc(t.note || t.cat)}</b></span><button type="button" class="btn small" data-qedx>Batal ubah</button>`; $('qOk').hidden = false;
   $('qGo').textContent = 'Simpan perubahan'; $('qErr').textContent = '';
   qRender(); qList(); $('qForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function qEdStop() { qEd = null; $('qGo').textContent = 'Simpan'; $('qOk').hidden = true; $('qIn').value = ''; qPick.cat = qPick.met = null; qDay = null; if (QT) $('qBuy').value = ''; qRender(); qList(); }
+function qEdStop() { qEd = null; $('qGo').textContent = 'Simpan'; $('qOk').hidden = true; $('qIn').value = ''; qPick.cat = qPick.met = null; qDay = null; if (QT) { $('qBuy').value = ''; qCart = []; } qRender(); qList(); }
 // Sisa bujet: angka server saat dimuat + catatan dari HP ini sesudahnya (bulan berjalan, bukan reimburse).
 const qBudPlus = {};
 function qBudAdd(t, s) { if (QT || t.reimb || !inP(t.date, thisMonth())) return; qBudPlus[t.cat] = (qBudPlus[t.cat] || 0) + s * t.amount; }
@@ -5237,6 +5266,7 @@ function qConfirm(t) {
   qOkT = setTimeout(() => { $('qOk').hidden = true; }, bud ? 10000 : 8000);
 }
 async function startQuick() {
+  const k0 = QK;
   quickMode = true;
   $('lock').hidden = true; $('quick').hidden = false;
   $('qCoin').innerHTML = coin('happy', 48);
@@ -5248,15 +5278,16 @@ async function startQuick() {
     D = Object.assign({ tx: [] }, r, { today: r.today || localToday() });
     $('qWho').textContent = (QT ? 'Toko · ' : 'Catat cepat · ') + D.name;
     if (QT) {
-      $('qType').hidden = false; $('qLbl').textContent = 'Catatan toko';
-      $('qIn').placeholder = 'bolu pandan 150rb'; document.querySelector('.qhi .bubble').textContent = 'ketik aja, misal: bolu 2 loyang 150rb';
-      document.querySelector('.qwrap .hint').innerHTML = 'Tanpa keterangan bayar = <b>' + esc(D.trek) + '</b> · tulis <b>tunai</b> atau <b>qris</b> · <b>kemarin</b> untuk tanggal kemarin';
+      $('qType').hidden = false; 
+      document.querySelector('.qhi .bubble').textContent = 'ketik aja, misal: bolu 2 loyang 150rb';
+      $('qHint').innerHTML = 'Tanpa keterangan bayar = <b>' + esc(D.trek) + '</b> · tulis <b>tunai</b> atau <b>qris</b> · <b>kemarin</b> untuk tanggal kemarin';
     } else {
-      $('qType').hidden = true; $('qLbl').textContent = 'Pengeluaran'; $('qIn').placeholder = 'kopi 35rb mandiri';
+      $('qType').hidden = true; 
       document.querySelector('.qhi .bubble').textContent = 'ketik aja, misal: kopi 35rb';
-      document.querySelector('.qwrap .hint').innerHTML = 'Tanpa nama kartu = <b>' + esc(defMetode()) + '</b> · tulis <b>kemarin</b> untuk tanggal kemarin · angka kecil dibaca ribu (35 = 35rb)';
+      $('qHint').innerHTML = 'Tanpa nama kartu = <b>' + esc(defMetode()) + '</b> · tulis <b>kemarin</b> untuk tanggal kemarin · angka kecil dibaca ribu (35 = 35rb)';
     }
-    favRender();
+    if (qOv && QT) { if (!D.prod) D.prod = qOv.D.prod; if (!D.buyers) D.buyers = [...new Set(((qOv.D.toko || {}).tx || []).filter(t => t.pembeli).sort((a, b) => b.date.localeCompare(a.date)).map(t => t.pembeli))]; }
+    qTokoCls(); favRender();
     $('qIn').disabled = $('qGo').disabled = false;
     const as = QT ? 'istri' : D.who;
     if (D.url) { $('qOpen').href = D.url + (as ? (D.url.includes('?') ? '&' : '?') + 'as=' + as : ''); $('qOpen').removeAttribute('aria-disabled'); }
@@ -5271,7 +5302,8 @@ async function startQuick() {
   if (saved) { ready(saved); doRestore(); }
   else { $('qIn').disabled = $('qGo').disabled = true; $('qPrev').innerHTML = '<span>Memuat…</span>'; }
   let r;
-  try { r = await call('qload', { k: QK }); } catch (e) { if (saved) return; r = { err: errMsg(e) }; }
+  try { r = await call('qload', { k: QK }); } catch (e) { if (saved || QK !== k0) return; r = { err: errMsg(e) }; }
+  if (QK !== k0) return;
   if (r.err) { try { localStorage.removeItem(key); } catch (e) {} return qStop(r.err, r.url); }
   try { localStorage.setItem(key, JSON.stringify({ cats: r.cats, cards: r.cards, rek: r.rek, url: r.url, who: r.who, name: r.name, bayar: r.bayar, toko: r.toko, tcats: r.tcats, trek: r.trek, learn: r.learn, tlearn: r.tlearn, buyers: r.buyers })); } catch (e) {}
   ready(r); doRestore();
@@ -5280,13 +5312,18 @@ async function startQuick() {
 const todayNow = () => { const l = localDay(); return D && D.today > l ? D.today : l; };
 let qDay = null;
 const localToday = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
-$('quick').addEventListener('change', e => { if (e.target.dataset.cp) return cartPrice(e.target, $('qProd'), qRender); if (e.target.id === 'qDayIn' && e.target.value) { qDay = e.target.value > todayNow() ? todayNow() : e.target.value; qRender(); } });
+$('qProd').addEventListener('input', e => { if (e.target.dataset.cp) cartPrice(e.target, $('qProd'), () => qRender(true)); });
+$('qProd').addEventListener('focusout', cartBlur);
+$('qProd').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.cp) { e.preventDefault(); e.target.blur(); } });
+$('quick').addEventListener('change', e => { if (e.target.id === 'qDayIn' && e.target.value) { qDay = e.target.value > todayNow() ? todayNow() : e.target.value; qRender(); } });
 $('qIn').oninput = () => { $('qErr').textContent = ''; qPend = null; qRender(); };
 $('qBuy').oninput = qBuyHits;
 $('quick').addEventListener('click', e => {
   if (e.target.closest('#qBack')) return closeQuick();
   // Keyboard hanya untuk kolom tulisan: mengetuk tombol apa pun menurunkannya.
   if (e.target.closest('button') && ['qIn', 'qBuy'].includes(document.activeElement && document.activeElement.id)) document.activeElement.blur();
+  const sw = e.target.closest('[data-qsw]'); if (sw) return qSwitch(!!sw.dataset.qsw);
+  const mo = e.target.closest('[data-qgo]'); if (mo) { const go = { form: () => addSheet(), Masuk: () => addSheet('Masuk'), Setor: () => addSheet('Setor'), Pindah: () => addSheet('Pindah'), bulk: tkBulk, ambil: tkAmbil }[mo.dataset.qgo]; closeQuick().then(() => setTimeout(go, 320)); return; }
   if (e.target.closest('[data-qtheme]')) { THEME = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} return applyTheme(); }
   const d = e.target.closest('[data-qdel]'); if (d) return d.dataset.qdel.split(',').forEach(id => qRemove(id));
   if (e.target.closest('[data-qedx]')) return qEdStop();
@@ -5300,7 +5337,11 @@ $('quick').addEventListener('click', e => {
       $('qIn').value = [it.total ? it.total.toLocaleString('id-ID') : '', it.items.filter(x => !x.pn).map(x => x.name).join(', ')].filter(Boolean).join(' ');
       return qRender();
     }
-    qCartAdd(pp.dataset.qprod, 1); $('qIn').value = $('qIn').value.split(/\s+/).filter(w => /\d/.test(w) || w.length <= 2).join(' '); return qRender(); }
+    qCartAdd(pp.dataset.qprod, 1); const ketik = $('qIn').value.trim(); $('qIn').value = ketik.split(/\s+/).filter(w => qAmtTok(w.toLowerCase())).join(' '); qRender(); if ((qCart.find(x => x.n === pp.dataset.qprod) || {}).q === 1 && cartFocus(pp.dataset.qprod, $('qProd'))) return; if (ketik) $('qIn').focus(); return; }
+  const nh = e.target.closest('[data-qnote]'); if (nh) {
+    const x = noteHits($('qIn').value)[+nh.dataset.qnote]; if (!x) return;
+    $('qIn').value = [x.n].concat($('qIn').value.split(/\s+/).filter(w => /\d/.test(w))).join(' ') + ' '; qPick.cat = (QT ? D.tcats.Beli : D.cats).some(c => c[0] === x.c) ? x.c : null; qPick.met = qMetList().includes(x.m) ? x.m : null;
+    qRender(); return $('qIn').focus(); }
   if (e.target.closest('[data-qprods]')) return qProdSheet();
   const cq = e.target.closest('[data-qcq]'); if (cq) { qCartAdd(cq.dataset.qcn, +cq.dataset.qcq); return qRender(); }
   const dd = e.target.closest('[data-qday]'); if (dd) { qDay = dd.dataset.qday; return qRender(); }
@@ -5312,7 +5353,7 @@ $('quick').addEventListener('click', e => {
   }
   const b = e.target.closest('[data-qcat],[data-qmet],[data-qtype]'); if (!b) return;
   if (qLP) { qLP = false; return; }
-  if (b.dataset.qtype) { qType = b.dataset.qtype; qPick.cat = null; document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+  if (b.dataset.qtype) { qType = b.dataset.qtype; qPick.cat = null; document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); qTokoCls(); }
   else if (b.dataset.qcat) qPick.cat = b.dataset.qcat; else qPick.met = b.dataset.qmet;
   qRender();
 });
@@ -5335,7 +5376,7 @@ $('qForm').onsubmit = e => {
   if (!r.amount) return $('qErr').textContent = 'Nominalnya belum ada, misal 35rb';
   if (!r.cat) return $('qErr').textContent = 'Pilih kategori di bawah';
   const old = qEd, date = r.date;
-  const t = QT ? Object.assign({ id: newId(), type: qType, date, cat: r.cat, amount: r.amount, note: r.note, metode: r.metode }, qType === 'Jual' && qBuyer() ? { pembeli: qBuyer() } : {})
+  const t = QT ? Object.assign({ id: newId(), type: qType, date, cat: r.cat, amount: r.amount, note: r.note, metode: r.metode }, qType === 'Jual' && qBuyer() ? { pembeli: qBuyer() } : {}, qOv ? { oleh: qOv.D.who } : {})
     : { id: newId(), date, cat: r.cat, amount: r.amount, note: r.note, metode: r.metode, reimb: !!r.reimb };
   const cicN = qCicOn() ? qCicN : 1;
   if (cicN > 1 && !cicOk(cicN)) return $('qErr').textContent = 'Cicilan 2 sampai 36 bulan';
@@ -5372,7 +5413,7 @@ function favRender() {
 $('qFav').addEventListener('click', e => {
   const b = e.target.closest('[data-fav]'); if (!b || !D) return;
   const x = favList()[+b.dataset.fav]; if (!x) return;
-  const t = Object.assign(QT ? { type: x.type || 'Jual' } : {}, { id: newId(), date: parseLine('').date, cat: x.cat, amount: x.amount, note: x.note, metode: x.metode });
+  const t = Object.assign(QT ? { type: x.type || 'Jual', ...(qOv ? { oleh: qOv.D.who } : {}) } : {}, { id: newId(), date: parseLine('').date, cat: x.cat, amount: x.amount, note: x.note, metode: x.metode });
   qGuard([t], () => {
     qPush(t); buzz(); favAdd(t); qBudAdd(t, 1);
     t.job = enqueue(QT ? 'qtadd' : 'qadd', Object.assign({ k: QK }, t), () => { t.fail = true; qBudAdd(t, -1); qSave(); qList(); }, 4000).id;
@@ -5383,19 +5424,44 @@ $('qFav').addEventListener('click', e => {
 // Catat cepat di dalam app: layar yang sama dengan link ?m=catat, dibuka di halaman ini (tanpa tab baru).
 let qOv = null;
 const qkOf = u => { try { return new URLSearchParams(String(u || '').split('?')[1] || '').get('k') || ''; } catch (e) { return ''; } };
-async function openQuick(toko) {
+// Halaman Catat = satu-satunya tempat input. Rumah dan Toko berganti di atas; tulisan yang belum disimpan ditahan per bagian.
+const qKeyOf = toko => qkOf(toko ? qOv.D.tokoUrl : qOv.D.quickUrl);
+const qTokoCls = () => {
+  document.body.classList.toggle('qtoko', QT && qType === 'Jual');
+  $('qLbl').textContent = !QT ? 'Pengeluaran' : qType === 'Jual' ? 'Produk lain / catatan' : 'Catatan biaya';
+  $('qIn').placeholder = !QT ? 'kopi 35rb mandiri' : qType === 'Jual' ? 'bolu pandan 150rb' : 'tepung 50rb';
+};
+function qStart(toko) {
+  const d = qOv.dr[+toko] || { i: '', b: '', c: [], t: 'Jual', p: {}, d: null };
+  qDone.length = 0; qPick.cat = d.p.cat || null; qPick.met = d.p.met || null; qDay = d.d; qCart = d.c; qFix = {}; qEd = null; qPend = null; qType = d.t;
+  document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.qtype === qType)));
+  $('qIn').value = d.i; $('qBuy').value = d.b; $('qErr').textContent = ''; $('qOk').hidden = true; $('qGo').textContent = 'Simpan'; qList();
+  $('qForm').hidden = false; $('qStop').hidden = true; $('qHint').hidden = false;
+  document.querySelectorAll('#qSw [data-qsw]').forEach(x => x.setAttribute('aria-pressed', String(!!x.dataset.qsw === toko)));
+  $('qMore').innerHTML = (toko ? [['bulk', '🧾 Catat sekaligus'], ['ambil', '👛 Ambil gaji']] : [['Masuk', '💰 Pemasukan'], ['Setor', '🎯 Tabung'], ['Pindah', '🔁 Pindah dana'], ['form', '📝 Form lengkap']]).map(x => `<button type="button" class="btn small" data-qgo="${x[0]}">${x[1]}</button>`).join('');
+  QK = qKeyOf(toko); QT = toko; startQuick(); flushQ(); window.scrollTo(0, 0);
+}
+function openQuick(toko) {
   if (qOv || !D) return;
-  const k = qkOf(toko ? D.tokoUrl : D.quickUrl);
-  if (!k) return toast('Link Catat cepat belum tersedia', true);
-  qOv = { D, y: window.scrollY };
-  qSwap(); qDone.length = 0; qPick.cat = qPick.met = null; qDay = null; qCart = []; qFix = {}; qEd = null; qPend = null; qType = 'Jual';
-  document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.qtype === 'Jual')));
-  ['qIn', 'qBuy'].forEach(id => { $(id).value = ''; }); $('qErr').textContent = ''; $('qOk').hidden = true; $('qGo').textContent = 'Simpan';
-  $('qForm').hidden = false; $('qStop').hidden = true; document.querySelector('.qwrap .hint').hidden = false;
-  $('qBack').hidden = false; $('qBack').disabled = false; $('qOpen').hidden = true;
-  $('app').hidden = true; document.body.classList.add('qov'); window.scrollTo(0, 0);
+  toko = !!toko && !!D.tokoUrl;
+  if (!qkOf(toko ? D.tokoUrl : D.quickUrl)) return toko ? tkSheet('Jual') : addSheet();
+  qOv = { D, y: window.scrollY, dr: [] };
+  qSwap();
+  $('qBack').hidden = false; $('qBack').disabled = false; $('qOpen').hidden = true; $('qMore').hidden = false; $('qSw').hidden = !(D.tokoUrl && D.quickUrl);
+  $('app').hidden = true; document.body.classList.add('qov');
   H.push({ v: view, q: 1 });
-  QK = k; QT = !!toko; startQuick(); flushQ();
+  qStart(toko);
+}
+// Catatan di layar yang ditinggalkan langsung masuk ke data aplikasi.
+function qGather(o) {
+  qDone.filter(t => t.job && !t.fail).forEach(({ job, k, ...t }) => { const l = QT ? o.D.toko && o.D.toko.tx : o.D.tx; if (l && !l.some(x => x.id === t.id)) l.push(QT ? { oleh: 'istri', ...t } : { type: 'Keluar', oleh: o.D.who, ...t, reimb: t.reimb ? 'tunggu' : '' }); });
+}
+function qSwitch(toko) {
+  if (!qOv || toko === QT) return;
+  if (qEd) qEdStop();
+  qOv.dr[+QT] = { i: $('qIn').value, b: $('qBuy').value, c: qCart, t: qType, p: { ...qPick }, d: qDay };
+  qGather(qOv); Q.forEach(j => { j.at = Math.min(j.at, Date.now()); }); qSwap();
+  qStart(toko); buzz();
 }
 async function closeQuick(fromBack) {
   if (!qOv || $('qBack').disabled) return;
@@ -5403,22 +5469,13 @@ async function closeQuick(fromBack) {
   if (!fromBack) { hSkip++; history.back(); }
   // Sisa antrean dikirim di belakang (flushQ), jadi layar langsung kembali. Yang masih dalam jeda Batalkan ikut dikirim.
   Q.forEach(j => { j.at = Math.min(j.at, Date.now()); });
-  const o = qOv, mine = qDone.filter(t => t.job && !t.fail), tk = QT; qSwap(); qOv = null;
-  quickMode = false; QK = ''; QT = false; D = o.D;
+  const o = qOv; qGather(o); qSwap(); qOv = null;
+  quickMode = false; QK = ''; QT = false; qCart = []; D = o.D;
   mergeWait(D);
-  mine.forEach(({ job, k, ...t }) => { const l = tk ? D.toko && D.toko.tx : D.tx; if (l && !l.some(x => x.id === t.id)) l.push(tk ? { oleh: 'istri', ...t } : { type: 'Keluar', oleh: D.who, ...t, reimb: t.reimb ? 'tunggu' : '' }); });
-  $('quick').hidden = true; $('qBack').hidden = true; $('qOpen').hidden = false; document.body.classList.remove('qov', 'kb');
+  $('quick').hidden = true; $('qBack').hidden = true; $('qOpen').hidden = false; $('qMore').hidden = $('qSw').hidden = true; document.body.classList.remove('qov', 'qtoko', 'kb');
   $('app').hidden = false; if (o.y < 40) homeT0 = performance.now(); restoreQ(); render(); window.scrollTo(0, o.y);
   needSync = true; showSaving(); flushQ().then(silentSync);
 }
-$('qFab').onclick = () => {
-  if (!D || !D.tokoUrl) return openQuick(false);
-  openSheet(`
-    <p class="eb">Catat cepat</p>
-    <h3 id="sheetTitle" tabindex="-1">Catat untuk apa?</h3>
-    <button class="btn primary block" data-qopen="catat">⚡ Catat harian · ${esc(nameOf(D.who))}</button>
-    <button class="btn block" data-qopen="toko">🧁 Toko kue</button>`, '#sheetTitle');
-};
 $('sheet').addEventListener('click', e => {
   const u = e.target.closest('[data-untrash]');
   if (u) {
@@ -5428,9 +5485,6 @@ $('sheet').addEventListener('click', e => {
     return instant('untrash', { id, src }, () => { D.trash = D.trash.filter(x => x !== t); list.push(back); },
       () => { D.trash.push(t); const i = list.indexOf(back); if (i >= 0) list.splice(i, 1); }, 'Dipulihkan ✅', true);
   }
-  const b = e.target.closest('[data-qopen]'); if (!b) return;
-  const t = b.dataset.qopen === 'toko', wasSheet = hSheet;
-  closeSheet(); setTimeout(() => openQuick(t), wasSheet ? 320 : 0);
 });
 
 let QK = '';
