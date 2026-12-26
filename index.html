@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'dc9f96fd';
+window.BOOT_V = '75a85a2c';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -1504,7 +1504,7 @@ function render() {
   document.querySelectorAll('nav [data-v]').forEach(b => { if (b.dataset.v === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const v = $('view');
   v.querySelectorAll('.htabs[id^="tb-"]').forEach(c => { TBX[c.id.slice(3)] = c.scrollLeft; });
-  document.querySelector('header .tkbtn').setAttribute('aria-pressed', String(view === 'toko'));
+  { const tb = document.querySelector('header .tkbtn'), on = view === 'toko'; tb.setAttribute('aria-pressed', String(on)); tb.setAttribute('aria-label', on ? 'Kembali dari Toko kue' : 'Toko kue'); }
   v.innerHTML = ({ home: vHome, tx: vTx, alloc: vAssets, month: vMonth, toko: vToko })[view]();
   const homeIn = view === 'home' && performance.now() - homeT0 < 700;
   v.classList.toggle('anim', animIn && !homeIn);
@@ -2720,7 +2720,7 @@ function tkDays() {
     <div class="deck ndeck tkdeck" id="tkdDeck">${card(0, '💰 Uang masuk', day.filter(t => t.type === 'Jual'))}${card(1, '💸 Uang keluar', day.filter(t => t.type !== 'Jual'))}</div>
     <div class="deck-foot">${dotsOf('tkd', 2, at, ['Uang masuk', 'Uang keluar'])}<span>geser untuk masuk/keluar</span></div>`;
 }
-let tkOpen = false;
+let tkOpen = false, tkFrom = 'home';
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tkmore')) tkOpen = e.target.open; }, true);
 function vToko() {
   const k = TK(), s = tkStats(cur), prev = tkStats(addM(cur, -1));
@@ -4513,7 +4513,10 @@ document.addEventListener('click', e => {
   if (swBlock) { e.preventDefault(); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-close')) return closeSheet();
-  if (b.dataset.v) { scrollMem[view] = window.scrollY; view = b.dataset.v; openTx = null; animIn = true; if (view === 'alloc' && A) loadAssets(); render(); window.scrollTo(0, scrollMem[view] || 0); return; }
+  if (b.dataset.v) {
+    // 🧁 di kanan atas bolak-balik: dari Toko kue kembali ke halaman sebelumnya (pilihan Semua/suami/istri tetap).
+    const to = view === 'toko' && b.classList.contains('tkbtn') ? tkFrom : b.dataset.v; if (to === 'toko' && view !== 'toko') tkFrom = view;
+    scrollMem[view] = window.scrollY; view = to; openTx = null; animIn = true; if (view === 'alloc' && A) loadAssets(); render(); window.scrollTo(0, scrollMem[view] || 0); return; }
   if (b.dataset.atab) { aTab = b.dataset.atab; return render(); }
   if (b.dataset.tab) { const [g, k] = b.dataset.tab.split(':'); return setTab(g, k); }
   if (b.dataset.idle) { try { localStorage.setItem('duit-idle', b.dataset.idle); } catch (x) {} lastAct = Date.now(); toast('Kunci otomatis ' + b.dataset.idle + ' menit'); return render(); }
