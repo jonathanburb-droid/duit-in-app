@@ -10,6 +10,8 @@ window.EXEC_URL = "https://script.google.com/macros/s/AKfycbywnkNAGaHZYHkWj085pL
 window.google = { script: { run: (function mk(ok, bad) {
   return { withSuccessHandler: f => mk(f, bad), withFailureHandler: f => mk(ok, f),
     api: (pin, action, p) => {
+      // Versi terbaru dibaca dari sw.js yang terpasang di GitHub Pages, bukan dari Apps Script.
+      if (action === 'ver') return fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => ok && ok({ v: (t.match(/duit-([0-9a-f]{8})/) || [])[1] || '', url: '' }), e => bad && bad(e));
       const body = JSON.stringify({ pin, action, p }), fin = (e, r) => { if (e) bad && bad(e); else ok && ok(r); };
       const q = encodeURIComponent(body);
       // Jalur utama: tag script (JSONP), tanpa CORS. Kiriman besar (URL terlalu panjang) lewat fetch POST.
@@ -32,8 +34,8 @@ window.google = { script: { run: (function mk(ok, bad) {
         .finally(() => clearTimeout(t));
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
-// Versi halaman diurus service worker, bukan banner "versi baru".
-window.BOOT_V = '';
+// Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
+window.BOOT_V = 'dc9f96fd';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -390,6 +392,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   #upd { position: fixed; z-index: 31; left: 12px; right: 12px; bottom: calc(96px + var(--lift) + env(safe-area-inset-bottom)); max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 18px; background: var(--ink); color: #fff; box-shadow: var(--shadow); animation: popin .3s var(--ease) both; }
   #upd b { flex: 1; font-size: 14px; } #upd b span { display: block; font-size: 12px; font-weight: 500; opacity: .8; }
   #upd .btn { min-height: 44px; background: var(--accent); color: #fff; border: 0; text-decoration: none; display: inline-grid; place-items: center; padding: 0 16px; }
+  body.kb #upd { display: none; }
   :root[data-theme="dark"] #upd { background: #ECEEF8; color: #14172A; }
   #saving { position: fixed; bottom: calc(152px + var(--lift) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 35; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 12px; box-shadow: var(--shadow); }
   #saving i { width: 8px; height: 8px; border-radius: 50%; background: var(--g0); animation: pulse 1s ease-in-out infinite; }
@@ -541,6 +544,11 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .qask { padding: 12px 0; border-top: 1px solid var(--line); } .qask > b, .qask > .legend { display: block; margin-bottom: 6px; }
   .qask .qchips { flex-wrap: wrap; overflow: visible; }
   body.qov #qWho, body.qtoko .qhi { display: none; } body.qtoko #qFav { display: none; }
+  #qOpt { display: none; } #qLbl[hidden] { display: none; }
+  body.qtoko #qOpt { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin: 4px 0; padding: 0 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; } #qOpt b { font-weight: 600; color: var(--ink); }
+  body.qtoko #qPrev, body.qtoko #qHint, body.qtoko:not(.qoptx) :is(#qDayPick, #qCats, #qMet, #qMetH), body.qtoko #qAmt { display: none; }
+  body.qtoko #qIn { min-height: 48px; font-size: 16px; font-weight: 600; } body.qtoko #qFavP .qchips { gap: 8px; margin-bottom: 12px; } body.qtoko #qFavP .qchips button { padding: 0 12px; font-size: 14px; }
+  body.qtoko #qFavP .flb { margin: 10px 0 6px; } #qFavP .qall { background: none; border-color: transparent; color: var(--muted); }
   #qBack[hidden] { display: none; } body.qtoko #qGo { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; }
   .qmore .btn.btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
   .qmore { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; } .qmore[hidden] { display: none; } .qmore .btn { flex: 1 1 auto; margin: 0; }
@@ -832,6 +840,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
       <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
       <button type="button" data-k="del" aria-label="Hapus satu angka">⌫</button><button type="button" data-k="0">0</button><button class="go" id="pinBtn" aria-label="Buka">Buka</button>
     </div>
+    <p class="hint" id="lockVer"></p>
   </form>
 </div>
 
@@ -846,18 +855,19 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
       <p class="qday" id="qDay" hidden></p>
       <div class="qok" id="qOk" role="status" hidden></div>
       <div class="seg" id="qType" style="margin-bottom:12px" hidden><button type="button" data-qtype="Jual" aria-pressed="true">Penjualan</button><button type="button" data-qtype="Beli" aria-pressed="false">Biaya</button></div>
-      <div id="qBuyBox" hidden><label for="qBuy" class="eb">Pembeli</label><input id="qBuy" class="qin qbuy" enterkeyhint="send" placeholder="Nama pembeli (boleh kosong)" maxlength="40" autocapitalize="words">
+      <div id="qBuyBox" hidden><input aria-label="Nama pembeli" id="qBuy" class="qin qbuy" enterkeyhint="send" placeholder="Nama pembeli" maxlength="40" autocapitalize="words">
         <div class="qchips" id="qBuyHit" role="group" aria-label="Pembeli yang pernah dicatat"></div></div>
       <div id="qFavP"></div>
       <label for="qIn" class="eb" id="qLbl">Pengeluaran</label>
       <input id="qIn" class="qin" enterkeyhint="send" placeholder="kopi 35rb mandiri" maxlength="80">
       <div id="qProd"></div>
+      <button type="button" id="qOpt" class="qopt" aria-expanded="false"></button>
       <div id="qPrev" class="qprev" aria-live="polite"></div>
       <div class="qchips" id="qDayPick" role="group" aria-label="Tanggal catatan"></div>
       <div class="qchips" id="qAmt" role="group" aria-label="Nominal cepat"></div>
       <div class="qchips" id="qCats" role="group" aria-label="Kategori"></div>
       <div class="qchips" id="qMet" role="group" aria-label="Bayar pakai"></div>
-      <p class="hint" style="margin-top:0">Tahan lama tombol bayar untuk atur urutan.</p>
+      <p class="hint" id="qMetH" style="margin-top:0">Tahan lama tombol bayar untuk atur urutan.</p>
       <div class="qchips cic" id="qCic" role="group" aria-label="Cicilan kartu" hidden></div>
       <p class="hint" id="qCicH" hidden style="margin-top:0"></p>
       <p class="err" id="qErr" role="alert"></p>
@@ -1182,7 +1192,7 @@ function lockNow(msg) {
   PIN = ''; sessClear(); closeSheet();
   D = null; A = null; openTx = null; fWho = 'all';
   document.body.classList.remove('mini');
-  $('app').hidden = true; $('lock').hidden = false; $('upd').hidden = true;
+  $('app').hidden = true; $('lock').hidden = false; $('upd').hidden = true; newV = false;
   $('pin').value = ''; $('pinErr').textContent = msg || '';
   $('lockCoin').innerHTML = coin('happy', 92);
   window.scrollTo(0, 0);
@@ -1468,16 +1478,18 @@ let oldBusy = false;
 async function loadOlder(m) {
   if (oldBusy || !D || !D.from || m >= D.from) return;
   oldBusy = true; $('busy').hidden = false;
+  const d = D; // halaman Catat atau kunci bisa mengganti D selama menunggu
   try {
-    const r = await call('txmonth', { from: m, to: D.from });
-    const have = new Set(D.tx.map(t => t.id));
-    D.tx.push(...r.tx.filter(t => !have.has(t.id))); D.from = m;
-    render();
+    const r = await call('txmonth', { from: m, to: d.from });
+    const have = new Set(d.tx.map(t => t.id));
+    d.tx.push(...r.tx.filter(t => !have.has(t.id))); d.from = m;
+    if (D === d) render();
   } catch (e) { toast('Gagal memuat bulan lama: ' + errMsg(e), true); }
   finally { oldBusy = false; $('busy').hidden = true; }
 }
 let lastV = null;
 function render() {
+  if (qOv) return; // halaman Catat sedang terbuka; digambar saat ditutup
   // Toko kue memakai bulan kalender, bagian lain memakai periode laporan: label bulan disesuaikan saat pindah halaman.
   if (D && PD() > 1 && lastV !== view && lastV !== null) { if (view === 'toko' && cur === thisMonth()) cur = calMonth(); else if (lastV === 'toko' && cur === calMonth()) cur = thisMonth(); }
   lastV = view;
@@ -4187,13 +4199,19 @@ if (window.visualViewport) {
 
 // Versi baru: halaman membawa versinya sendiri (BOOT_V). Dicek saat aplikasi dibuka lagi dan tiap 5 menit;
 // kalau server sudah lebih baru, muncul tombol Muat ulang yang membuka alamat aplikasi di tab yang sama.
+if (window.BOOT_V) $('lockVer').textContent = 'Versi ' + window.BOOT_V;
 let verAt = 0, newV = false;
+// Muat ulang menghapus isian yang belum disimpan, jadi ditahan dulu.
+function updGo() {
+  if (!$('sheetWrap').hidden || (qOv && ($('qIn').value.trim() || $('qBuy').value.trim() || qCart.length || qOv.dr.some(x => x && (x.i.trim() || x.b.trim() || x.c.length))))) return toast('Simpan atau kosongkan isian dulu', true);
+  persistQ(); location.reload();
+}
 async function checkVer(force) {
-  if (!window.BOOT_V || newV || quickMode || (!force && Date.now() - verAt < 60000)) return;
+  if (!window.BOOT_V || newV || (quickMode && !qOv) || (!force && Date.now() - verAt < 60000)) return;
   verAt = Date.now();
   try {
     const r = await call('ver');
-    if (r && r.v && r.v !== window.BOOT_V) { newV = true; persistQ(); if (r.url) $('updGo').href = r.url; else $('updGo').onclick = () => location.reload(); $('upd').hidden = false; }
+    if (r && r.v && r.v !== window.BOOT_V) { newV = true; persistQ(); if (r.url) $('updGo').href = r.url; else $('updGo').onclick = updGo; $('upd').hidden = false; }
   } catch (e) {}
 }
 setInterval(() => { if (!document.hidden && D) checkVer(); }, 5 * 60000);
@@ -4449,6 +4467,8 @@ function tint() {
   if (it) st.setProperty('--tA', rgba(TINT[it.style] || TINT.other));
   if (D.goals && D.goals.length) st.setProperty('--tB', rgba(GTINT[gi % 3]));
 }
+// Tombol 🌙 di layar PIN dan halaman Catat.
+document.addEventListener('click', e => { if (!e.target.closest('[data-qtheme]')) return; THEME = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} applyTheme(); });
 function applyTheme() {
   const dark = wantDark();
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -5011,12 +5031,14 @@ function prodFav(buyer) {
   const pop = prodRank(jual.filter(t => t.date >= from)), b = buyer.trim().toLowerCase(), own = b ? prodRank(jual.filter(t => (t.pembeli || '').toLowerCase() === b), pop) : new Map(), mine = top(own).slice(0, 6);
   return { score: n => (own.get(n) || 0) * 1000 + (pop.get(n) || 0), mine, laku: top(pop).filter(n => !mine.includes(n)).slice(0, mine.length > 3 ? 3 : 6) };
 }
-const favBtn = (n, p) => { const q = (qCart.find(x => x.n === n) || {}).q; return `<button type="button" data-${p}prod="${esc(n)}" aria-pressed="${!!q}">${esc(n)} · ${rbk(prodPrice(n))}${q ? ' <b>×' + q + '</b>' : ''}</button>`; };
+const favBtn = (n, p) => { const q = (qCart.find(x => x.n === n) || {}).q; return `<button type="button" data-${p}prod="${esc(n)}" aria-pressed="${!!q}">${esc(n)}${p === 'q' ? '' : ' · ' + rbk(prodPrice(n))}${q ? ' <b>×' + q + '</b>' : ''}</button>`; };
 let favC = null;
 function favHtml(buyer, p) {
   const b = buyer.trim(), k = b.toLowerCase() + '|' + tokoTx().length + '|' + (D.prod || []).length;
   if (!favC || favC.k !== k) favC = { k, ...prodFav(b) };
   const grp = (t, x) => x.length ? `<p class="flb">${t}</p><div class="qchips" role="group" aria-label="${t}">${x.map(n => favBtn(n, p)).join('')}</div>` : '';
+  // Halaman Catat: cukup satu kelompok. Pembeli dengan 3 langganan atau lebih tidak perlu daftar terlaris.
+  if (p === 'q') return `${favC.mine.length + favC.laku.length ? `<p class="flb">${favC.mine.length ? 'Biasa dibeli' : 'Paling laku'}</p>` : ''}<div class="qchips" role="group" aria-label="Produk">${(favC.mine.length > 2 ? favC.mine : favC.mine.concat(favC.laku)).slice(0, 5).map(n => favBtn(n, p)).join('')}<button type="button" class="qall" data-qprods="1">Semua produk</button></div>`;
   return grp('Biasa dibeli ' + esc(b), favC.mine) + grp('Paling laku', favC.laku);
 }
 // Kemasan (Box) harganya sering beda: begitu ditambah, kolom harganya langsung siap diganti.
@@ -5029,7 +5051,7 @@ function prodBlock(text, p) {
   // Yang biasa dibeli pembeli ini lalu yang paling laku tampil lebih dulu.
   // Catat cepat menulis beberapa item dipisah koma dan angka = jumlah/nominal: yang dicari item terakhir, tanpa angka.
   const q = p === 'q' ? text.split(/\s*[;\n]\s*|,\s+/).pop().split(/\s+/).filter(w => w.length > 2 && !/\d/.test(w)).join(' ') : text.trim(), hits = prodFind(q); if (favC) hits.sort((a, b) => favC.score(b[1]) - favC.score(a[1])); hits.length = Math.min(hits.length, 6);
-  return `<div class="qchips" role="group" aria-label="Produk">${hits.map(x => `<button type="button" data-${p}prod="${esc(x[1])}">🧁 ${esc(x[1])} · ${rbk(x[2])}</button>`).join('')}${p === 'tk' && q.length > 2 ? `<button type="button" data-tknote="1">✍️ Pakai "${esc(q)}" sebagai catatan</button>` : ''}<button type="button" data-${p}prods="1">📋 Semua produk</button></div>`;
+  return `<div class="qchips" role="group" aria-label="Produk">${hits.map(x => `<button type="button" data-${p}prod="${esc(x[1])}">🧁 ${esc(x[1])} · ${rbk(x[2])}</button>`).join('')}${p === 'tk' && q.length > 2 ? `<button type="button" data-tknote="1">✍️ Pakai "${esc(q)}" sebagai catatan</button>` : ''}${p === 'tk' ? '<button type="button" data-tkprods="1">📋 Semua produk</button>' : ''}</div>`;
 }
 const cartRow = x => `Rp${(x.p * x.q).toLocaleString('id-ID')}`;
 function prodCart(p) {
@@ -5056,7 +5078,7 @@ function noteHits(text) {
 function qProdHtml() {
   if (!QT || qType === 'Beli') { const h = noteHits($('qIn').value); return h.length ? `<div class="qchips" role="group" aria-label="Pernah dicatat">${h.map((x, i) => `<button type="button" data-qnote="${i}">${qIcon(x.c)} ${esc(x.n)}</button>`).join('')}</div>` : ''; }
   if (!QT || qType !== 'Jual' || !(D.prod || []).length) return '';
-  return prodBlock($('qIn').value, 'q') + prodCart('q');
+  return ($('qIn').value.trim() ? prodBlock($('qIn').value, 'q') : '') + prodCart('q');
 }
 function qProdSheet(after = qRender, onDone) {
   let f = '';
@@ -5172,6 +5194,8 @@ function qRender(keepCart) {
   $('qCats').innerHTML = (QT ? D.tcats[qType] : D.cats).map(c => `<button type="button" data-qcat="${esc(c[0])}" aria-pressed="${c[0] === r.cat}">${c[1]} ${esc(c[0])}</button>`).join('');
   $('qMet').innerHTML = qMetList().map(m => `<button type="button" data-qmet="${esc(m)}" aria-pressed="${m === r.metode}">${esc(metLbl(m))}</button>`).join('');
   $('qGo').textContent = (qEd ? 'Simpan perubahan' : 'Simpan') + (QT && r.amount ? ' · Rp' + r.amount.toLocaleString('id-ID') : '');
+  // Penjualan: tanggal, jenis, dan cara bayar jarang diganti, jadi diringkas satu baris.
+  $('qOpt').innerHTML = `<span>${r.date === todayNow() ? 'Hari ini' : r.date === addD(todayNow(), -1) ? 'Kemarin' : dayLabel(r.date)} · ${esc(metLbl(r.metode))}${r.cat && r.cat !== 'Penjualan' ? ' · ' + esc(r.cat) : ''}</span><b>Ubah</b>`;
   const cf = $('qCic'), co = qCicOn();
   cf.hidden = !co; $('qCicH').hidden = !(co && qCicN > 1);
   if (co) { if (!cf.contains(document.activeElement)) cf.innerHTML = cicInner(qCicN); $('qCicH').textContent = cicHint(qCicN, r.amount, r.date); }
@@ -5322,9 +5346,10 @@ $('quick').addEventListener('click', e => {
   if (e.target.closest('#qBack')) return closeQuick();
   // Keyboard hanya untuk kolom tulisan: mengetuk tombol apa pun menurunkannya.
   if (e.target.closest('button') && ['qIn', 'qBuy'].includes(document.activeElement && document.activeElement.id)) document.activeElement.blur();
+  const op = e.target.closest('#qOpt'); if (op) return op.setAttribute('aria-expanded', String(document.body.classList.toggle('qoptx')));
   const sw = e.target.closest('[data-qsw]'); if (sw) return qSwitch(!!sw.dataset.qsw);
   const mo = e.target.closest('[data-qgo]'); if (mo) { const go = { form: () => addSheet(), Masuk: () => addSheet('Masuk'), Setor: () => addSheet('Setor'), Pindah: () => addSheet('Pindah'), bulk: tkBulk, ambil: tkAmbil }[mo.dataset.qgo]; closeQuick().then(() => setTimeout(go, 320)); return; }
-  if (e.target.closest('[data-qtheme]')) { THEME = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} return applyTheme(); }
+  if (e.target.closest('[data-qtheme]')) return;
   const d = e.target.closest('[data-qdel]'); if (d) return d.dataset.qdel.split(',').forEach(id => qRemove(id));
   if (e.target.closest('[data-qedx]')) return qEdStop();
   const ed = e.target.closest('[data-qed]'); if (ed) { const t = qDone.find(x => x.id === ed.dataset.qed); return t && qEdStart(t); }
@@ -5428,8 +5453,9 @@ const qkOf = u => { try { return new URLSearchParams(String(u || '').split('?')[
 const qKeyOf = toko => qkOf(toko ? qOv.D.tokoUrl : qOv.D.quickUrl);
 const qTokoCls = () => {
   document.body.classList.toggle('qtoko', QT && qType === 'Jual');
+  $('qLbl').hidden = QT && qType === 'Jual';
   $('qLbl').textContent = !QT ? 'Pengeluaran' : qType === 'Jual' ? 'Produk lain / catatan' : 'Catatan biaya';
-  $('qIn').placeholder = !QT ? 'kopi 35rb mandiri' : qType === 'Jual' ? 'bolu pandan 150rb' : 'tepung 50rb';
+  $('qIn').placeholder = !QT ? 'kopi 35rb mandiri' : qType === 'Jual' ? 'Produk lain atau catatan' : 'tepung 50rb';
 };
 function qStart(toko) {
   const d = qOv.dr[+toko] || { i: '', b: '', c: [], t: 'Jual', p: {}, d: null };
@@ -5472,7 +5498,7 @@ async function closeQuick(fromBack) {
   const o = qOv; qGather(o); qSwap(); qOv = null;
   quickMode = false; QK = ''; QT = false; qCart = []; D = o.D;
   mergeWait(D);
-  $('quick').hidden = true; $('qBack').hidden = true; $('qOpen').hidden = false; $('qMore').hidden = $('qSw').hidden = true; document.body.classList.remove('qov', 'qtoko', 'kb');
+  $('quick').hidden = true; $('qBack').hidden = true; $('qOpen').hidden = false; $('qMore').hidden = $('qSw').hidden = true; document.body.classList.remove('qov', 'qtoko', 'qoptx', 'kb');
   $('app').hidden = false; if (o.y < 40) homeT0 = performance.now(); restoreQ(); render(); window.scrollTo(0, o.y);
   needSync = true; showSaving(); flushQ().then(silentSync);
 }
