@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '5126f408';
+window.BOOT_V = '81af3184';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -2661,10 +2661,10 @@ function tkSheet(type, t, keep) {
   if (hasProd) {
     drawFav = () => { $('tFav').innerHTML = favHtml($('tP').value, 'tk'); };
     const drawP = () => { $('tProd').innerHTML = prodBlock($('tQ').value, 'tk'); };
-    const drawAll = () => { drawFav(); drawP(); $('tCart').innerHTML = prodCart('tk'); };
+    const drawAll = () => { drawFav(); drawP(); cartDraw($('tCart'), prodCart('tk'), $('tQ')); };
     const sumA = () => { $('tA').value = qCartSum().toLocaleString('id-ID'); };
     // Nominal mengikuti keranjang; dikosongkan bila keranjang dikosongkan dan nominalnya memang dari keranjang.
-    const setCart = (n, d) => { const was = qCartSum(); qCartAdd(n, d); if (qCart.length) sumA(); else if (parseRp($('tA').value) === was) $('tA').value = ''; drawAll(); };
+    const setCart = (n, d) => { const was = qCartSum(); qCartAdd(n, d); if (qCart.length) sumA(); else if (parseRp($('tA').value) === was) $('tA').value = ''; if (cartBump(n, $('tCart'))) { drawFav(); drawP(); } else drawAll(); };
     const pickP = n => {
       const baru = !qCart.some(x => x.n === n), cari = !!$('tQ').value; $('tQ').value = ''; setCart(n, 1);
       if (!(baru && cartFocus(n, $('tCart'))) && cari) $('tQ').focus();
@@ -4813,6 +4813,29 @@ function prodCart(p) {
       <button type="button" class="icon-btn" data-${p}cq="-1" data-${p}cn="${esc(x.n)}" aria-label="Kurangi ${esc(x.n)}">−</button><b class="qcn">${x.q}</b><button type="button" class="icon-btn" data-${p}cq="1" data-${p}cn="${esc(x.n)}" aria-label="Tambah ${esc(x.n)}">+</button></div>`).join('')}
     <p class="qctot">Total produk <b data-ct>Rp${qCartSum().toLocaleString('id-ID')}</b></p></div>` : '';
 }
+// Tombol jumlah dan pilih produk tidak mengambil fokus dari kolom yang sedang diisi, jadi keyboard HP tetap terbuka.
+// Pilih produk saat kolom Pembeli aktif tetap menurunkan keyboard supaya daftarnya terlihat.
+const keepKb = b => !!b && (b.matches('[data-qcq],[data-tkcq],[data-qpq]') || (b.matches('[data-qprod],[data-tkprod]') && !['qBuy', 'tP'].includes((document.activeElement || {}).id)));
+document.addEventListener('mousedown', e => { if (keepKb(e.target.closest && e.target.closest('button')) && /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) e.preventDefault(); });
+// Jumlah berubah: baris diperbarui di tempat. Digambar ulang (false) hanya kalau produk masuk atau keluar keranjang.
+function cartBump(n, box) {
+  const x = qCart.find(y => y.n === n), cs = [...box.querySelectorAll('[data-cs]')].find(i => i.dataset.cs === n);
+  if (!x || !cs || box.querySelectorAll('[data-cs]').length !== qCart.length) return false;
+  cs.textContent = x.q > 1 ? '= ' + cartRow(x) : ''; cs.closest('.qci').querySelector('.qcn').textContent = x.q;
+  box.querySelector('[data-ct]').textContent = 'Rp' + qCartSum().toLocaleString('id-ID'); return true;
+}
+// Keranjang digambar ulang selagi kolom harganya diisi: fokus kembali ke harga yang sama, atau ke kolom produk kalau barisnya sudah hilang.
+function cartDraw(box, html, alt) {
+  const cp = box.contains(document.activeElement) && document.activeElement.dataset.cp;
+  box.innerHTML = html; if (!cp) return;
+  const i = [...box.querySelectorAll('[data-cp]')].find(x => x.dataset.cp === cp); (i || alt).focus({ preventScroll: true }); if (i) i.setSelectionRange(99, 99);
+}
+// Produk baru masuk keranjang: gulir secukupnya supaya tombol − + tidak tertutup Simpan atau keyboard.
+function cartShow(n) {
+  const c = [...$('qProd').querySelectorAll('[data-cs]')].find(i => i.dataset.cs === n), v = window.visualViewport; if (!c) return;
+  const over = c.closest('.qci').getBoundingClientRect().bottom + 8 - Math.min($('qGo').getBoundingClientRect().top, v ? v.offsetTop + v.height : innerHeight);
+  if (over > 0) window.scrollBy(0, over);
+}
 // Harga diketik langsung di keranjang; dikosongkan = kembali ke harga daftar.
 function cartPrice(el, box, done) {
   const x = qCart.find(y => y.n === el.dataset.cp); if (!x) return;
@@ -4935,7 +4958,7 @@ function qRender(keepCart) {
       + `<span class="qdpick"><button type="button" tabindex="-1" aria-pressed="${other}">📅 ${other ? dayLabel(d) : 'Pilih'}</button><input type="date" id="qDayIn" max="${td}" value="${other ? d : td}" aria-label="Pilih tanggal"></span>`;
     if ($('qDayPick').dataset.h !== h) { $('qDayPick').dataset.h = h; $('qDayPick').innerHTML = h; } }
   $('qBuyBox').hidden = !(QT && qType === 'Jual');
-  if (keepCart !== true) $('qProd').innerHTML = qProdHtml();
+  if (keepCart !== true) cartDraw($('qProd'), qProdHtml(), $('qIn'));
   qBuyHits();
   favRender();
   const amts = $('qIn').value.trim() && !r.amount ? qAmts() : [];
@@ -5096,7 +5119,7 @@ $('qIn').oninput = () => { $('qErr').textContent = ''; qPend = null; qRender(); 
 $('qBuy').oninput = qBuyHits;
 $('quick').addEventListener('click', e => {
   // Keyboard hanya untuk kolom tulisan: mengetuk tombol apa pun menurunkannya.
-  if (e.target.closest('button') && ['qIn', 'qBuy'].includes(document.activeElement && document.activeElement.id)) document.activeElement.blur();
+  if (e.target.closest('button') && !keepKb(e.target.closest('button')) && ['qIn', 'qBuy'].includes(document.activeElement && document.activeElement.id)) document.activeElement.blur();
   const op = e.target.closest('#qOpt'); if (op) return op.setAttribute('aria-expanded', String(document.body.classList.toggle('qoptx')));
   const sw = e.target.closest('[data-qsw]'); if (sw) return qSwitch(!!sw.dataset.qsw);
   const mo = e.target.closest('[data-qgo]'); if (mo) { apStart(); const go = { form: () => addSheet(), Masuk: () => addSheet('Masuk'), Setor: () => addSheet('Setor'), Pindah: () => addSheet('Pindah'), bulk: tkBulk, ambil: tkAmbil }[mo.dataset.qgo]; go(); return; }
@@ -5113,13 +5136,13 @@ $('quick').addEventListener('click', e => {
       $('qIn').value = [it.total ? it.total.toLocaleString('id-ID') : '', it.items.filter(x => !x.pn).map(x => x.name).join(', ')].filter(Boolean).join(' ');
       return qRender();
     }
-    qCartAdd(pp.dataset.qprod, 1); const ketik = $('qIn').value.trim(); $('qIn').value = ketik.split(/\s+/).filter(w => qAmtTok(w.toLowerCase())).join(' '); qRender(); if ((qCart.find(x => x.n === pp.dataset.qprod) || {}).q === 1 && cartFocus(pp.dataset.qprod, $('qProd'))) return; if (ketik) $('qIn').focus(); return; }
+    qCartAdd(pp.dataset.qprod, 1); const ketik = $('qIn').value.trim(); $('qIn').value = ketik.split(/\s+/).filter(w => qAmtTok(w.toLowerCase())).join(' '); qRender(); if ((qCart.find(x => x.n === pp.dataset.qprod) || {}).q === 1) { const f = cartFocus(pp.dataset.qprod, $('qProd')); cartShow(pp.dataset.qprod); if (f) return; } if (ketik) $('qIn').focus({ preventScroll: true }); return; }
   const nh = e.target.closest('[data-qnote]'); if (nh) {
     const x = noteHits($('qIn').value)[+nh.dataset.qnote]; if (!x) return;
     $('qIn').value = [x.n].concat($('qIn').value.split(/\s+/).filter(w => /\d/.test(w))).join(' ') + ' '; qPick.cat = (QT ? D.tcats.Beli : D.cats).some(c => c[0] === x.c) ? x.c : null; qPick.met = qMetList().includes(x.m) ? x.m : null;
     qRender(); return $('qIn').focus(); }
   if (e.target.closest('[data-qprods]')) return qProdSheet();
-  const cq = e.target.closest('[data-qcq]'); if (cq) { qCartAdd(cq.dataset.qcn, +cq.dataset.qcq); return qRender(); }
+  const cq = e.target.closest('[data-qcq]'); if (cq) { qCartAdd(cq.dataset.qcn, +cq.dataset.qcq); return qRender(cartBump(cq.dataset.qcn, $('qProd'))); }
   const dd = e.target.closest('[data-qday]'); if (dd) { qDay = dd.dataset.qday; return qRender(); }
   const a = e.target.closest('[data-qamt]');
   if (a) {
