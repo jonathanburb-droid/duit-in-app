@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '58067134';
+window.BOOT_V = 'aa9c02dd';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -560,6 +560,12 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .month small.prng { display: block; font-size: 10px; font-weight: 500; opacity: .7; line-height: 1.1; margin-top: 1px; }
   .lock-theme { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 2; }
   .qask { padding: 12px 0; border-top: 1px solid var(--line); } .qask > b, .qask > .legend { display: block; margin-bottom: 6px; }
+  /* Kategori: yang tersering tampil semua tanpa digeser, sisanya di Lainnya. */
+  #qCats { flex-wrap: wrap; overflow: visible; } #qCats .qpil { flex: 1 0 100%; font-size: 14px; font-weight: 600; color: #B4320F; } :root[data-theme="dark"] #qCats .qpil { color: #FF9A80; }
+  #qCats button { max-width: 100%; } #qCats button[aria-pressed="true"], .qcgrid button[aria-pressed="true"] { background: #D23E1F !important; border-color: #D23E1F !important; color: #fff !important; }
+  .qcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+  .qcgrid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 8px 4px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.7); color: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; }
+  :root[data-theme="dark"] .qcgrid button { background: rgba(255,255,255,.06); } .qcgrid i { font-style: normal; font-size: 24px; }
   .qask .qchips { flex-wrap: wrap; overflow: visible; }
   body.qov #qWho { display: none; } body.qtoko #qFav, #qFav:empty { display: none; }
   #quick #qOpt { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin: 4px 0; padding: 0 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; } #qOpt b { font-weight: 600; color: var(--ink); }
@@ -3955,7 +3961,7 @@ function exitSheet() {
 function twoStage(el, o) {
   let st = 'closed', H = 0, half = 0, y = 0, g = null, dragAt = 0;
   const put = (v, a) => { y = v; el.classList.toggle('s2a', a); el.style.transform = `translateY(${v}px)`; el.style.setProperty('--off', Math.max(0, Math.min(v, half)) + 'px'); o.dim(H ? Math.max(0, Math.min(1, (H - v) / H)) : 0, a); };
-  const measure = () => { H = el.offsetHeight; half = H - Math.min(o.want(), innerHeight * .72); if (half < 48) half = 0; };
+  const measure = () => { H = el.offsetHeight; half = H - Math.min(o.want(), innerHeight * (o.max || .72)); if (half < 48) half = 0; };
   const go = (to, a = !calm()) => {
     st = to; el.classList.toggle('s2full', to === 'full');
     if (to !== 'full' && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
@@ -5050,6 +5056,30 @@ let qLP = false;
   ['pointerup', 'pointerleave'].forEach(n => el.addEventListener(n, () => clearTimeout(t)));
   el.addEventListener('touchmove', () => clearTimeout(t), { passive: true });
   el.addEventListener('contextmenu', e => e.preventDefault()); })();
+// Lima kategori tersering 90 hari terakhir milik orang ini (tanpa tagihan otomatis). Dihitung sekali tiap Catat dibuka supaya urutannya tidak berpindah.
+let qTopC = null;
+const qCatAll = () => QT ? D.tcats[qType] : D.cats;
+function qCatTop() {
+  const all = qCatAll(); if (all.length <= 6) return all;
+  const key = QT ? qType : 'R'; if (qTopC && qTopC.key === key) return qTopC.l;
+  const from = addD(todayNow(), -90), n = {};
+  (!qOv ? [] : QT ? tokoTx().filter(t => t.type === qType) : qOv.D.tx.filter(t => t.type === 'Keluar' && (t.oleh || 'suami') === qOv.D.who && !String(t.id).startsWith('T-')))
+    .forEach(t => { if (t.date >= from) n[t.cat] = (n[t.cat] || 0) + 1; });
+  const l = all.map((c, i) => [c, i]).sort((a, b) => (n[b[0][0]] || 0) - (n[a[0][0]] || 0) || a[1] - b[1]).slice(0, 5).map(x => x[0]);
+  qTopC = { key, l }; return l;
+}
+function qCatHtml(r, mu) {
+  const all = qCatAll(), top = qCatTop(), on = all.find(c => c[0] === r.cat), l = on && !top.includes(on) ? [on, ...top] : top;
+  return (r.amount && !r.cat && !mu ? '<span class="qpil">Pilih kategori</span>' : '')
+    + l.map(c => `<button type="button" data-qcat="${esc(c[0])}" aria-pressed="${c === on}">${c[1]} ${esc(c[0])}${c === on ? ' ✓' : ''}</button>`).join('')
+    + (all.length > top.length ? '<button type="button" data-qcatall>Lainnya</button>' : '');
+}
+function qCatSheet() {
+  const now = qState().cat;
+  openSheet(`<p class="eb">Catat</p><h3 id="sheetTitle" tabindex="-1">Semua kategori</h3>
+    <div class="qcgrid" role="group" aria-label="Semua kategori">${qCatAll().map(c => `<button type="button" data-qcg="${esc(c[0])}" aria-pressed="${c[0] === now}"><i>${c[1]}</i>${esc(c[0])}</button>`).join('')}</div>`, '#sheetTitle');
+  $('sheet').querySelectorAll('[data-qcg]').forEach(b => b.onclick = () => { qPick.cat = b.dataset.qcg; $('qErr').textContent = ''; closeSheet(); qRender(); });
+}
 function qRender(keepCart) {
   qTyped = parseLine($('qIn').value).metode;
   const r = qState(), mu = qMulti();
@@ -5065,9 +5095,7 @@ function qRender(keepCart) {
   const amts = $('qIn').value.trim() && !r.amount ? qAmts() : [];
   $('qAmt').innerHTML = amts.map(n => `<button type="button" data-qamt="${n}" aria-pressed="${n === r.amount}">⚡ ${amtWord(n)}</button>`).join('');
   $('qCats').hidden = QT && D.tcats[qType].length < 2;
-  $('qCats').innerHTML = (QT ? D.tcats[qType] : D.cats).map(c => `<button type="button" data-qcat="${esc(c[0])}" aria-pressed="${c[0] === r.cat}">${c[1]} ${esc(c[0])}</button>`).join('');
-  // Kategori yang tertebak bisa di luar layar: digeser sampai terlihat.
-  { const c = $('qCats'), on = c.querySelector('[aria-pressed="true"]'); if (on && c.dataset.on !== r.cat) c.scrollLeft = on.offsetLeft - c.offsetLeft - 40; c.dataset.on = r.cat || ''; }
+  $('qCats').innerHTML = qCatHtml(r, mu);
   $('qMet').innerHTML = qMetList().map(m => `<button type="button" data-qmet="${esc(m)}" aria-pressed="${m === r.metode}">${esc(metLbl(m))}</button>`).join('');
   $('qGo').textContent = (qEd ? 'Simpan perubahan' : 'Simpan') + (r.amount && !mu ? ' · Rp' + r.amount.toLocaleString('id-ID') : '');
   // Tanggal dan cara bayar (Penjualan: juga jenis) jarang diganti, jadi diringkas satu baris.
@@ -5253,6 +5281,7 @@ $('quick').addEventListener('click', e => {
     $('qIn').value = re.test(v) ? v.replace(re, '$1' + w) : (v ? v + ' ' : '') + w;
     $('qErr').textContent = ''; return qRender();
   }
+  if (e.target.closest('[data-qcatall]')) return qCatSheet();
   const b = e.target.closest('[data-qcat],[data-qmet],[data-qtype]'); if (!b) return;
   if (qLP) { qLP = false; return; }
   if (b.dataset.qtype) { qType = b.dataset.qtype; qPick.cat = null; document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); qTokoCls(); }
@@ -5374,6 +5403,7 @@ const qTokoCls = () => {
 };
 function qStart(toko) {
   const d = qOv.dr[+toko] || { i: '', b: '', c: [], t: 'Jual', p: {}, d: null };
+  qTopC = null;
   qDone.length = 0; qPick.cat = d.p.cat || null; qPick.met = d.p.met || null; qDay = d.d; qCart = d.c; qFix = {}; qEd = null; qPend = null; qType = d.t;
   document.querySelectorAll('#qType [data-qtype]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.qtype === qType)));
   $('qIn').value = d.i; $('qBuy').value = d.b; $('qErr').textContent = ''; $('qOk').hidden = true; $('qGo').textContent = 'Simpan'; qList();
@@ -5386,6 +5416,7 @@ function qStart(toko) {
 let LB = true; try { LB = localStorage.getItem('duit-lembar') !== '0'; } catch (e) {}
 let qLb = false, qOffT = 0, qKeep = [];
 const QS = twoStage($('quick'), {
+  max: .84, // layar kecil: kategori dan pilihan tidak boleh tertutup Simpan
   want: () => $('qForm').getBoundingClientRect().bottom - $('quick').getBoundingClientRect().top + $('quick').scrollTop + $('nav').offsetHeight + 8,
   dim: (k, a) => { $('qDim').classList.toggle('s2a', a); $('qDim').style.opacity = .45 * k; },
   close: () => closeQuick(false)
