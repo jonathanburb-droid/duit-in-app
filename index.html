@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '72c1d2de';
+window.BOOT_V = '58067134';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -4756,10 +4756,22 @@ function metodeFrom(w) {
   if (/^(permata|cashback)$/.test(w)) return card('permata');
   return null;
 }
+// Nama rekening yang diketik berurutan, kata terakhir boleh disingkat: "bca desy", "bca jo" = BCA Jona. Hasil: [nama, jumlah kata].
+function rekFrom(ws) {
+  let hit = null;
+  (QT ? [D.trek || ''] : rekNames()).forEach(name => {
+    const k = name.toLowerCase().split(/\s+/); let n = 0;
+    while (n < k.length && ws[n] && (ws[n] === k[n] || (n && ws[n].length > 1 && k[n].startsWith(ws[n])))) n++;
+    if (n > 1 && (!hit || n > hit[1])) hit = [name, n];
+  });
+  return hit;
+}
 function parseLine(text) {
   const out = { amount: 0, cat: null, metode: null, date: todayNow(), note: [] };
-  let learned = null;
-  text.toLowerCase().split(/\s+/).filter(Boolean).forEach(w => {
+  let learned = null, skip = 0;
+  text.toLowerCase().split(/\s+/).filter(Boolean).forEach((w, i, ws) => {
+    if (skip) { skip--; return; }
+    const rk = rekFrom(ws.slice(i)); if (rk) { out.metode = rk[0]; skip = rk[1] - 1; return; }
     const m = w.match(/^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta)?$/);
     if (m && !out.amount) {
       const raw = m[1], suf = m[2];
@@ -5039,6 +5051,7 @@ let qLP = false;
   el.addEventListener('touchmove', () => clearTimeout(t), { passive: true });
   el.addEventListener('contextmenu', e => e.preventDefault()); })();
 function qRender(keepCart) {
+  qTyped = parseLine($('qIn').value).metode;
   const r = qState(), mu = qMulti();
   $('qPrev').innerHTML = mu ? `<span class="qlab">✨ ${mu.length} catatan · Rp${amtWord(mu.reduce((a, x) => a + x.amount, 0))}</span>` + mu.map(x => `<span${x.amount && x.cat ? '' : ' class="miss"'}>${x.cat ? qIcon(x.cat) : '❔'} ${esc(x.note || x.cat || '?')} ${x.amount ? amtWord(x.amount) : 'nominal?'}</span>`).join('') : '';
   { const td = todayNow(), yd = addD(td, -1), d = r.date, other = d !== td && d !== yd;
@@ -5203,7 +5216,9 @@ $('qProd').addEventListener('input', e => { if (e.target.dataset.cp) cartPrice(e
 $('qProd').addEventListener('focusout', cartBlur);
 $('qProd').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.cp) { e.preventDefault(); e.target.blur(); } });
 $('quick').addEventListener('change', e => { if (e.target.id === 'qDayIn' && e.target.value) { qDay = e.target.value > todayNow() ? todayNow() : e.target.value; qRender(); } });
-$('qIn').oninput = () => { $('qErr').textContent = ''; qPend = null; qRender(); };
+// Cara bayar yang baru diketik mengalahkan tombol yang dipilih sebelumnya; tombol yang diketuk sesudahnya tetap menang.
+let qTyped = null;
+$('qIn').oninput = () => { $('qErr').textContent = ''; qPend = null; const m = parseLine($('qIn').value).metode; if (m && m !== qTyped) qPick.met = null; qRender(); };
 $('qBuy').oninput = qBuyHits;
 $('quick').addEventListener('click', e => {
   // Keyboard hanya untuk kolom tulisan: mengetuk tombol apa pun menurunkannya.
