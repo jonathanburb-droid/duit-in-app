@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '2bccece5';
+window.BOOT_V = 'ff5748bc';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -1236,6 +1236,7 @@ function lockNow(msg) {
   $('lockCoin').innerHTML = coin('happy', 92);
   window.scrollTo(0, 0);
   showSaving(); flushQ(); fpUsed = false; fpShow();
+  fpWant = /otomatis/.test(msg || ''); setTimeout(fpTry, 350);
 }
 async function refresh() {
   try { const d = await call('load'); if (!PIN || !D) return; if (apQ) needSync = true; else if (qOv) { mergeWait(d); qOv.D = d; dueDraw(); } else if (Q.length) needSync = true; else { D = d; render(); } }
@@ -1308,6 +1309,15 @@ async function fpOpen(auto) {
   } catch (e) { if (!auto && e.name !== 'AbortError') $('pinErr').textContent = e.name === 'NotAllowedError' ? 'Dibatalkan. Coba lagi atau pakai PIN' : 'Belum berhasil, pakai PIN dulu'; }
 }
 $('fpBtn').onclick = () => fpOpen(false);
+// Diminta sendiri sekali tiap layar terkunci muncul: aplikasi dibuka, kembali dari aplikasi lain, atau terkunci otomatis.
+// Tidak setelah tombol 🔒, dan tidak diulang setelah dibatalkan (jendela sidik jari juga menyembunyikan halaman, jadi diabaikan selama fpAb).
+let fpWant = false;
+function fpTry() {
+  if (!fpWant || fpAb || D || quickMode || document.hidden || !document.hasFocus() || $('lock').hidden || $('fpBtn').hidden || $('pin').value) return;
+  fpWant = false; fpOpen(true);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(fpTry, 350); else if (!fpAb) fpWant = true; });
+addEventListener('focus', () => setTimeout(fpTry, 350));
 setInterval(() => { if (!document.hidden && D && !quickMode) sessTouch(); }, 30000);
 window.addEventListener('pagehide', sessTouch);
 // Tombol angka di layar; otomatis masuk begitu jumlah digit sama dengan PIN terakhir yang berhasil di HP ini.
@@ -5543,7 +5553,7 @@ $('sheet').addEventListener('click', e => {
 });
 
 let QK = '';
-const boot = (m, k, as) => { if (m === 'catat' || m === 'toko') { QK = k || ''; QT = m === 'toko'; startQuick(); } else resume(as === 'suami' || as === 'istri' ? as : '').then(() => fpReady).then(() => { if (D) return; fpShow(); if (!$('fpBtn').hidden) fpOpen(true); }); };
+const boot = (m, k, as) => { if (m === 'catat' || m === 'toko') { QK = k || ''; QT = m === 'toko'; startQuick(); } else resume(as === 'suami' || as === 'istri' ? as : '').then(() => fpReady).then(() => { if (D) return; fpShow(); fpWant = true; fpTry(); }); };
 if (DEMO) { const u = new URLSearchParams(location.search); boot(u.get('m'), u.get('k'), u.get('as')); }
 else google.script.url.getLocation(loc => { const q = loc.parameter || {}; boot(q.m, q.k, q.as); setTimeout(() => { showSaving(); flushQ(); }, 0); });
 </script>
