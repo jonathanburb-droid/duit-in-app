@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'ff5748bc';
+window.BOOT_V = '0f4f20a6';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -1807,7 +1807,7 @@ function bill(name, at) {
   const info = (D.cardInfo || []).find(c => c.name === name) || {}, c = info.cetak || 1, today = at || D.today;
   let S = shiftM(today, 0, c); if (S > today) S = shiftM(today, -1, c);
   const S0 = shiftM(S, -1, c);
-  const kel = D.tx.filter(t => t.type === 'Keluar' && t.metode === name).concat(tkCardTx(name));
+  const kel = D.tx.filter(t => (t.type === 'Keluar' || t.type === 'Sesuai') && t.metode === name).concat(tkCardTx(name));
   const stmt = sum(kel.filter(t => t.date > S0 && t.date <= S));
   const paid = sum(D.tx.filter(t => t.type === 'Bayar' && t.cat === name && t.date > S && t.date <= today));
   let due = null;
@@ -1865,13 +1865,27 @@ function paySheet(name, ed) {
     <h3 id="sheetTitle" tabindex="-1">${esc(name)}</h3>
     <p class="lead">Tidak dihitung sebagai pengeluaran, karena belanjanya sudah tercatat saat memakai kartu.</p>
     <label class="field">Nominal<input id="yAmt" class="amount${hide ? ' masked' : ''}" inputmode="numeric" placeholder="Rp0" autocomplete="off" value="${amt ? amt.toLocaleString('id-ID') : ''}"></label>
+    <div id="yDiff" aria-live="polite"></div>
     <fieldset class="chips"><legend>Dibayar dari</legend>${pOpts.map(m => `<button type="button" data-met="${esc(m)}" aria-pressed="${m === src}">${esc(metLbl(m))}</button>`).join('')}</fieldset>
     <label class="field">Tanggal<input id="yDate" type="date" value="${ed ? ed.date : D.today}"></label>
     <label class="field">Catatan (opsional)<input id="yNote" maxlength="80" autocomplete="off" value="${esc(ed ? ed.note : '')}"></label>
     <p class="err" id="yErr" role="alert"></p>
     <button class="btn primary block" id="ySave">${ed ? 'Simpan perubahan' : 'Simpan pembayaran'}</button>
     <button class="btn block" data-close>Batal</button>`, '#sheetTitle');
-  $('yAmt').oninput = e => fmtInput(e.target);
+  // Selisih dengan catatan: dibayar lebih = tawarkan jadi Biaya tidak tercatat; kurang = tanya masih ada sisa atau tagihannya memang segitu.
+  // Dicatat pada tanggal cetak supaya masuk ke tagihan yang sedang dibayar.
+  let gap = 0, fix = false, S = '';
+  const drawGap = () => {
+    const a = parseRp($('yAmt').value), d = $('yDate').value, was = Math.sign(gap); gap = 0;
+    if (!ed && a && d) { const x = bill(name, d); S = x.S; gap = x.paid + a - x.stmt; }
+    if (Math.sign(gap) !== was) fix = gap > 0;
+    $('yDiff').innerHTML = !gap ? '' : `<fieldset class="chips"><legend>${gap > 0 ? 'Lebih' : 'Kurang'} Rp${Math.abs(gap).toLocaleString('id-ID')} dari yang tercatat</legend>
+      ${(gap > 0 ? [[1, '🧾 Biaya tidak tercatat'], [0, 'Biarkan']] : [[0, 'Masih ada sisa'], [1, 'Tagihannya memang segitu']]).map(([k, l]) => `<button type="button" data-gap="${k}" aria-pressed="${!!k === fix}">${l}</button>`).join('')}</fieldset>
+      <p class="hint" style="margin-bottom:16px">${gap > 0 ? (fix ? 'Selisihnya dicatat sebagai pengeluaran ' + dayLabel(S) + ', memakai kartu ini.' : 'Hanya pembayarannya yang dicatat.') : fix ? 'Tagihan dianggap lunas. Total pengeluaran tidak berubah.' : 'Sisanya tetap muncul di Perlu dibayar.'}</p>`;
+  };
+  $('yDiff').onclick = e => { const g = e.target.closest('[data-gap]'); if (g) { fix = g.dataset.gap === '1'; drawGap(); } };
+  $('yAmt').oninput = e => { fmtInput(e.target); drawGap(); };
+  $('yDate').onchange = drawGap; drawGap();
   wireChips(v => src = v);
   $('ySave').onclick = () => {
     const amount = parseRp($('yAmt').value), d = $('yDate').value;
@@ -1884,8 +1898,11 @@ function paySheet(name, ed) {
       return enqueue('edit', { id: ed.id, ...v }, () => { Object.assign(ed, old); });
     }
     const t = { id: newId(), ...v, oleh: D.who };
-    D.tx.push(t); closeSheet(); render(); toast('Pembayaran dicatat'); buzz();
-    enqueue('add', t, () => { D.tx = D.tx.filter(x => x !== t); });
+    drawGap();
+    const s = gap && fix ? { id: newId(), date: S, oleh: D.who, metode: name, ...(gap > 0 ? { type: 'Keluar', cat: 'Biaya tidak tercatat', amount: gap, note: '' } : { type: 'Sesuai', cat: 'Selisih unrekon', amount: gap, note: 'Tagihan kartu disesuaikan' }) } : null;
+    D.tx.push(t); if (s) D.tx.push(s);
+    closeSheet(); render(); toast(s ? 'Pembayaran dan selisih dicatat' : 'Pembayaran dicatat'); buzz();
+    [t, s].forEach(x => x && enqueue('add', x, () => { D.tx = D.tx.filter(y => y !== x); }));
   };
 }
 
@@ -4750,7 +4767,7 @@ function demoSeed() {
   return {
     pin: '1234', pinIstri: '2468', names: { suami: 'Suami', istri: 'Istri' }, income: 63000000, saveTarget: 10, variable: 26500000, pinDefault: true, today: n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'),
     cats: [['Makan di luar', '🍜'], ['Makan di rumah', '🍱'], ['Groceries', '🛒'], ['Transport', '🚗'], ['Tagihan lain', '💡'], ['Cicilan', '🏠'], ['Pendidikan', '🎓'], ['Anak', '🧒'], ['Belanja barang', '🛍️'], ['Keluarga', '👨‍👩‍👧'], ['Sosial', '🤝'], ['Gaya hidup', '🎉'], ['Kesehatan', '💊'], ['Kecantikan', '💇'],
-      ['IPL', '🏢'], ['Listrik', '⚡'], ['Air', '🚿'], ['Air mineral', '💧'], ['Internet', '📶'], ['Gas', '🔥'], ['Gaji ART', '🧹'], ['Tukang', '🧰'], ['Renovasi', '🔨'], ['Sekolah', '🏫'], ['Les', '📚'], ['Orang tua', '💝']],
+      ['IPL', '🏢'], ['Listrik', '⚡'], ['Air', '🚿'], ['Air mineral', '💧'], ['Internet', '📶'], ['Gas', '🔥'], ['Gaji ART', '🧹'], ['Tukang', '🧰'], ['Renovasi', '🔨'], ['Biaya tidak tercatat', '🧾'], ['Sekolah', '🏫'], ['Les', '📚'], ['Orang tua', '💝']],
     tx,
     goals: [{ row: 2, name: 'Dana darurat', icon: '🛟', target: 350000000, start: 115000000, date: addM(m, 11), months: 6 },
       { row: 3, name: 'Pendidikan', icon: '🎓', target: 0, start: 0, date: addM(m, 61), months: 0 },
