@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'aa9c02dd';
+window.BOOT_V = '2bccece5';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -398,6 +398,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   #lock .brand { font-size: 36px; margin-bottom: 4px; }
   #lock p { color: var(--muted); margin: 0 0 20px; }
   #lock .err { color: var(--bad); margin: 6px 0 0; font-weight: 600; }
+  #fpBtn { margin: 0 0 14px; } #fpBtn svg { width: 22px; height: 22px; margin-right: 8px; vertical-align: -5px; }
   .pinpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
   .pinpad button { height: 64px; border-radius: 22px; border: 1px solid var(--glass-edge); background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); font-size: 26px; font-weight: 700; color: var(--ink); box-shadow: var(--shadow); transition: transform .26s var(--spring); }
   .pinpad button:active { transform: scale(.96); }
@@ -864,6 +865,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
     <input id="pin" type="password" inputmode="none" maxlength="8" required autocomplete="off">
     <p class="err" id="pinErr" role="alert"></p>
     <p class="hint" id="lockWait" role="status"></p>
+    <button type="button" class="btn block" id="fpBtn" hidden></button>
     <div class="pinpad" role="group" aria-label="Tombol angka PIN">
       <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
       <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
@@ -1207,6 +1209,7 @@ const sessTouch = () => { if (!PIN || quickMode || (hiddenAt && Date.now() - hid
 const sessClear = () => { try { localStorage.removeItem(SESS); } catch (e) {} };
 function openApp() {
   cur = thisMonth(); animIn = true; homeT0 = LB && !autoQ && !quickMode && D.quickUrl ? 0 : performance.now(); // Catat langsung naik: satu gerak saja
+  if (fpAb) fpAb.abort();
   lastAct = Date.now(); $('lock').hidden = true; $('app').hidden = $('nav').hidden = false; restoreQ(); render(); sessTouch();
   setTimeout(() => checkVer(true), 3000);
 }
@@ -1232,14 +1235,15 @@ function lockNow(msg) {
   $('pin').value = ''; $('pinErr').textContent = msg || '';
   $('lockCoin').innerHTML = coin('happy', 92);
   window.scrollTo(0, 0);
-  showSaving(); flushQ();
+  showSaving(); flushQ(); fpUsed = false; fpShow();
 }
 async function refresh() {
   try { const d = await call('load'); if (!PIN || !D) return; if (apQ) needSync = true; else if (qOv) { mergeWait(d); qOv.D = d; dueDraw(); } else if (Q.length) needSync = true; else { D = d; render(); } }
   catch (e) {
     if (/PIN/.test(String(e && e.message))) {
       try { localStorage.removeItem(CACHE); } catch (x) {}
-      lockAsk('PIN sudah berubah, masukkan PIN baru');
+      const j = fpUsed && !/Terlalu/.test(e.message); if (j) fpOff();
+      lockAsk('PIN sudah berubah, masukkan PIN baru' + (j ? '. Lalu nyalakan lagi ' + FP_ID + ' di Setting' : ''));
     } else toast(isNet(e) ? 'Offline, menampilkan data terakhir' : errMsg(e), true);
   }
 }
@@ -1257,6 +1261,53 @@ async function resume(as) {
   catch (e) { PIN = ''; sessClear(); }
   finally { $('pinBtn').disabled = false; $('pinBtn').textContent = 'Buka'; }
 }
+// Masuk pakai sidik jari / Face ID (hanya aplikasi terpasang, per HP). PIN disimpan terenkripsi (AES-GCM);
+// kuncinya berasal dari passkey di HP (ekstensi PRF) dan baru keluar setelah sidik jari cocok. HP tanpa PRF: fitur ini tidak bisa dinyalakan.
+const FP = 'duit-jari', FP_ID = /iPhone|iPad/.test(navigator.userAgent) ? 'Face ID / Touch ID' : 'sidik jari';
+const FP_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8a8.5 8.5 0 0 1 14 0M4 14c0-6 3-8 8-8s8 3 8 8c0 1.5-.2 3-.5 4M8 19c-.7-1.5-1-3-1-5 0-3 2-5 5-5s5 2 5 5c0 2-.2 4-.8 6M12 13c0 3 .5 5 1.5 8"/></svg>';
+let fpOk = false, fpUsed = false, fpAb = null;
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const fpRec = () => { try { return JSON.parse(localStorage.getItem(FP) || 'null'); } catch (e) { return null; } };
+const fpOff = () => { fpUsed = false; try { localStorage.removeItem(FP); } catch (e) {} fpShow(); };
+const fpKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const fpReady = window.EXEC_URL && window.PublicKeyCredential && window.crypto && crypto.subtle
+  ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok => { fpOk = ok; }, () => {}) : Promise.resolve();
+// Minta sidik jari; hasilnya kunci 32 byte, atau null kalau HP tidak mendukung PRF.
+async function fpAsk(id, salt) {
+  if (fpAb) fpAb.abort(); const ab = fpAb = new AbortController();
+  try {
+    const c = await navigator.credentials.get({ signal: ab.signal, publicKey: { challenge: rnd(32), timeout: 60000, userVerification: 'required', allowCredentials: [{ type: 'public-key', id, transports: ['internal'] }], extensions: { prf: { eval: { first: salt } } } } });
+    const r = c.getClientExtensionResults().prf; return r && r.results && r.results.first || null;
+  } finally { if (fpAb === ab) fpAb = null; }
+}
+async function fpOn() {
+  const pin = PIN, who = D.who, salt = rnd(32);
+  try {
+    const c = await navigator.credentials.create({ publicKey: { rp: { name: 'Duit In' }, user: { id: rnd(16), name: 'Duit In · ' + nameOf(who), displayName: 'Duit In · ' + nameOf(who) }, challenge: rnd(32), timeout: 60000, attestation: 'none',
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, extensions: { prf: { eval: { first: salt } } } } });
+    const r = c.getClientExtensionResults().prf, raw = r && r.results && r.results.first || await fpAsk(c.rawId, salt); // sebagian HP baru memberi kunci saat dipakai masuk
+    if (!raw) return toast('HP ini belum mendukung penyimpanan PIN terenkripsi. Tetap pakai PIN ya', true);
+    const iv = rnd(12), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await fpKey(raw), new TextEncoder().encode(pin));
+    if (PIN !== pin) return; // terkunci atau PIN diganti selagi menunggu
+    localStorage.setItem(FP, JSON.stringify({ who, id: b64(c.rawId), salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+    toast('Masuk pakai ' + FP_ID + ' aktif di HP ini'); if (D && !qOv) render();
+  } catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Dibatalkan, belum aktif' : 'Belum bisa dinyalakan di HP ini', true); }
+}
+function fpShow() {
+  const r = fpRec(); $('fpBtn').hidden = !(fpOk && r && (!pinAs || r.who === pinAs));
+  $('fpBtn').innerHTML = FP_ICO + 'Masuk pakai ' + FP_ID;
+}
+// auto = diminta sendiri saat aplikasi dibuka: kalau ditolak atau dibatalkan, diam saja dan PIN tetap bisa dipakai.
+async function fpOpen(auto) {
+  const r = fpRec(); if (!r || D || $('pinBtn').disabled) return;
+  try {
+    const raw = await fpAsk(unb64(r.id), unb64(r.salt)); if (D || $('pinBtn').disabled) return;
+    if (!raw) throw new Error('prf');
+    const pin = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, await fpKey(raw), unb64(r.ct)));
+    fpUsed = true; $('pin').value = pin; $('lockForm').requestSubmit();
+  } catch (e) { if (!auto && e.name !== 'AbortError') $('pinErr').textContent = e.name === 'NotAllowedError' ? 'Dibatalkan. Coba lagi atau pakai PIN' : 'Belum berhasil, pakai PIN dulu'; }
+}
+$('fpBtn').onclick = () => fpOpen(false);
 setInterval(() => { if (!document.hidden && D && !quickMode) sessTouch(); }, 30000);
 window.addEventListener('pagehide', sessTouch);
 // Tombol angka di layar; otomatis masuk begitu jumlah digit sama dengan PIN terakhir yang berhasil di HP ini.
@@ -1286,7 +1337,8 @@ $('lockForm').onsubmit = async e => {
     pinMiss = false;
   } catch (err) {
     $('pinErr').textContent = /Terlalu banyak/.test(err.message) ? errMsg(err) : /PIN/.test(err.message) ? 'PIN salah, coba lagi lalu tekan Buka' : 'Gagal memuat: ' + errMsg(err);
-    pinMiss = true;
+    if (fpUsed && /PIN/.test(err.message) && !/Terlalu/.test(err.message)) { fpOff(); $('pinErr').textContent = 'PIN sudah berubah. Masuk pakai PIN baru, lalu nyalakan lagi ' + FP_ID + ' di Setting'; }
+    fpUsed = false; pinMiss = true;
     $('lockCoin').innerHTML = coin('shock', 92, 'shake');
     setTimeout(() => { $('lockCoin').innerHTML = coin('happy', 92); }, 1100);
     $('pin').value = '';
@@ -3642,6 +3694,8 @@ ${sec('Kapasitas tabungan', eyeBtn())}
       <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}${D.mail && D.mail.gaji ? ' · pengingat gajian aktif' : ''}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
       data: box(`      <div class="crow"><div class="grow"><b>Kunci otomatis</b><span>Terkunci kalau tidak disentuh atau ditinggal selama ini. Berlaku di HP ini saja</span></div></div>
       <div class="seg" role="group" aria-label="Kunci otomatis" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">${IDLE_OPTS.map(m => `<button data-idle="${m}" aria-pressed="${idleMin() === m}">${m} mnt</button>`).join('')}</div>
+      ${fpOk ? `<div class="crow"><div class="grow"><b>Masuk pakai ${FP_ID}</b><span>PIN tetap jadi cadangan. Berlaku di HP ini saja</span></div></div>
+      <div class="seg" role="group" aria-label="Masuk pakai ${FP_ID}" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-jari="${k}" aria-pressed="${((fpRec() || {}).who === D.who ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
       <div class="crow"><div class="grow"><b>Catat cepat tanpa PIN</b><span class="multi">Link khusus ${esc(nameOf(D.who))}. Buka, lalu Tambahkan ke layar utama</span></div><a class="btn small qlink" href="${esc(D.quickUrl || '?m=catat')}" target="_top">Buka</a></div>`, `      ${(D.trash || []).length ? `<div class="crow"><div class="grow"><b>🗑️ Baru dihapus</b><span>${D.trash.length} catatan, disimpan 30 hari</span></div><button class="btn small" data-act="trash">Lihat</button></div>` : ''}`, `      <div class="crow"><div class="grow"><b>Impor transaksi</b><span>File CSV, transaksi yang sudah ada dilewati</span></div><button class="btn small" data-act="import">Impor</button></div>`, `      ${D.who === 'suami' && D.istriPinDefault ? `<div class="crow"><div class="grow"><b>Akses ${esc(nameOf('istri'))}</b><span class="multi">Buka link aplikasi yang sama dengan akun Google-nya, PIN awal 2468</span></div></div>` : ''}`, `      <div class="crow"><div class="grow"><b>PIN</b><span>4 sampai 8 angka</span></div><button class="btn small" data-act="pin">Ganti</button></div>`, `      ${(D.rek || []).filter(r => r.arsip).map(r => `<div class="crow"><div class="grow"><b>🏦 ${esc(r.name)}</b><span>Rekening diarsipkan</span></div><button class="btn small" data-unrek="${r.row}">Pulihkan</button></div>`).join('')}`, `      ${(D.goalsArch || []).map(g => `<div class="crow"><div class="grow"><b>${esc(g.icon)} ${esc(g.name)}</b><span>Tujuan diarsipkan</span></div><button class="btn small" data-unarch="${g.row}">Pulihkan</button></div>`).join('')}`),
     }, 'Kelompok Setting', 'tight')}`;
 }
@@ -3717,7 +3771,7 @@ function pinSheet() {
     if (a === '1234' || a === '2468') return $('pErr').textContent = 'Pilih PIN selain PIN awal';
     if (a !== b) return $('pErr').textContent = 'PIN tidak sama';
     $('pSave').disabled = true;
-    if (await run('pin', { next: a }, 'PIN diganti')) { PIN = a; sessTouch(); cacheSave(D); closeSheet(); }
+    if (await run('pin', { next: a }, 'PIN diganti')) { const j = !!fpRec(); PIN = a; sessTouch(); cacheSave(D); closeSheet(); if (j) { fpOff(); render(); toast('PIN diganti. Nyalakan lagi ' + FP_ID + ' di Setting'); } }
     else $('pSave').disabled = false;
   };
 }
@@ -3952,10 +4006,10 @@ function exitSheet() {
   openSheet(`
     <p class="eb">Sudah di halaman awal</p>
     <h3 id="sheetTitle" tabindex="-1">Keluar dari Duit In?</h3>
-    <p class="lead">Log out mengunci aplikasi dan menghapus salinan data di HP ini. Berikutnya perlu PIN lagi, dan buka pertama sedikit lebih lama.</p>
+    <p class="lead">Log out mengunci aplikasi dan menghapus salinan data di HP ini${fpRec() ? ', termasuk masuk pakai ' + FP_ID : ''}. Berikutnya perlu PIN lagi, dan buka pertama sedikit lebih lama.</p>
     <button class="btn primary block" id="xOut">Log out</button>
     <button class="btn block" data-close>Tetap di sini</button>`, '#sheetTitle');
-  $('xOut').onclick = () => { try { localStorage.removeItem(CACHE); } catch (e) {} lockNow('Sudah log out. Masukkan PIN untuk masuk lagi'); toast('Sudah log out'); };
+  $('xOut').onclick = () => { try { localStorage.removeItem(CACHE); } catch (e) {} fpOff(); lockNow('Sudah log out. Masukkan PIN untuk masuk lagi'); toast('Sudah log out'); };
 }
 // Lembar dua tahap: 'half' (isi ringkas) lalu 'full'. el = lembar sekaligus penggulirnya; o.want = tinggi ringkas, o.dim = peredup, o.close = ditarik habis ke bawah.
 function twoStage(el, o) {
@@ -4369,6 +4423,7 @@ document.addEventListener('click', e => {
   if (b.dataset.tkf != null) { tkF = b.dataset.tkf; return render(); }
   if (b.dataset.atab) { aTab = b.dataset.atab; return render(); }
   if (b.dataset.tab) { const [g, k] = b.dataset.tab.split(':'); return setTab(g, k); }
+  if (b.dataset.jari) { if (b.dataset.jari === '1') { if (!(fpRec() && fpRec().who === D.who)) fpOn(); } else if (fpRec()) { fpOff(); render(); toast('Masuk pakai ' + FP_ID + ' dimatikan'); } return; }
   if (b.dataset.idle) { try { localStorage.setItem('duit-idle', b.dataset.idle); } catch (x) {} lastAct = Date.now(); toast('Kunci otomatis ' + b.dataset.idle + ' menit'); return render(); }
   if (b.dataset.lembar) { LB = b.dataset.lembar === '1'; try { localStorage.setItem('duit-lembar', b.dataset.lembar); } catch (x) {} return render(); }
   if (b.dataset.night) { NIGHT = b.dataset.night === '1'; try { localStorage.setItem('duit-night', b.dataset.night); } catch (x) {} applyTheme(); return render(); }
@@ -5488,7 +5543,7 @@ $('sheet').addEventListener('click', e => {
 });
 
 let QK = '';
-const boot = (m, k, as) => { if (m === 'catat' || m === 'toko') { QK = k || ''; QT = m === 'toko'; startQuick(); } else resume(as === 'suami' || as === 'istri' ? as : ''); };
+const boot = (m, k, as) => { if (m === 'catat' || m === 'toko') { QK = k || ''; QT = m === 'toko'; startQuick(); } else resume(as === 'suami' || as === 'istri' ? as : '').then(() => fpReady).then(() => { if (D) return; fpShow(); if (!$('fpBtn').hidden) fpOpen(true); }); };
 if (DEMO) { const u = new URLSearchParams(location.search); boot(u.get('m'), u.get('k'), u.get('as')); }
 else google.script.url.getLocation(loc => { const q = loc.parameter || {}; boot(q.m, q.k, q.as); setTimeout(() => { showSaving(); flushQ(); }, 0); });
 </script>
