@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '0f4f20a6';
+window.BOOT_V = '202b970e';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -1993,6 +1993,25 @@ function paySub(k) {
   const job = enqueue('add', t, () => { D.tx = D.tx.filter(y => y !== t); }, 5000);
   toast(x.name + ' dicatat', false, { label: 'Batalkan', fn: () => { apStart(); if (cancelJob(job.id)) { D.tx = D.tx.filter(y => y !== t); render(); toast('Dibatalkan'); } } });
 }
+// Langganan dikenali dari catatan. Transaksi tanpa catatan ditanya namanya dulu; nama itu jadi catatannya.
+function subName(t) {
+  openSheet(`
+    <p class="eb">${esc(t.cat)} · ${dayLabel(t.date)}</p>
+    <h3 id="sheetTitle" tabindex="-1">Langganan apa?</h3>
+    <label class="field">Nama<input id="sbN" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Misal: asuransi mobil"></label>
+    <p class="hint">Jadi catatan transaksi ini. Bulan depan muncul di Perlu dibayar dengan nama yang sama.</p>
+    <p class="err" id="sbErr" role="alert"></p>
+    <button class="btn primary block" id="sbGo">Jadikan langganan</button>
+    <button class="btn block" data-close>Batal</button>`, '#sbN');
+  $('sbN').oninput = () => $('sbErr').textContent = '';
+  $('sbN').onkeydown = e => { if (e.key === 'Enter') $('sbGo').click(); };
+  $('sbGo').onclick = () => {
+    const note = $('sbN').value.trim(); if (!note) return $('sbErr').textContent = 'Isi namanya dulu';
+    t.note = note; openTx = null; closeSheet();
+    enqueue('edit', { id: t.id, date: t.date, type: t.type, cat: t.cat, amount: t.amount, note, metode: t.metode, pihak: t.pihak }, () => { t.note = ''; });
+    setSub(subKey(t), 'ya', 'Ditandai langganan');
+  };
+}
 function setSub(key, status, msg) {
   D.subs = Object.assign({}, D.subs, { [key]: status }); render(); toast(msg);
   enqueue('subs', { key, status }, () => { delete D.subs[key]; });
@@ -2931,7 +2950,7 @@ const txRow = (t, withDate) => `
         <div class="grow"><b>${esc(txKind(t))}</b><span>${esc([withDate ? dayLabel(t.date) : '', t.note, t.reimb ? (t.reimb === 'cair' ? '🏢 reimburse cair' : '🏢 reimburse') : '', t.anak ? '👧 ' + t.anak : '', t.pihak ? '💝 pihak ' + nameOf(t.pihak) : '', t.proyek ? '🏗️ ' + t.proyek : '', t.type === 'Keluar' ? (t.metode || 'kartu belum dipilih') : t.type === 'Masuk' ? 'ke ' + t.metode : t.type === 'Sesuai' ? t.metode : t.type === 'Pinjaman' ? (t.amount > 0 ? 'dari ' : 'ke ') + t.metode : t.metode && t.metode !== 'Transfer' ? 'dari ' + t.metode : ''].filter(Boolean).join(' · ')) || '&nbsp;'}</span></div>
         <span class="amt${isIn(t) ? ' in' : ''}">${fmt(txAmt(t))}</span></div>
     </button>
-    ${openTx === t.id ? `<div class="txact">${t.type === 'Sesuai' ? '' : `<button class="btn" data-edit="${esc(t.id)}">Ubah</button>`}${t.type === 'Keluar' && t.note ? `<button class="btn" data-subtx="${esc(t.id)}" aria-label="Tandai langganan">${subOf(t) ? 'Bukan langganan' : 'Langganan'}</button>` : ''}<button class="btn danger" data-del="${esc(t.id)}">Hapus</button></div>` : ''}
+    ${openTx === t.id ? `<div class="txact">${t.type === 'Sesuai' ? '' : `<button class="btn" data-edit="${esc(t.id)}">Ubah</button>`}${t.type === 'Keluar' && (t.note || !t.id.startsWith('T-')) ? `<button class="btn" data-subtx="${esc(t.id)}" aria-label="Tandai langganan">${subOf(t) ? 'Bukan langganan' : 'Langganan'}</button>` : ''}<button class="btn danger" data-del="${esc(t.id)}">Hapus</button></div>` : ''}
   </div>`;
 // Transaksi toko: daftar yang sama, disaring Penjualan atau Biaya. Ketuk = ubah.
 let tkF = '';
@@ -4487,7 +4506,7 @@ document.addEventListener('click', e => {
   if (b.dataset.fxunskip) return fixedAct('check', { month: cur, i: 'L' + b.dataset.fxunskip, done: false }, 'Batal dilewati');
   if (b.dataset.cair) { const t = D.tx.find(x => x.id === b.dataset.cair); if (!t) return; t.reimb = 'cair'; render(); reimbSheet(); toast('Ditandai sudah cair'); buzz(); return enqueue('reimb', { id: t.id, status: 'cair' }, () => { t.reimb = 'tunggu'; }); }
   if (b.dataset.subnot) { closeSheet(); return setSub(b.dataset.subnot, 'bukan', 'Bukan langganan'); }
-  if (b.dataset.subtx) { const t = D.tx.find(x => x.id === b.dataset.subtx); if (!t) return; openTx = null; return setSub(subKey(t), subOf(t) ? 'bukan' : 'ya', subOf(t) ? 'Bukan langganan' : 'Ditandai langganan'); }
+  if (b.dataset.subtx) { const t = D.tx.find(x => x.id === b.dataset.subtx); if (!t) return; if (!subKey(t)) return subName(t); openTx = null; return setSub(subKey(t), subOf(t) ? 'bukan' : 'ya', subOf(t) ? 'Bukan langganan' : 'Ditandai langganan'); }
   if (b.dataset.dk) return setDeckAt(b.dataset.dk, +b.dataset.i);
   if (b.dataset.goal) { if (dragged) { dragged = false; return; } if (WIN) return winTap(); return goalSheet(+b.dataset.goal); }
   if (b.dataset.card != null) { if (dragged) { dragged = false; return; } const it = cardItems()[+b.dataset.card]; return b.classList.contains('k0') && it && it.style !== 'legacy' ? cardSheet(it.name) : setDeckAt('cards', +b.dataset.card); }
