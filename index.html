@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '14297e17';
+window.BOOT_V = '4cebab07';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -547,6 +547,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .qchips button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.7); font-weight: 600; }
   .qchips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .qrow { animation: up .35s var(--ease) both; cursor: pointer; border-radius: 12px; }
+  .qrow .amt small { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; text-align: right; color: var(--ink); } .qrow .grow b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .qrow.editing { background: rgba(70,110,230,.12); box-shadow: inset 3px 0 0 rgb(70,110,230); }
   .qrow.fail .amt { color: var(--bad); text-decoration: line-through; }
   .qlink { display: inline-flex; align-items: center; text-decoration: none; }
@@ -5319,10 +5320,10 @@ function qList() {
   $('qDay').innerHTML = !today.length ? '' : QT
     ? 'Hari ini: ' + [['penjualan', sum(today.filter(t => t.type !== 'Beli'))], ['biaya', sum(today.filter(t => t.type === 'Beli'))]].filter(x => x[1]).map(([l, v]) => `${l} <b>Rp${amtWord(v)}</b>`).join(' · ')
     : `Hari ini: ${today.length} catatan · <b>Rp${amtWord(sum(today))}</b>`;
-  $('qList').innerHTML = qDone.length ? `${sec('Baru dicatat', '', 'Ketuk catatan untuk mengubah.')}<div class="card">${qDone.slice().reverse().map(t => `
+  $('qList').innerHTML = qDone.length ? `${sec('Baru dicatat')}<div class="card">${qDone.slice().reverse().map(t => `
     <div class="crow qrow${t.fail ? ' fail' : ''}${qEd === t ? ' editing' : ''}" ${t.fail ? '' : `data-qed="${esc(t.id)}" role="button" tabindex="0" aria-label="Ubah ${esc(t.note || t.cat)}"`}><span class="emo" aria-hidden="true">${qIcon(t.cat)}</span>
       <div class="grow"><b>${esc(t.note || t.cat)}</b><span>${t.fail ? 'gagal tersimpan, ketik ulang' : esc(t.cat + ' · ' + t.metode) + (t.pembeli ? ' · 👤 ' + esc(t.pembeli) : '')}</span></div>
-      <span class="amt">Rp${t.amount.toLocaleString('id-ID')}</span>
+      <span class="amt">Rp${t.amount.toLocaleString('id-ID')}${t.fail ? '' : `<small aria-hidden="true">✎ ${qEd === t ? 'Diubah' : 'Ubah'}</small>`}</span>
       ${t.fail ? '' : `<button type="button" class="qx" data-qdel="${esc(t.id)}" aria-label="Hapus ${esc(t.note || t.cat)}">✕</button>`}</div>`).join('')}</div>` : '';
 }
 // Urungkan: kalau belum terkirim cukup dibatalkan; kalau sudah, minta server menghapus (hanya catatan link ini, 2 hari terakhir).
