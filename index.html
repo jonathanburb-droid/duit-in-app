@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'bb29472c';
+window.BOOT_V = '14297e17';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -235,6 +235,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .crow:last-child { border-bottom: 0; }
   .emo { width: 40px; height: 40px; flex: none; display: grid; place-items: center; background: var(--bg); border-radius: 14px; font-size: 18px; }
   .grow { flex: 1; min-width: 0; }
+  .rowbtn { min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; text-align: left; } .crow .rowbtn :is(b, span) { white-space: normal; overflow-wrap: anywhere; }
   .grow b { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .grow span { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .amt { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -753,7 +754,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .gbar { display: block; height: 4px; border-radius: 3px; background: var(--track); margin-top: 5px; overflow: hidden; } .gbar i { display: block; height: 100%; border-radius: 3px; background: var(--muted); opacity: .55; }
   .gamt { font-size: 14px; white-space: nowrap; }
   .rmr { padding: 9px 0; } .rmr .gamt { min-width: 74px; text-align: right; } .rmr .gbar { position: relative; overflow: visible; height: 6px; } .rmr .gbar i { background: #7C6BD6; opacity: 1; } .rmr .gbar u { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: .6; }
-  .rmr small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); } .rmr em { font-style: normal; font-weight: 700; color: var(--good); } .rmr em.up { color: var(--bad); } #rmParts .card { position: relative; }
+  .cmp { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); } .cmp em { font-style: normal; white-space: nowrap; font-weight: 700; color: var(--good); } .cmp em.up { color: var(--bad); } #rmParts .card { position: relative; }
   .gmore { min-height: 40px; padding: 0; font-size: 13px; }
   .gmeta > span { display: block; white-space: normal; }
   .gmeta { margin: 4px 0 8px 52px; font-size: 12px; color: var(--muted); } .gmeta .split2 { margin-top: 6px; height: 4px; }
@@ -1230,7 +1231,7 @@ async function enter() {
 async function lockAsk(msg) { if (qOv) { try { await closeQuick(false); } catch (e) {} } lockNow(msg); }
 function lockNow(msg) {
   if (D && !quickMode) qSwap();
-  PIN = ''; sessClear(); closeSheet(); if (qOffT) qOff(); qKeep = [];
+  PIN = ''; sessClear(); closeSheet(false, true); if (qOffT) qOff(); qKeep = [];
   D = null; A = null; openTx = null; fWho = 'all';
   document.body.classList.remove('mini');
   $('app').hidden = $('nav').hidden = true; $('lock').hidden = false; $('upd').hidden = true; newV = false;
@@ -1399,12 +1400,12 @@ function fixedSheet() {
     <p class="eb">Pos tetap · ${ymLabel(m)}</p>
     <h3 id="sheetTitle" tabindex="-1">${open.length ? open.length + ' belum dicatat' : 'Semua beres'}</h3>
     <div class="card" style="margin-bottom:12px">${list.map(f => `<div class="crow"><span class="emo" aria-hidden="true">${iconOf(f.cat)}</span>
-      <div class="grow"><b>${esc(f.name)}</b><span>${f.amount ? fmt(f.amount) : 'nominal berubah'} · ${st(f) === 'done' ? '✅ tercatat' : st(f) === 'skip' ? '⏭️ dilewati' : 'belum'}</span></div>
+      <${ids.has(billId(f, m)) ? `button data-txe="${esc(billId(f, m))}"` : 'div'} class="grow rowbtn"><b>${esc(f.name)}</b><span>${f.amount ? fmt(f.amount) : 'nominal berubah'} · ${st(f) === 'done' ? '✅ tercatat' : st(f) === 'skip' ? '⏭️ dilewati' : 'belum'}</span></${ids.has(billId(f, m)) ? 'button' : 'div'}>
       ${st(f) === 'todo' ? `<div class="fxact"><button class="btn" data-fxskip="${f.row}">Lewati</button><button class="btn small" data-fxrec="${f.row}">Catat</button></div>`
         : st(f) === 'skip' ? `<button class="btn" data-fxunskip="${f.row}">Batal</button>` : ''}</div>`).join('')}</div>
     ${auto.length > 1 ? `<button class="btn primary block" data-fxall="1">Catat semua (${auto.length})</button>` : ''}
     <p class="hint">Lewati hanya untuk bulan ini, misalnya kalau sudah dibayar dan dicatat manual. Bulan berikutnya tetap diingatkan.</p>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'fixedSheet', fn: () => fixedSheet() });
 }
 function fixedAct(action, p, msg) {
   const m = p.month, metode = rekNames()[0] || 'Transfer', row = p.i && D.fixed.find(f => 'L' + f.row === p.i);
@@ -1663,12 +1664,13 @@ function catCard(s) {
   const l = byGroup(s.out), bud = D.budgets || {}, home = houseOut(cur), grp = n => (D.groups || []).find(g => g[0] === n);
   const head = sec('Per kategori', '<button class="link" data-act="budget">Atur bujet</button>');
   if (!l.length) return `<div id="budC">${head}${empty('Belum ada pengeluaran di bulan ini.', 'Catat pengeluaran')}</div>`;
+  const pm = addM(cur, -1), was = Object.fromEntries(byGroup(stats(pm).out)), cmp = Object.keys(was).length;
   const row = ([n, v]) => {
     const g = grp(n), lim = g ? bud['G:' + n] : bud[n], used = lim ? sum(home.filter(t => catsOf(n).includes(t.cat))) : 0, p = lim ? used / lim : 0, lv = p >= 1 ? 'over' : p >= .8 ? 'warn' : 'ok', pc = Math.round(p * 100) + '%';
     return `<button class="bud" data-cattx="${esc(n)}"><span class="emo" aria-hidden="true">${g ? g[1] : iconOf(n)}</span>
       <span class="grow"><b>${esc(n)}</b><span${p >= 1 ? ' class="late"' : ''}>${lim ? (fWho === 'all' ? pc + ' dari bujet ' + short(lim) : 'bujet serumah ' + pc) : Math.round(v / s.spent * 100) + '% dari total'}</span>
-      ${lim ? `<i class="bbar"><i class="${lv}" style="width:${Math.min(p, 1) * 100}%"></i></i>` : `<i class="gbar"><i style="width:${v / l[0][1] * 100}%"></i></i>`}</span><b class="gamt">${short(v)}</b></button>`; };
-  return `<div id="budC">${head}<div class="card cats">${(catAll ? l : l.slice(0, 6)).map(row).join('')}
+      ${lim ? `<i class="bbar"><i class="${lv}" style="width:${Math.min(p, 1) * 100}%"></i></i>` : `<i class="gbar"><i style="width:${v / l[0][1] * 100}%"></i></i>`}${cmp ? cmpPrev(v, was[n], pm) : ''}</span><b class="gamt">${short(v)}</b></button>`; };
+  return `<div id="budC">${head}${cmp && cur === thisMonth() ? `<p class="hint" style="margin:-4px 0 8px">Dibanding ${ymLabel(pm)} sebulan penuh.</p>` : ''}<div class="card cats">${(catAll ? l : l.slice(0, 6)).map(row).join('')}
     ${l.length > 6 ? `<button class="link more" data-act="catall">${catAll ? 'Ringkas' : 'Lihat semua (' + l.length + ')'}</button>` : ''}</div></div>`;
 }
 
@@ -1755,7 +1757,8 @@ function noteBar(html) {
     <span class="grow"><b>${items.length} perlu perhatian</b><span>${esc((first.querySelector('b') || first).textContent)}</span></span><i class="nchev" aria-hidden="true">›</i></button>`;
 }
 function notesSheet() {
-  openSheet(`<h3 id="sheetTitle" tabindex="-1">Perlu perhatian</h3><div class="nlist">${reportNotes()}</div><button class="btn block" data-close style="margin-top:14px">Tutup</button>`, '#sheetTitle');
+  const h = reportNotes(); if (!h.includes('class="note')) return;
+  openSheet(`<h3 id="sheetTitle" tabindex="-1">Perlu perhatian</h3><div class="nlist">${h}</div><button class="btn block" data-close style="margin-top:14px">Tutup</button>`, '#sheetTitle', '', { k: 'notesSheet', fn: () => notesSheet() });
 }
 const deckCls = (i, n, at) => { const k = (i - at + n) % n; return k < 3 ? 'k' + k : 'kx'; };
 const dotsOf = (dk, n, at, labels) => `<div class="dots">${Array.from({ length: n }, (_, i) => `<button data-dk="${dk}" data-i="${i}" aria-label="${esc(labels[i])}" aria-current="${i === at}"><i></i></button>`).join('')}</div>`;
@@ -1844,7 +1847,7 @@ function cardSheet(name) {
     <button class="btn primary block" data-pay="${esc(name)}">Bayar tagihan</button>
     <button class="btn block" id="cSave">Simpan tanggal</button>
     <button class="btn block" id="cArch">Arsipkan kartu</button>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'card' + name, fn: () => cardSheet(name) });
   $('cArch').onclick = () => cardArch(name, true);
   $('cSave').onclick = async () => {
     const c = $('cC').value.trim(), t = $('cT').value.trim(), bad = v => v && !(+v >= 1 && +v <= 31);
@@ -1945,10 +1948,10 @@ function reimbSheet() {
     <p class="eb">Reimburse kantor</p>
     <h3 id="sheetTitle" tabindex="-1">${w.length ? w.length + ' belum cair · ' + short(sum(w)) : 'Semua sudah cair'}</h3>
     ${w.length ? `<div class="card" style="margin-bottom:12px">${w.map(t => `<div class="crow"><span class="emo" aria-hidden="true">${txIcon(t)}</span>
-      <div class="grow"><b>${esc(t.note || t.cat)}</b><span>${dayLabel(t.date)} · ${fmt(t.amount)}</span></div>
+      <button class="grow rowbtn" data-txe="${esc(t.id)}" aria-label="Buka transaksi ${esc(t.note || t.cat)}"><b>${esc(t.note || t.cat)}</b><span>${dayLabel(t.date)} · ${fmt(t.amount)}</span></button>
       <button class="btn small" data-cair="${esc(t.id)}">Sudah cair</button></div>`).join('')}</div>` : ''}
     <p class="hint">Tandai reimburse saat mencatat (tombol 🏢 di Catat, atau ketik "reimburse" di Catat cepat).</p>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'reimbSheet', fn: () => reimbSheet() });
 }
 
 // Langganan: catatan sama tiap bulan (2+ bulan) dengan nominal mirip (±15%), kecuali pos tetap; bisa dikoreksi.
@@ -1972,7 +1975,7 @@ function subsList() {
     if (mark[k] === 'bukan' || (!auto && mark[k] !== 'ya')) return null;
     const base = paid && prev.length ? prev[prev.length - 1] : last, next = shiftM(paid ? thisMonth() : last.date, 1, +base.date.slice(8));
     const dd = Math.round((new Date(next) - new Date(D.today)) / 864e5);
-    return { k, name: last.note, cat: last.cat, amount: last.amount, metode: last.metode, next, days: dd, paid, due: !paid && dd <= 3, manual: mark[k] === 'ya' };
+    return { k, id: last.id, name: last.note, cat: last.cat, amount: last.amount, metode: last.metode, next, days: dd, paid, due: !paid && dd <= 3, manual: mark[k] === 'ya' };
   }).filter(Boolean).sort((a, b) => a.next.localeCompare(b.next));
 }
 const subOf = t => subsList().some(x => x.k === subKey(t));
@@ -1982,10 +1985,10 @@ function subsSheet() {
     <p class="eb">Terdeteksi dari catatan yang berulang</p>
     <h3 id="sheetTitle" tabindex="-1">Langganan · ${short(sum(l))}/bulan</h3>
     <div class="card" style="margin-bottom:12px">${l.length ? l.map(x => `<div class="crow"><span class="emo" aria-hidden="true">${iconOf(x.cat)}</span>
-      <div class="grow"><b>${esc(x.name)}</b><span>${short(x.amount)} · berikutnya ${dayLabel(x.next)}${x.manual ? ' · ditandai' : ''}</span></div>
+      <button class="grow rowbtn" data-txe="${esc(x.id)}" aria-label="Buka transaksi ${esc(x.name)}"><b>${esc(x.name)}</b><span>${short(x.amount)} · berikutnya ${dayLabel(x.next)}${x.manual ? ' · ditandai' : ''}</span></button>
       <button class="btn" data-subnot="${esc(x.k)}">Bukan</button></div>`).join('') : '<p class="summary">Belum ada yang terdeteksi.</p>'}</div>
     <p class="hint">Tambah manual: buka Transaksi, ketuk transaksinya, lalu Langganan.</p>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'subsSheet', fn: () => subsSheet() });
 }
 // Bayar langganan sekali ketuk: salin catatan bulan lalu ke hari ini, ada jeda 5 detik untuk Batalkan.
 function paySub(k) {
@@ -2258,6 +2261,7 @@ function rmLead() {
   const ps = tot ? Math.round(sum(l.filter(t => (t.oleh || 'suami') === 'suami')) / tot * 100) : 0, side = w => sum(l.filter(t => (t.pihak || t.oleh || 'suami') === w));
   return `<b>${short(tot)}</b>${lim ? ' dari bujet ' + short(lim) + ' (' + Math.round(tot / lim * 100) + '%)' : ''}${tot ? `<br>Dibayar ${esc(nameOf('suami'))} ${ps}% · ${esc(nameOf('istri'))} ${100 - ps}%` : ''}${c === 'Orang tua' && tot ? `<br>Untuk pihak ${esc(nameOf('istri'))} ${short(side('istri'))} · pihak ${esc(nameOf('suami'))} ${short(side('suami'))}` : ''}`;
 }
+const cmpPrev = (a, b, pm) => { const n = BLN[+pm.slice(5) - 1].slice(0, 3); return `<small class="cmp">${!b ? 'tidak ada di ' + n : `${n} ${short(b)}` + (a === b ? ' · sama' : ` · <em class="${a > b ? 'up' : ''}">${a > b ? '▲' : '▼'} ${a >= b * 10 ? Math.round(a / b) + '×' : Math.round(Math.abs(a - b) / b * 100) + '%'}</em>`)}</small>`; };
 // Kelompok: tiap kategori dibanding bulan sebelumnya (garis tegak = bulan sebelumnya). Skala batang sama untuk semua bulan di grafik.
 function rmParts() {
   const m = rmMonth(), pm = addM(m, -1), l = rmList(m), nm = k => BLN[+k.slice(5) - 1].slice(0, 3);
@@ -2266,10 +2270,9 @@ function rmParts() {
   const cats = catsOf(rmCat), per = q => { const x = rmList(q); return Object.fromEntries(cats.map(k => [k, sum(x.filter(t => t.cat === k))])); };
   const now = per(m), was = per(pm), cmp = cats.some(k => was[k]), max = Math.max(1, ...Array.from({ length: 6 }, (_, i) => Object.values(per(addM(cur, i - 5)))).flat());
   const by = cats.filter(k => now[k] || was[k]).sort((a, b) => now[b] - now[a] || was[b] - was[a]);
-  const diff = k => !was[k] ? `tidak ada di ${nm(pm)}` : `${nm(pm)} ${short(was[k])}` + (now[k] === was[k] ? ' · sama' : ` · <em class="${now[k] > was[k] ? 'up' : ''}">${now[k] > was[k] ? '▲' : '▼'} ${Math.round(Math.abs(now[k] - was[k]) / was[k] * 100)}%</em>`);
   return `<h4>${cmp ? `${nm(m)} dibanding ${nm(pm)}` : 'Isi kelompok · ' + ymLabel(m)}</h4>${cmp && m === thisMonth() ? `<p class="hint" style="margin:-4px 0 8px">${ymLabel(m)} masih berjalan, ${nm(pm)} sebulan penuh.</p>` : ''}
     <div class="card">${by.length ? by.map(k => `<button class="grow-row rmr" data-cattx="${esc(k)}"><span class="gic" aria-hidden="true">${iconOf(k)}</span>
-      <span class="grow"><b>${esc(k)}</b><i class="gbar"><i style="width:${now[k] / max * 100}%"></i>${was[k] ? `<u style="left:${Math.min(was[k] / max, 1) * 100}%"></u>` : ''}</i>${cmp ? `<small>${diff(k)}</small>` : ''}</span><b class="gamt">${short(now[k])}</b></button>`).join('') : '<p class="lead" style="margin:0">Belum ada pengeluaran.</p>'}</div>`;
+      <span class="grow"><b>${esc(k)}</b><i class="gbar"><i style="width:${now[k] / max * 100}%"></i>${was[k] ? `<u style="left:${Math.min(was[k] / max, 1) * 100}%"></u>` : ''}</i>${cmp ? cmpPrev(now[k], was[k], pm) : ''}</span><b class="gamt">${short(now[k])}</b></button>`).join('') : '<p class="lead" style="margin:0">Belum ada pengeluaran.</p>'}</div>`;
 }
 // Ganti bulan: baris meluncur ke urutan barunya dan batang memanjang atau memendek dari panjang lamanya.
 function rmDraw() {
@@ -2290,7 +2293,7 @@ function catTxSheet(c) {
   openSheet(s2head(ymLabel(rmMonth()) + ' · serumah', (g ? g[1] : iconOf(c)) + ' ' + esc(c)) + `<div class="s2p">
     <p class="lead" id="rmLead">${rmLead()}</p>
     <div class="card" id="rmTrend">${trendSvg()}</div></div>
-    <div id="rmParts">${rmParts()}</div>`, '#sheetTitle', 'two');
+    <div id="rmParts">${rmParts()}</div>`, '#sheetTitle', 'two', { k: 'cat' + c, fn: () => catTxSheet(c) });
 }
 // Rincian biaya toko per metode bayar dan bulan (dari chip Pembayaran). Ketuk baris = form Ubah.
 function baySheet(m, q) {
@@ -2300,7 +2303,7 @@ function baySheet(m, q) {
     ${by.length ? `<div class="card">${by.map(([k, n]) => `<div class="grow-row"><span class="grow"><b>${esc(k)}</b><i class="gbar"><i style="width:${n / by[0][1] * 100}%"></i></i></span><b class="gamt">${short(n)}</b></div>`).join('')}</div>` : ''}</div>
     <h4>${l.length} catatan</h4>
     <div class="card">${l.length ? l.map(t => `<button class="rekrow" data-tkedit="${esc(t.id)}"><span class="emo" aria-hidden="true">${tkIcon(t)}</span>
-      <span class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.cat, nameOf(t.oleh)].join(' · '))}</span></span><span class="amt">−${fmt(t.amount)}</span></button>`).join('') : '<p class="lead" style="margin:0">Belum ada catatan.</p>'}</div>`, '#sheetTitle', 'two');
+      <span class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.cat, nameOf(t.oleh)].join(' · '))}</span></span><span class="amt">−${fmt(t.amount)}</span></button>`).join('') : '<p class="lead" style="margin:0">Belum ada catatan.</p>'}</div>`, '#sheetTitle', 'two', { k: 'bay' + m + q, fn: () => baySheet(m, q) });
 }
 function billsSheet() {
   const list = D.fixed.filter(f => !f.to || f.to >= thisMonth()).sort((a, b) => (a.due || 99) - (b.due || 99));
@@ -2312,7 +2315,7 @@ function billsSheet() {
       <span class="grow"><b>${esc(f.name)}</b><span>${f.due ? 'tgl ' + f.due : 'tanpa tanggal'} · ${f.every > 1 ? 'tiap ' + f.every + ' bulan' : 'tiap bulan'}</span></span><span class="amt">${f.amount ? fmt(f.amount) : 'berubah'}</span></button>`).join('') : '<p class="hint">Belum ada.</p>'}</div>
     <button class="btn primary block" data-billedit="new">+ Tambah tagihan</button>
     <button class="btn block" data-act="subs">🔁 Langganan (${subsList().length})</button>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'billsSheet', fn: () => billsSheet() });
 }
 // Form Catat: kategori yang sering dipakai (90 hari terakhir) di atas; daftar lengkap dilipat.
 const catQuick = sel => {
@@ -2435,7 +2438,7 @@ function cadSheet() {
     <div class="card" style="margin-bottom:12px">${(D.cad || []).length ? D.cad.map(c => `<button class="rekrow" data-cadedit="${c.row}"><span class="emo" aria-hidden="true">${iconOf(c.cat)}</span>
       <span class="grow"><b>${esc(c.name)}</b><span>tiap ${BLN[c.month - 1]}</span></span><span class="amt">${fmt(c.amount)}</span></button>`).join('') : '<p class="hint">Belum ada.</p>'}</div>
     <button class="btn primary block" data-cadedit="new">+ Tambah biaya tahunan</button>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'cadSheet', fn: () => cadSheet() });
 }
 function cadEdit(row) {
   const c = row != null ? (D.cad || []).find(x => x.row === row) : { row: null, name: '', amount: 0, month: +thisMonth().slice(5) % 12 + 1, cat: 'Tagihan lain' };
@@ -2734,7 +2737,7 @@ function tkCust() {
       + '<p class="gsub" style="margin:10px 0 0">Pernah beli 2x atau lebih. Bisa disapa lagi 👋</p>' : '<p class="none">Semua pelanggan langganan masih aktif 👍</p>')}
   </div><div class="deck-foot">${dotsOf('cust', 3, at, ['Bulan ini', 'Minggu ini', 'Lama tidak pesan'])}<span>ketuk nama = riwayat</span></div></div>`;
 }
-function custSheet(name, fromAll) {
+function custSheet(name) {
   const x = tkCustData().by[name]; if (!x) return;
   const l = x.l, last = l[l.length - 1].date, ago = Math.round((new Date(D.today) - new Date(last)) / 864e5), fav = {};
   l.forEach(t => { const k = t.note.trim().toLowerCase(); if (k) (fav[k] = fav[k] || { n: t.note.trim(), k: 0 }).k++; });
@@ -2749,7 +2752,7 @@ function custSheet(name, fromAll) {
     <p class="eb" style="margin-top:16px">Riwayat</p>
     <div class="card" style="margin-bottom:12px">${l.slice().reverse().slice(0, 12).map(t => `<button class="rekrow" data-tkedit="${esc(t.id)}"><span class="emo" aria-hidden="true">🧁</span>
       <span class="grow"><b>${esc(t.note || t.cat)}</b><span>${dayLabel(t.date)} ${t.date.slice(0, 4)} · ${esc(t.metode)}</span></span><span class="amt in">+${fmt(t.amount)}</span></button>`).join('')}</div>
-    ${fromAll ? '<button class="btn block" data-act="custall">‹ Semua pembeli</button>' : ''}<button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'cust' + name, fn: () => custSheet(name) });
 }
 // Semua pembeli bernama: lembar geser dengan pencarian dan urutan. Ketuk baris = riwayat, tombol kembali ke daftar ini.
 let custQ = '', custSort = 'amt';
@@ -2758,7 +2761,7 @@ function custAllRows() {
   const l = Object.values(tkCustData().by).filter(x => !q || x.n.toLowerCase().includes(q))
     .sort(custSort === 'new' ? (a, b) => last(b).localeCompare(last(a)) : (a, b) => b.amt - a.amt || b.l.length - a.l.length);
   return l.length ? l.map(x => { const ago = Math.round((new Date(D.today) - new Date(last(x))) / 864e5);
-    return `<button class="rekrow" data-cust="${esc(x.n)}" data-all="1"><span class="emo" aria-hidden="true">👤</span>
+    return `<button class="rekrow" data-cust="${esc(x.n)}"><span class="emo" aria-hidden="true">👤</span>
       <span class="grow"><b>${esc(x.n)}</b><span>${x.l.length}x pesan · ${ago <= 0 ? 'hari ini' : ago + ' hari lalu'}</span></span><span class="amt in">${short(x.amt)}</span></button>`; }).join('')
     : '<p class="none">Tidak ada nama yang cocok.</p>';
 }
@@ -2769,7 +2772,7 @@ function custAll() {
     <label class="field" style="margin:0 0 10px"><input id="custQ" type="search" placeholder="Cari nama…" autocomplete="off" maxlength="40" value="${esc(custQ)}" aria-label="Cari nama pembeli"></label>
     <div class="chips" role="group" aria-label="Urutkan"><button type="button" data-csort="amt" aria-pressed="${custSort === 'amt'}">Terbanyak belanja</button><button type="button" data-csort="new" aria-pressed="${custSort === 'new'}">Terbaru pesan</button></div>
     <div class="card" id="custList" style="margin-bottom:12px">${custAllRows()}</div>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'custAll', fn: () => custAll() });
   const sh = $('sheet'), draw = () => { $('custList').innerHTML = custAllRows(); };
   $('custQ').addEventListener('input', e => { custQ = e.target.value; draw(); });
   sh.querySelectorAll('[data-csort]').forEach(b => b.addEventListener('click', () => { custSort = b.dataset.csort; sh.querySelectorAll('[data-csort]').forEach(c => c.setAttribute('aria-pressed', c === b)); draw(); }));
@@ -3156,7 +3159,7 @@ function rekSection() {
       <span class="cfoot"><span><small>Saldo</small><b>${cnt(rekBal(r), 'rp')}</b></span></span></button>`; }).join('')}</div>
     <div class="deck-foot">${n > 1 && n <= 6 ? dotsOf('rek', n, at, list.map(r => r.name)) : '<span></span>'}<span>${n > 1 ? 'Total ' + short(list.reduce((a, r) => a + rekBal(r), 0)) + ' · geser atau ketuk' : 'ketuk untuk cocokkan saldo'}</span></div></div>`;
 }
-const rutinList = () => openSheet(`${rutinSection()}<button class="btn block" data-close style="margin-top:14px">Tutup</button>`);
+const rutinList = () => openSheet(`${rutinSection()}<button class="btn block" data-close style="margin-top:14px">Tutup</button>`, '#sheetTitle', '', { k: 'rutin', fn: () => rutinList() });
 // Pindah rutin bulanan: server mencatatnya otomatis saat aplikasi dibuka pada/ setelah tanggalnya.
 function rutinSection() {
   if (!rekNames().length) return '';
@@ -3223,7 +3226,7 @@ function catSheet() {
     ${l.length ? `<div class="card" style="margin-bottom:12px">${l.map((x, i) => `<button class="rekrow" data-catx="${i}"><span class="emo" aria-hidden="true">${esc(x.e)}</span>
       <span class="grow"><b>${esc(x.n)}</b><span>${x.g ? esc(x.g) : 'Tanpa grup'}${x.h ? ' · disembunyikan' : ''}</span></span><span class="amt">Ubah</span></button>`).join('')}</div>` : ''}
     <button class="btn primary block" data-catx="new">+ Tambah kategori</button>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'catSheet', fn: () => catSheet() });
   $('sheet').querySelectorAll('[data-catx]').forEach(b => b.onclick = () => catEdit(b.dataset.catx === 'new' ? null : l[+b.dataset.catx]));
 }
 function catEdit(x) {
@@ -3282,7 +3285,7 @@ function paySet() {
     <button class="btn block" data-act="cardnew">+ Kartu kredit</button>
     ${arch ? `<p class="plab">Diarsipkan</p><div class="card">${arch}</div>` : ''}
     <div class="ordbtns" style="margin-top:14px"><button class="btn small" data-order="rek">⇅ Urutan rekening</button><button class="btn small" data-order="card">⇅ Urutan kartu</button></div>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'paySet', fn: () => paySet() });
 }
 function cardNew() {
   openSheet(`
@@ -3342,7 +3345,7 @@ function pjSheet(name, ed) {
     openSheet(`
       <p class="eb">${ed ? 'Ubah catatan' : name ? (bal > 0 ? 'Belum kembali ' + fmt(bal) : bal < 0 ? 'Kita belum bayar ' + fmt(-bal) : 'Sudah lunas') : 'Utang-piutang'}</p>
       <h3 id="sheetTitle" tabindex="-1">${name ? '🤝 ' + esc(name) : 'Catat pinjaman'}</h3>
-      ${name && !ed && hist.length ? `<div class="card" style="margin-bottom:14px">${hist.map(t => `<div class="crow"><div class="grow"><b>${t.amount > 0 ? 'Uang keluar' : 'Uang masuk'}</b><span>${esc([dayLabel(t.date), t.note, t.metode].filter(Boolean).join(' · '))}</span></div><span class="amt${t.amount < 0 ? ' in' : ''}">${fmt(Math.abs(t.amount))}</span></div>`).join('')}</div>` : ''}
+      ${name && !ed && hist.length ? `<div class="card" style="margin-bottom:14px">${hist.map(t => `<div class="crow"><button class="grow rowbtn" data-txe="${esc(t.id)}" aria-label="Buka transaksi ${esc(name)}"><b>${t.amount > 0 ? 'Uang keluar' : 'Uang masuk'}</b><span>${esc([dayLabel(t.date), t.note, t.metode].filter(Boolean).join(' · '))}</span></button><span class="amt${t.amount < 0 ? ' in' : ''}">${fmt(Math.abs(t.amount))}</span></div>`).join('')}</div>` : ''}
       ${name ? '' : `<label class="field">Nama orang<input id="pN" maxlength="30" autocomplete="off" list="pjNames" placeholder="Misal: Om Budi"></label><datalist id="pjNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`}
       <div class="seg" style="grid-template-columns:1fr 1fr"><button data-pjdir="out" aria-pressed="${dir === 'out'}">Uang keluar</button><button data-pjdir="in" aria-pressed="${dir === 'in'}">Uang masuk</button></div>
       <p class="hint" style="margin-top:-4px">${dir === 'out' ? 'Kita meminjamkan, atau membayar utang kita.' : 'Pinjaman kita dibayar kembali, atau kita meminjam.'}</p>
@@ -3353,7 +3356,7 @@ function pjSheet(name, ed) {
       <label class="field">Catatan (opsional)<input id="pT" maxlength="80" autocomplete="off" value="${esc(ed ? ed.note || '' : '')}"></label>
       <p class="err" id="pErr" role="alert"></p>
       <button class="btn primary block" id="pSave">${ed ? 'Simpan perubahan' : 'Simpan'}</button>
-      <button class="btn block" data-close>Batal</button>`, ed || name ? '#sheetTitle' : '#pN');
+      <button class="btn block" data-close>Batal</button>`, ed || name ? '#sheetTitle' : '#pN', '', name && !ed ? { k: 'pj' + name, fn: () => pjSheet(name) } : null);
     $('pA').oninput = e => fmtInput(e.target);
     if ($('pAll')) $('pAll').onclick = () => { $('pA').value = Math.abs(bal).toLocaleString('id-ID'); $('pT').focus(); };
     wireChips(v => met = v);
@@ -3392,7 +3395,7 @@ function ingatSheet() {
     <div class="card" style="margin-bottom:12px">${l.length ? l.map(x => `<div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)"><button class="rekrow" style="border:0;flex:1;min-width:0" data-ingat="${x.row}"><span class="emo" aria-hidden="true">📄</span><span class="grow"><b>${esc(x.name)}</b><span>${dayLabel(x.date)} ${x.date.slice(0, 4)} · ${ingatWhen(x)}${x.every ? ' · ' + ingatEvery(x) : ''}</span></span></button>
       ${ingatWin(x) ? `<button class="btn small" data-ingatok="${x.row}" aria-label="${esc(x.name)} sudah diurus">${x.every ? 'Beres' : 'Selesai'}</button>` : ''}</div>`).join('') : '<p class="hint">Belum ada.</p>'}</div>
     <button class="btn primary block" data-ingat="new">+ Tambah pengingat</button>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'ingatSheet', fn: () => ingatSheet() });
 }
 const addMonths = (d, n) => { const m = addM(d.slice(0, 7), n), e = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(); return m + '-' + String(Math.min(+d.slice(8), e)).padStart(2, '0'); };
 const addYears = (d, n) => { const [y, m, dd] = d.split('-').map(Number), e = new Date(y + n, m, 0).getDate(); return (y + n) + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(dd, e)).padStart(2, '0'); };
@@ -3507,7 +3510,6 @@ function projSheet(row) {
 
 // ---------- Tutup buku akhir bulan ----------
 // Status otomatis dari data; rekening dianggap dicocokkan kalau ditandai lewat layar ini (check 'R' + baris).
-let tbMonth = null;
 const tbDone = m => D.checks.includes(m + ':TB');
 const tbMark = (m, i, off) => { const k = m + ':' + i, was = D.checks.includes(k); instant('check', { month: m, i, done: !off }, () => { D.checks = D.checks.filter(x => x !== k); if (!off) D.checks.push(k); }, () => { D.checks = D.checks.filter(x => x !== k); if (was) D.checks.push(k); }); };
 const pDay = () => dayDiff(pStart(thisMonth()), D.today) + 1;
@@ -3540,7 +3542,7 @@ function tbSheet(m) {
     ${tbDone(m) ? `<button class="btn block" data-tbundo="${m}">Buka lagi bulan ini</button>`
       : `<button class="btn primary block" data-tbok="${m}">${all ? 'Tandai bulan ini selesai' : 'Tandai selesai walau belum lengkap'}</button>`}
     <p class="hint">Saran: lakukan tanggal 1 sampai 10 tiap bulan. Saldo rekening yang dicocokkan memakai saldo hari ini.</p>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'tb' + m, fn: () => tbSheet(m) });
 }
 
 // ---------- Pengeluaran tidak biasa ----------
@@ -3557,7 +3559,8 @@ function oddList(m) {
     const l = D.tx.filter(t => t.type === 'Keluar' && subKey(t) === x.k).sort((a, b) => a.date.localeCompare(b.date)), last = l[l.length - 1], before = l[l.length - 2];
     return last && before && inP(last.date, m) && last.amount >= before.amount * 1.1 && !ok.includes(last.id) ? { t: last, why: 'langganan naik dari ' + short(before.amount) } : null;
   }).filter(Boolean);
-  return big.concat(naik);
+  naik.forEach(x => { const b = big.find(y => y.t === x.t); if (b) b.why += ' · ' + x.why; else big.push(x); });
+  return big;
 }
 function oddNote() {
   const l = oddList(cur);
@@ -3570,9 +3573,9 @@ function oddSheet() {
     <h3 id="sheetTitle" tabindex="-1">Pengeluaran tidak biasa</h3>
     <p class="lead">Jauh di atas kebiasaan kategorinya, atau langganan yang naik. Kalau memang wajar, ketuk Wajar supaya tidak diingatkan lagi.</p>
     <div class="card" style="margin-bottom:12px">${l.length ? l.map(x => `<div class="crow"><span class="emo" aria-hidden="true">${txIcon(x.t)}</span>
-      <div class="grow"><b>${esc(x.t.note || x.t.cat)} · ${short(x.t.amount)}</b><span>${dayLabel(x.t.date)} · ${esc(x.t.cat)} · ${esc(x.why)}</span></div>
+      <button class="grow rowbtn" data-txe="${esc(x.t.id)}" aria-label="Buka transaksi ${esc(x.t.note || x.t.cat)}"><b>${esc(x.t.note || x.t.cat)} · ${short(x.t.amount)}</b><span>${dayLabel(x.t.date)} · ${esc(x.t.cat)} · ${esc(x.why)}</span></button>
       <button class="btn" data-oddok="${esc(x.t.id)}">Wajar</button></div>`).join('') : '<p class="summary">Tidak ada lagi. 👍</p>'}</div>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'oddSheet', fn: () => oddSheet() });
 }
 
 // ---------- Saran bujet ----------
@@ -3654,15 +3657,14 @@ function rekSheet(name) {
   $('sheet').querySelectorAll('[data-rjen]').forEach(b => b.onclick = () => { jenis = b.dataset.rjen; $('sheet').querySelectorAll('[data-rjen]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   if (name) $('rRek').onclick = () => {
     if (!$('rA').value.trim()) return $('rErr').textContent = 'Isi saldo akhir dulu';
-    const actual = parseRp($('rA').value), diff = Math.round(actual - rekBal(r)), tb = tbMonth;
-    closeSheet(); tbMonth = null;
+    const actual = parseRp($('rA').value), diff = Math.round(actual - rekBal(r)), tb = (up.map(x => x.k).find(k => k.startsWith('tb')) || '').slice(2);
+    closeSheet();
     if (tb) tbMark(tb, 'R' + r.row);
     if (!diff) { toast('Saldo sudah cocok'); buzz(); }
     else {
       const t = { id: newId(), date: D.today, type: 'Sesuai', cat: 'Selisih unrekon', amount: diff, note: 'Saldo akhir dicocokkan', metode: r.name, oleh: D.who };
       instant('rekon', { name: r.name, actual, id: t.id }, () => { D.tx.push(t); }, () => { D.tx = D.tx.filter(x => x !== t); }, 'Selisih unrekon dicatat', true);
     }
-    if (tb) setTimeout(() => tbSheet(tb), 450);
   };
   $('rSave').onclick = () => {
     const v = { name: $('rN').value.trim(), start: parseRp($('rS').value), date: $('rD').value, jenis };
@@ -4064,7 +4066,8 @@ const H = { push: st => GH ? GH.push(st) : history.pushState(st, ''), replace: s
 let hView = null, hSheet = false, hSkip = 0, hPop = false;
 function onBack(st) {
   if (hSkip) { hSkip--; return; }
-  if (hSheet) { hSheet = false; closeSheet(true); return; }
+  if (hSheet) { if (!up.length) hSheet = false; closeSheet(true); return; }
+  if (qOv && sheetOn() && up.length) { sheetUp(true); H.push({ v: view, q: 1 }); return; }
   if (qOv && sheetOn()) { closeSheet(); H.push({ v: view, q: 1 }); return; }
   if (qOv) { closeQuick(true); return; }
   if (quickMode || !D || $('app').hidden) return;
@@ -4141,30 +4144,56 @@ function twoStage(el, o) {
 const S2 = twoStage($('sheet'), {
   want: () => { const p = $('sheet').querySelector('.s2p'); return p ? p.getBoundingClientRect().bottom - $('sheet').getBoundingClientRect().top + $('sheet').scrollTop + 62 : 1e4; },
   dim: (k, a) => { const w = $('sheetWrap').style; if (!$('sheetWrap').classList.contains('two')) { w.background = w.transition = ''; return; } w.transition = a ? 'background-color .42s cubic-bezier(.32,.72,0,1)' : 'none'; w.background = `rgba(20,22,32,${.45 * k})`; },
-  close: () => closeSheet()
+  close: () => closeSheet(false, true)
 });
 // Kepala lembar dua tahap; bagian .s2p sesudahnya = isi yang terlihat di tahap setengah.
 const s2head = (eb, h) => `<div class="shead s2top"><button type="button" class="s2grip"></button><p class="eb">${eb}</p><h3 id="sheetTitle" tabindex="-1">${h}</h3></div>`;
-function openSheet(html, focusSel, cls) {
-  const two = cls === 'two', stay = two && sheetOn() && S2.at() !== 'closed';
+// Lembar daftar (keep = {k, fn}) diingat: lembar yang dibuka dari situ, saat ditutup atau Back, kembali ke daftarnya di posisi gulir semula.
+// Tiap tingkat menambah satu langkah riwayat. Menutup semuanya sekaligus: ketuk area gelap atau tarik lembar ke bawah.
+let up = [], sheetSelf = null, sheetPend = false, upGoing = null;
+function openSheet(html, focusSel, cls, keep) {
+  const two = cls === 'two', on = sheetOn(), stay = two && on && S2.at() !== 'closed', y = $('sheet').scrollTop, full = S2.at() === 'full';
+  const same = on && keep && sheetSelf && keep.k === sheetSelf.k, top = up[up.length - 1]; let ret = upGoing, deep = false;
+  if (!on) up = [];
+  else if (!upGoing && !same) {
+    if (keep && top && top.k === keep.k) { ret = up.pop(); if (!quickMode) { hSkip++; history.back(); } }
+    else if (sheetSelf && !sheetPend) { up.push({ ...sheetSelf, y, full }); deep = true; if (!quickMode) H.push({ v: view, s: 1 }); }
+  }
+  sheetPend = false; sheetSelf = keep || null;
   $('sheetWrap').classList.toggle('two', two); if (!stay) S2.off();
   $('sheet').className = 'sheet' + (cls ? ' ' + cls : '');
   if (!hSheet && !quickMode) { hSheet = true; H.push({ v: view, s: 1 }); }
   clearTimeout(sheetT); $('sheetWrap').classList.remove('out');
   // ✕ di pojok kanan atas, tetap terlihat saat lembar digulir: batal tanpa harus turun ke bawah.
   $('sheet').innerHTML = '<div class="sheetx"><button type="button" data-close aria-label="Tutup">✕</button></div>' + html; $('sheetWrap').hidden = false; dateUI($('sheet'));
-  const f = $('sheet').querySelector(focusSel || '#sheetTitle, input'); if (f) f.focus({ preventScroll: two });
-  if (two) S2.open('half', stay);
+  const f = $('sheet').querySelector(focusSel || '#sheetTitle, input'); if (f) f.focus({ preventScroll: two || !!ret });
+  const wide = ret ? ret.full : same && full;
+  if (two) S2.open(wide ? 'full' : 'half', stay || !!ret);
+  if ((ret || same) && (!two || wide)) $('sheet').scrollTop = ret ? ret.y : y; else if (deep) $('sheet').scrollTop = 0;
 }
-function closeSheet(fromBack) {
+// Kembali satu tingkat. Kalau daftarnya sudah tidak ada isinya, semua lembar ditutup.
+function sheetUp(fromBack) {
+  const p = up.pop(); upGoing = p; try { p.fn(); } finally { upGoing = null; }
+  if (sheetSelf && sheetSelf.k === p.k) { if (!fromBack && !quickMode) { hSkip++; history.back(); } return; }
+  const n = (fromBack ? 0 : 1) + 1 + up.length; if (hSheet) { hSheet = false; hSkip++; history.go(-n); }
+  closeSheet(true, true);
+}
+function closeSheet(fromBack, all) {
   if (apQ) apWait();
-  if (hSheet && !fromBack) { hSheet = false; hSkip++; history.back(); }
+  if (!all && sheetPend) return;
+  if (!all && up.length && sheetOn()) {
+    if (fromBack) return sheetUp(true);
+    // Ditunda sampai data selesai diperbarui, supaya daftar yang tampil sudah yang terbaru.
+    sheetPend = true; queueMicrotask(() => { if (sheetPend) { sheetPend = false; sheetUp(false); } }); return;
+  }
+  if (hSheet && !fromBack) { hSheet = false; hSkip++; history.go(-1 - up.length); }
+  up = []; sheetSelf = null; sheetPend = false;
   if ($('sheetWrap').hidden) return;
   const two = S2.at() !== 'closed'; if (two) S2.go('closed');
   $('sheetWrap').classList.add('out');
   sheetT = setTimeout(() => { $('sheetWrap').hidden = true; $('sheetWrap').classList.remove('out', 'two'); $('sheet').innerHTML = ''; S2.off(); }, two && !calm() ? 380 : 200);
 }
-$('sheetWrap').addEventListener('click', e => { if (e.target === $('sheetWrap')) closeSheet(); });
+$('sheetWrap').addEventListener('click', e => { if (e.target === $('sheetWrap')) closeSheet(false, true); });
 // Lembar .kbfit berdiri di atas keyboard: tingginya mengikuti bagian layar yang benar-benar terlihat.
 if (window.visualViewport) {
   const vv = visualViewport, fit = () => { const st = document.documentElement.style, h = Math.max(0, innerHeight - vv.height - vv.offsetTop); st.setProperty('--kbh', (h > 80 ? h : 0) + 'px'); st.setProperty('--vvh', vv.height + 'px'); };
@@ -4304,7 +4333,9 @@ function addSheet(type, ed, draft) {
     <label class="field">Catatan (opsional)<input id="fNote" maxlength="80" autocomplete="off" placeholder="${type === 'Keluar' ? 'Misal: makan siang tim, bensin' : 'Keterangan singkat'}" value="${esc(draft.note || '')}"><span class="ncnt" id="fCnt" hidden></span></label>
     <p class="err" id="fErr" role="alert"></p>
     <div class="stickyact"><button class="btn primary block" id="fSave">${ed ? 'Simpan perubahan' : 'Simpan'}</button></div>
+    ${ed ? '<button class="btn block" id="fDel" style="color:var(--bad)">Hapus</button>' : ''}
     <button class="btn block" data-close>Batal</button>`, ed ? '#sheetTitle' : '#fAmt');
+  if (ed) $('fDel').onclick = () => { closeSheet(); txDel(ed); };
   $('fAmt').oninput = e => fmtInput(e.target);
   $('fNote').oninput = () => { const n = $('fNote').value.length; $('fCnt').hidden = n < 60; $('fCnt').textContent = n + '/80'; };
   $('sheet').querySelectorAll('[data-type]').forEach(b => b.onclick = () => addSheet(b.dataset.type, ed, { amount: parseRp($('fAmt').value), date: $('fDate').value, note: $('fNote').value, proyek, termin: draft.termin }));
@@ -4507,22 +4538,22 @@ document.addEventListener('click', e => {
   if (b.dataset.themeSet) { THEME = b.dataset.themeSet; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.fcat) return openCats(b.dataset.fcat.split('|'));
   if (b.dataset.tfdel) { TF[b.dataset.tfdel] = TF[b.dataset.tfdel].filter(v => v !== b.dataset.v2); return render(); }
-  if (b.dataset.fxrec) { const f = D.fixed.find(x => x.row === +b.dataset.fxrec); if (f && !f.amount) { closeSheet(); return addSheet('Keluar', null, { cat: f.cat, note: f.name }); } return fixedAct('fixed', { month: cur, rows: [+b.dataset.fxrec] }, 'Pos tetap dicatat'); }
+  if (b.dataset.fxrec) { const f = D.fixed.find(x => x.row === +b.dataset.fxrec); if (f && !f.amount) { return addSheet('Keluar', null, { cat: f.cat, note: f.name }); } return fixedAct('fixed', { month: cur, rows: [+b.dataset.fxrec] }, 'Pos tetap dicatat'); }
   if (b.dataset.fxall) return fixedAct('fixed', { month: cur, rows: pending(cur).filter(f => f.amount).map(f => f.row) }, 'Pos tetap dicatat');
   if (b.dataset.bill) return payBill(+b.dataset.bill);
   if (b.dataset.subpay) return paySub(b.dataset.subpay);
   // Pengingat yang isinya sama dengan card lain: lompat ke card itu dan kedipkan sebentar.
-  if (b.dataset.go) { closeSheet(); const r = $(b.dataset.go); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } return; }
+  if (b.dataset.go) { closeSheet(false, true); const r = $(b.dataset.go); if (r) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } return; }
   if (b.dataset.subed) { const x = subsList().find(s => s.k === b.dataset.subed); if (x) addSheet('Keluar', null, { cat: x.cat, note: x.name, amount: x.amount, metode: x.metode }); return; }
-  if (b.dataset.cust) { if (dragged) { dragged = false; return; } return custSheet(b.dataset.cust, !!b.dataset.all); }
+  if (b.dataset.cust) { if (dragged) { dragged = false; return; } return custSheet(b.dataset.cust); }
   if (b.dataset.tkedit) { if (dragged) { dragged = false; return; } const t = TK().tx.find(x => x.id === b.dataset.tkedit); if (t) tkSheet(null, t); return; }
   if (b.dataset.proj) return projSheet(b.dataset.proj === 'new' ? null : +b.dataset.proj);
   if (b.dataset.termin) return terminPay(b.dataset.termin);
   if (b.dataset.tb) return tbSheet(b.dataset.tb);
   if (b.dataset.tbok) { const m = b.dataset.tbok; closeSheet(); tbMark(m, 'TB'); toast('Buku ' + ymLabel(m) + ' ditutup 🎉'); return; }
   if (b.dataset.tbundo) { tbMark(b.dataset.tbundo, 'TB', true); return tbSheet(b.dataset.tbundo); }
-  if (b.dataset.tbrek) { tbMonth = cur; return rekSheet(b.dataset.tbrek); }
-  if (b.dataset.tbnomet) { closeSheet(); Object.assign(TF, { cats: [], types: ['Keluar'], mets: ['Belum dipilih'], q: '' }); view = 'tx'; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.tbrek) return rekSheet(b.dataset.tbrek);
+  if (b.dataset.tbnomet) { closeSheet(false, true); Object.assign(TF, { cats: [], types: ['Keluar'], mets: ['Belum dipilih'], q: '' }); view = 'tx'; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.spt) return sptSheet(b.dataset.spt);
   if (b.dataset.oddok) { try { localStorage.setItem('duit-oddok', JSON.stringify(oddOk().concat(b.dataset.oddok).slice(-200))); } catch (x) {} render(); return oddSheet(); }
   if (b.dataset.rutin) return rutinSheet(b.dataset.rutin === 'new' ? null : +b.dataset.rutin);
@@ -4536,7 +4567,7 @@ document.addEventListener('click', e => {
   if (b.dataset.fxskip) return fixedAct('check', { month: cur, i: 'L' + b.dataset.fxskip, done: true }, 'Dilewati bulan ini');
   if (b.dataset.fxunskip) return fixedAct('check', { month: cur, i: 'L' + b.dataset.fxunskip, done: false }, 'Batal dilewati');
   if (b.dataset.cair) { const t = D.tx.find(x => x.id === b.dataset.cair); if (!t) return; t.reimb = 'cair'; render(); reimbSheet(); toast('Ditandai sudah cair'); buzz(); return enqueue('reimb', { id: t.id, status: 'cair' }, () => { t.reimb = 'tunggu'; }); }
-  if (b.dataset.subnot) { closeSheet(); return setSub(b.dataset.subnot, 'bukan', 'Bukan langganan'); }
+  if (b.dataset.subnot) { setSub(b.dataset.subnot, 'bukan', 'Bukan langganan'); return subsSheet(); }
   if (b.dataset.subtx) { const t = D.tx.find(x => x.id === b.dataset.subtx); if (!t) return; if (!subKey(t)) return subName(t); openTx = null; return setSub(subKey(t), subOf(t) ? 'bukan' : 'ya', subOf(t) ? 'Bukan langganan' : 'Ditandai langganan'); }
   if (b.dataset.dk) return setDeckAt(b.dataset.dk, +b.dataset.i);
   if (b.dataset.goal) { if (dragged) { dragged = false; return; } if (WIN) return winTap(); return goalSheet(+b.dataset.goal); }
@@ -5606,7 +5637,7 @@ function qSwitch(toko) {
 async function closeQuick(fromBack, to) {
   if (!qOv) return;
   if (apQ) apEnd();
-  if (sheetOn()) closeSheet();
+  if (sheetOn()) closeSheet(false, true);
   if (!fromBack && !to) { hSkip++; history.back(); }
   // Sisa antrean dikirim di belakang (flushQ), jadi layar langsung kembali. Yang masih dalam jeda Batalkan ikut dikirim.
   Q.forEach(j => { j.at = Math.min(j.at, Date.now()); });
