@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'a9ec0d00';
+window.BOOT_V = 'bb29472c';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -752,6 +752,8 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .grow-row .grow b { display: block; font-size: 14px; font-weight: 600; }
   .gbar { display: block; height: 4px; border-radius: 3px; background: var(--track); margin-top: 5px; overflow: hidden; } .gbar i { display: block; height: 100%; border-radius: 3px; background: var(--muted); opacity: .55; }
   .gamt { font-size: 14px; white-space: nowrap; }
+  .rmr { padding: 9px 0; } .rmr .gamt { min-width: 74px; text-align: right; } .rmr .gbar { position: relative; overflow: visible; height: 6px; } .rmr .gbar i { background: #7C6BD6; opacity: 1; } .rmr .gbar u { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: .6; }
+  .rmr small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); } .rmr em { font-style: normal; font-weight: 700; color: var(--good); } .rmr em.up { color: var(--bad); } #rmParts .card { position: relative; }
   .gmore { min-height: 40px; padding: 0; font-size: 13px; }
   .gmeta > span { display: block; white-space: normal; }
   .gmeta { margin: 4px 0 8px 52px; font-size: 12px; color: var(--muted); } .gmeta .split2 { margin-top: 6px; height: 4px; }
@@ -2241,25 +2243,54 @@ function trendSvg() {
       + `<text x="${x + bw / 2}" y="118" text-anchor="middle" font-size="11" font-weight="${m === cur ? 700 : 500}" fill="currentColor">${BLN[Number(m.slice(5)) - 1].slice(0, 3)}</text></g>`;
   }).join('')}<line x1="8" x2="312" y1="${8 + H}" y2="${8 + H}" stroke="var(--line)"/>${lim ? `<line x1="8" x2="312" y1="${yOf(lim)}" y2="${yOf(lim)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4" opacity=".55"/>` : ''}</svg>`;
   const pct = (a, b) => !b || !a ? '' : ` ${a >= b ? '▲' : '▼'}${Math.abs(Math.round((a - b) / b * 100))}%`;
-  const i = rmSel, tip = i == null ? '<div class="tktip idle">Ketuk bulan untuk lihat angkanya</div>'
+  const i = rmSel, tip = i == null ? '<div class="tktip idle">Ketuk bulan untuk membandingkan</div>'
     : `<div class="tktip"><b>${ymShort(ms[i + 1])}</b><span><i style="background:${C}"></i>${short(v[i])}${pct(v[i], all[i])}</span>${i === 5 && est ? `<span>≈ ${short(v[5] + est)} akhir bulan</span>` : ''}</div>`;
   return `<div class="tkchart">${tip}${svg}</div>
   <p class="legend" style="margin:4px 0 12px">${avg ? 'Rata-rata ' + short(avg) + '/bln' : ''}${lim ? (avg ? ' · ' : '') + 'garis putus-putus = bujet ' + short(lim) : ''}${est ? ' · arsir = tagihan belum dibayar' : ''}</p>`;
 }
 // Rincian satu kategori atau kelompok (serumah): bujet, siapa yang bayar, tren 6 bulan, isi kelompok, transaksi. Ketuk baris = ubah.
 let rmCat = '';
+// Bulan yang diketuk di grafik (bawaan: bulan yang sedang dibuka). Ringkasan dan daftar di bawah grafik mengikuti bulan ini.
+const rmMonth = () => addM(cur, (rmSel == null ? 5 : rmSel) - 5);
+const rmList = m => { const cats = catsOf(rmCat); return houseOut(m).filter(t => cats.includes(t.cat)); };
+function rmLead() {
+  const c = rmCat, l = rmList(rmMonth()), tot = sum(l), lim = (D.budgets || {})[groupOfName(c) ? 'G:' + c : c] || 0;
+  const ps = tot ? Math.round(sum(l.filter(t => (t.oleh || 'suami') === 'suami')) / tot * 100) : 0, side = w => sum(l.filter(t => (t.pihak || t.oleh || 'suami') === w));
+  return `<b>${short(tot)}</b>${lim ? ' dari bujet ' + short(lim) + ' (' + Math.round(tot / lim * 100) + '%)' : ''}${tot ? `<br>Dibayar ${esc(nameOf('suami'))} ${ps}% · ${esc(nameOf('istri'))} ${100 - ps}%` : ''}${c === 'Orang tua' && tot ? `<br>Untuk pihak ${esc(nameOf('istri'))} ${short(side('istri'))} · pihak ${esc(nameOf('suami'))} ${short(side('suami'))}` : ''}`;
+}
+// Kelompok: tiap kategori dibanding bulan sebelumnya (garis tegak = bulan sebelumnya). Skala batang sama untuk semua bulan di grafik.
+function rmParts() {
+  const m = rmMonth(), pm = addM(m, -1), l = rmList(m), nm = k => BLN[+k.slice(5) - 1].slice(0, 3);
+  if (!groupOfName(rmCat)) return `<h4>${l.length} transaksi · ${ymLabel(m)}</h4><div class="card">${l.length ? l.sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount).map(t => `<button class="crow dtx" data-txe="${esc(t.id)}" aria-label="Ubah ${esc(t.note || t.cat)}"><span class="emo" aria-hidden="true">${txIcon(t)}${av(t)}</span>
+      <div class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.metode].filter(Boolean).join(' · '))}</span></div><span class="amt">${fmt(t.amount)}</span></button>`).join('') : '<p class="lead" style="margin:0">Belum ada transaksi.</p>'}</div>`;
+  const cats = catsOf(rmCat), per = q => { const x = rmList(q); return Object.fromEntries(cats.map(k => [k, sum(x.filter(t => t.cat === k))])); };
+  const now = per(m), was = per(pm), cmp = cats.some(k => was[k]), max = Math.max(1, ...Array.from({ length: 6 }, (_, i) => Object.values(per(addM(cur, i - 5)))).flat());
+  const by = cats.filter(k => now[k] || was[k]).sort((a, b) => now[b] - now[a] || was[b] - was[a]);
+  const diff = k => !was[k] ? `tidak ada di ${nm(pm)}` : `${nm(pm)} ${short(was[k])}` + (now[k] === was[k] ? ' · sama' : ` · <em class="${now[k] > was[k] ? 'up' : ''}">${now[k] > was[k] ? '▲' : '▼'} ${Math.round(Math.abs(now[k] - was[k]) / was[k] * 100)}%</em>`);
+  return `<h4>${cmp ? `${nm(m)} dibanding ${nm(pm)}` : 'Isi kelompok · ' + ymLabel(m)}</h4>${cmp && m === thisMonth() ? `<p class="hint" style="margin:-4px 0 8px">${ymLabel(m)} masih berjalan, ${nm(pm)} sebulan penuh.</p>` : ''}
+    <div class="card">${by.length ? by.map(k => `<button class="grow-row rmr" data-cattx="${esc(k)}"><span class="gic" aria-hidden="true">${iconOf(k)}</span>
+      <span class="grow"><b>${esc(k)}</b><i class="gbar"><i style="width:${now[k] / max * 100}%"></i>${was[k] ? `<u style="left:${Math.min(was[k] / max, 1) * 100}%"></u>` : ''}</i>${cmp ? `<small>${diff(k)}</small>` : ''}</span><b class="gamt">${short(now[k])}</b></button>`).join('') : '<p class="lead" style="margin:0">Belum ada pengeluaran.</p>'}</div>`;
+}
+// Ganti bulan: baris meluncur ke urutan barunya dan batang memanjang atau memendek dari panjang lamanya.
+function rmDraw() {
+  const box = $('rmParts'); if (!box) return;
+  const rows = () => [...box.querySelectorAll('.rmr')], old = {}, bar = b => b.querySelector('.gbar i');
+  rows().forEach(b => old[b.dataset.cattx] = { y: b.offsetTop, w: bar(b).style.width });
+  $('rmTrend').innerHTML = trendSvg(); $('rmLead').innerHTML = rmLead(); $('sheet').querySelector('.shead .eb').textContent = ymLabel(rmMonth()) + ' · serumah';
+  box.style.minHeight = box.offsetHeight + 'px'; // lembar tidak ikut memendek, grafik tetap di bawah jari
+  box.innerHTML = rmParts(); if (calm()) return;
+  const r = rows(); if (!r.length) return void fx(box, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+  r.forEach(b => { const o = old[b.dataset.cattx], w = bar(b).style.width;
+    fx(bar(b), [{ width: o ? o.w : '0%' }, { width: w }], { duration: 420, fill: 'none' });
+    if (!o) fx(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'none' }); else if (o.y !== b.offsetTop) fx(b, [{ transform: `translateY(${o.y - b.offsetTop}px)` }, { transform: 'none' }], { duration: 380, fill: 'none' }); });
+}
 function catTxSheet(c) {
-  const g = (D.groups || []).find(x => x[0] === c), cats = catsOf(c), l = houseOut(cur).filter(t => cats.includes(t.cat)).sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
-  const tot = sum(l), lim = (D.budgets || {})[g ? 'G:' + c : c] || 0, ps = tot ? Math.round(sum(l.filter(t => (t.oleh || 'suami') === 'suami')) / tot * 100) : 0;
-  const by = g ? cats.map(k => [k, sum(l.filter(t => t.cat === k))]).filter(x => x[1]).sort((a, b) => b[1] - a[1]) : [], side = w => sum(l.filter(t => (t.pihak || t.oleh || 'suami') === w));
-  if (rmCat !== c) rmSel = null; rmCat = c;
-  openSheet(s2head(ymLabel(cur) + ' · serumah', (g ? g[1] : iconOf(c)) + ' ' + esc(c)) + `<div class="s2p">
-    <p class="lead"><b>${short(tot)}</b>${lim ? ' dari bujet ' + short(lim) + ' (' + Math.round(tot / lim * 100) + '%)' : ''}${tot ? `<br>Dibayar ${esc(nameOf('suami'))} ${ps}% · ${esc(nameOf('istri'))} ${100 - ps}%` : ''}${c === 'Orang tua' && tot ? `<br>Untuk pihak ${esc(nameOf('istri'))} ${short(side('istri'))} · pihak ${esc(nameOf('suami'))} ${short(side('suami'))}` : ''}</p>
+  const g = (D.groups || []).find(x => x[0] === c);
+  if (!sheetOn()) rmSel = null; rmCat = c; // dari kelompok ke kategorinya: bulan yang dipilih ikut
+  openSheet(s2head(ymLabel(rmMonth()) + ' · serumah', (g ? g[1] : iconOf(c)) + ' ' + esc(c)) + `<div class="s2p">
+    <p class="lead" id="rmLead">${rmLead()}</p>
     <div class="card" id="rmTrend">${trendSvg()}</div></div>
-    <h4>${by.length ? 'Isi kelompok' : l.length + ' transaksi'}</h4>
-    ${by.length ? `<div class="card">${by.map(([k, n]) => `<button class="grow-row" data-cattx="${esc(k)}"><span class="gic" aria-hidden="true">${iconOf(k)}</span>
-      <span class="grow"><b>${esc(k)}</b><i class="gbar"><i style="width:${n / by[0][1] * 100}%"></i></i></span><b class="gamt">${short(n)}</b></button>`).join('')}</div>` : `<div class="card">${l.length ? l.map(t => `<button class="crow dtx" data-txe="${esc(t.id)}" aria-label="Ubah ${esc(t.note || t.cat)}"><span class="emo" aria-hidden="true">${txIcon(t)}${av(t)}</span>
-      <div class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.metode].filter(Boolean).join(' · '))}</span></div><span class="amt">${fmt(t.amount)}</span></button>`).join('') : '<p class="lead" style="margin:0">Belum ada transaksi.</p>'}</div>`}`, '#sheetTitle', 'two');
+    <div id="rmParts">${rmParts()}</div>`, '#sheetTitle', 'two');
 }
 // Rincian biaya toko per metode bayar dan bulan (dari chip Pembayaran). Ketuk baris = form Ubah.
 function baySheet(m, q) {
@@ -4024,7 +4055,7 @@ function dateUI(root) {
 let sheetT;
 // Grafik tren toko: ketuk kolom bulan untuk melihat angkanya.
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-tki]'); if (!g) return; const i = +g.dataset.tki; tkSel = tkSel === i ? null : i; render(); });
-document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-rmi]'); if (!g) return; const i = +g.dataset.rmi; rmSel = rmSel === i ? null : i; if ($('rmTrend')) $('rmTrend').innerHTML = trendSvg(); });
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-rmi]'); if (!g) return; const i = +g.dataset.rmi; rmSel = rmSel === i ? null : i; rmDraw(); });
 document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-tki],[data-rmi]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } });
 // Tombol back HP: pindah menu dan buka layar isian masing-masing menambah satu langkah riwayat.
 // Back menutup layar isian dulu, lalu kembali ke menu sebelumnya. Di Apps Script lewat google.script.history (alamat halaman atas).
