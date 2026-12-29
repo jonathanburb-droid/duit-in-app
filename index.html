@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '202b970e';
+window.BOOT_V = 'a9ec0d00';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -2794,7 +2794,7 @@ function tkSheet(type, t, keep) {
     const setCart = (n, d) => { const was = qCartSum(); qCartAdd(n, d); if (qCart.length) sumA(); else if (parseRp($('tA').value) === was) $('tA').value = ''; if (cartBump(n, $('tCart'))) { drawFav(); drawP(); } else drawAll(); };
     const pickP = n => {
       const baru = !qCart.some(x => x.n === n), cari = !!$('tQ').value; $('tQ').value = ''; setCart(n, 1);
-      if (!(baru && cartFocus(n, $('tCart'))) && cari) $('tQ').focus();
+      if (!(baru && cartFocus(n, $('tCart'))) && cari && kbUp()) $('tQ').focus();
     };
     $('tQ').oninput = drawP; drawAll(); if (keep && qCartSum() !== keep.s) $('tA').value = qCart.length ? qCartSum().toLocaleString('id-ID') : '';
     $('tFav').onclick = e => { const pp = e.target.closest('[data-tkprod]'); if (pp) pickP(pp.dataset.tkprod); };
@@ -5019,10 +5019,24 @@ function prodCart(p) {
       <button type="button" class="icon-btn" data-${p}cq="-1" data-${p}cn="${esc(x.n)}" aria-label="Kurangi ${esc(x.n)}">−</button><b class="qcn">${x.q}</b><button type="button" class="icon-btn" data-${p}cq="1" data-${p}cn="${esc(x.n)}" aria-label="Tambah ${esc(x.n)}">+</button></div>`).join('')}
     <p class="qctot">Total produk <b data-ct>Rp${qCartSum().toLocaleString('id-ID')}</b></p></div>` : '';
 }
+// Keyboard HP terbuka = tinggi layar terlihat menyusut jauh. Begitu keyboard diturunkan, kolomnya ikut dilepas:
+// kalau tetap aktif, Android memunculkan keyboard lagi (dan menggulir ke kolom itu) pada ketukan berikutnya.
+let kbT = 0;
+function kbFit() {
+  if (!window.visualViewport) return;
+  const on = visualViewport.height < innerHeight * .78, was = document.body.classList.contains('kb');
+  document.body.classList.toggle('kb', on); clearTimeout(kbT);
+  if (was && !on) kbT = setTimeout(kbDrop, 200);
+}
+const kbInp = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null; };
+const kbDrop = () => { const a = kbInp(); if (a) a.blur(); };
+// Boleh mempertahankan fokus: keyboard sedang terbuka, atau memakai mouse di komputer.
+const kbUp = () => document.body.classList.contains('kb') || matchMedia('(pointer: fine)').matches;
+if (window.visualViewport) visualViewport.addEventListener('resize', kbFit);
 // Tombol jumlah dan pilih produk tidak mengambil fokus dari kolom yang sedang diisi, jadi keyboard HP tetap terbuka.
 // Pilih produk saat kolom Pembeli aktif tetap menurunkan keyboard supaya daftarnya terlihat.
 const keepKb = b => !!b && (b.matches('[data-qcq],[data-tkcq],[data-qpq]') || (b.matches('[data-qprod],[data-tkprod]') && !['qBuy', 'tP'].includes((document.activeElement || {}).id)));
-document.addEventListener('mousedown', e => { if (keepKb(e.target.closest && e.target.closest('button')) && /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) e.preventDefault(); });
+document.addEventListener('mousedown', e => { if (keepKb(e.target.closest && e.target.closest('button')) && kbInp()) { if (kbUp()) e.preventDefault(); else kbDrop(); } });
 // Jumlah berubah: baris diperbarui di tempat. Digambar ulang (false) hanya kalau produk masuk atau keluar keranjang.
 function cartBump(n, box) {
   const x = qCart.find(y => y.n === n), cs = [...box.querySelectorAll('[data-cs]')].find(i => i.dataset.cs === n);
@@ -5323,8 +5337,7 @@ async function startQuick() {
     qRender();
   };
   try { const q = JSON.parse(localStorage.getItem(qdKey()) || 'null'); if (q && q.d === localToday()) q.l.forEach(t => qDone.push(t)); } catch (e) {}
-  // Keyboard HP terbuka = tinggi layar terlihat menyusut jauh.
-  if (window.visualViewport) { const kb = () => document.body.classList.toggle('kb', visualViewport.height < window.innerHeight * 0.78); visualViewport.addEventListener('resize', kb); kb(); }
+  kbFit();
   let restored = false;
   const doRestore = () => { if (!restored) { restored = true; restoreQ(); qList(); } };
   if (saved) { ready(saved); doRestore(); }
@@ -5368,7 +5381,7 @@ $('quick').addEventListener('click', e => {
       $('qIn').value = [it.total ? it.total.toLocaleString('id-ID') : '', it.items.filter(x => !x.pn).map(x => x.name).join(', ')].filter(Boolean).join(' ');
       return qRender();
     }
-    qCartAdd(pp.dataset.qprod, 1); const ketik = $('qIn').value.trim(); $('qIn').value = ketik.split(/\s+/).filter(w => qAmtTok(w.toLowerCase())).join(' '); qRender(); if ((qCart.find(x => x.n === pp.dataset.qprod) || {}).q === 1) { const f = cartFocus(pp.dataset.qprod, $('qProd')); cartShow(pp.dataset.qprod); if (f) return; } if (ketik) $('qIn').focus({ preventScroll: true }); return; }
+    qCartAdd(pp.dataset.qprod, 1); const ketik = $('qIn').value.trim(); $('qIn').value = ketik.split(/\s+/).filter(w => qAmtTok(w.toLowerCase())).join(' '); qRender(); if ((qCart.find(x => x.n === pp.dataset.qprod) || {}).q === 1) { const f = cartFocus(pp.dataset.qprod, $('qProd')); cartShow(pp.dataset.qprod); if (f) return; } if (ketik && kbUp()) $('qIn').focus({ preventScroll: true }); return; }
   const nh = e.target.closest('[data-qnote]'); if (nh) {
     const x = noteHits($('qIn').value)[+nh.dataset.qnote]; if (!x) return;
     $('qIn').value = [x.n].concat($('qIn').value.split(/\s+/).filter(w => /\d/.test(w))).join(' ') + ' '; qPick.cat = (QT ? D.tcats.Beli : D.cats).some(c => c[0] === x.c) ? x.c : null; qPick.met = qMetList().includes(x.m) ? x.m : null;
