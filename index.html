@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '5c24223c';
+window.BOOT_V = '038d4edf';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -512,7 +512,6 @@ putSkin();
   .custst div { padding: 10px 12px; border-radius: 14px; background: rgba(127,127,127,.12); } .custst span { display: block; font-size: 12px; color: var(--muted); } .custst b { font-size: 17px; }
   .rk { font-size: 16px; font-weight: 800; color: var(--muted); }
   .tkday { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
-  .tkdeck { margin-top: 26px; grid-template-columns: minmax(0, 1fr); } .tkdeck .grow { min-width: 0; }
   @media (max-width: 360px) { .week { gap: 0; } .week .num { width: 40px; } }
   @keyframes wkR { from { opacity: 0; transform: translateX(40px); } }
   @keyframes wkL { from { opacity: 0; transform: translateX(-40px); } }
@@ -838,7 +837,7 @@ putSkin();
   /* Pie pengeluaran di Laporan */
   :root { --p0: #257de0; --p1: #f47230; --p2: #00b894; --p3: #f2a600; --p4: #ee7fac; --p5: #008a17; --p6: #6a4ce2; --p7: #A9ADB8; }
   :root[data-theme="dark"] { --p0: #338ced; --p1: #e76624; --p2: #00a888; --p3: #d28e05; --p4: #e24d8b; --p5: #0aac23; --p6: #9887ef; --p7: #6E7280; }
-  .pcard { margin-top: 14px; padding: 18px 16px 6px; } .pie { position: relative; width: min(240px, 72vw); margin: 0 auto 14px; } .pie svg { display: block; width: 100%; } .pie path { cursor: pointer; outline-offset: -2px; transition: opacity .15s; } .pie path:active { opacity: .7; }
+  .pcard { margin-top: 14px; padding: 18px 16px 6px; } .pie { position: relative; width: min(240px, 72vw); margin: 0 auto 14px; } .pie svg { display: block; width: 100%; } .pie path { cursor: pointer; outline: none; transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .25s; } .pie svg { overflow: visible; } .pie path:focus-visible { stroke: var(--ink); stroke-width: 2; } .pie path.sel { transform: translate(var(--dx), var(--dy)); } .pie.on path:not(.sel) { opacity: .4; } @media (prefers-reduced-motion: reduce) { .pie path { transition: none; } }
   .pcmid { position: absolute; inset: 21%; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; white-space: nowrap; }
   .pcmid span { font-size: 12px; color: var(--muted); } .pcmid b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
   .pdl { font-style: normal; font-weight: 700; font-size: 12px; color: var(--muted); } .pdl.up, .late { color: var(--bad); } .pdl.dn { color: var(--good); }
@@ -847,6 +846,8 @@ putSkin();
   .pch { display: flex; justify-content: space-between; gap: 12px; } .pch > div:last-child { text-align: right; } .pch span { display: block; font-size: 12px; color: var(--muted); } .pch b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; } .pch > div:last-child b { color: var(--muted); font-weight: 600; }
   .bbar.pcb { height: 10px; margin: 8px 0; border-radius: 5px; } .pcf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 13px; color: var(--muted); margin-bottom: 12px; } .pcf b { color: var(--ink); } .pcf .late { color: var(--bad); } .pcf .pdl { font-size: 13px; }
   .lead.pcby { margin: 0 0 12px; font-size: 13px; } .pcln { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; } .pcln .late { color: var(--bad); } .pctl .sub { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); } .pctl .sub b { color: var(--ink); } .pctl .sub b.lowr { color: var(--bad); }
+  .tkl { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; font: inherit; color: var(--ink); text-align: left; } .tkl .grow { min-width: 0; } .tkl .grow b, .tkl .grow span { display: block; } .tkl .grow span { font-size: 12.5px; color: var(--muted); } .pcv b.tkv, .pcrow .pcv b.tkv { display: block; font-size: 19px; font-weight: 800; color: var(--good); } .pcv b.tkv.neg { color: var(--bad); }
+  .sm3 { display: flex; margin: 2px 0 14px; } .sm3 > div { flex: 1; text-align: center; border-left: 1px solid var(--line); } .sm3 > div:first-child { border: 0; } .sm3 span { display: block; font-size: 12px; color: var(--muted); } .sm3 b { font-size: 17px; }
   .pcbud { justify-content: flex-end; margin: 4px 0 12px; } html:root[data-skin="min"] .pcbud { display: none; }
   .pcdots { display: flex; justify-content: center; gap: 5px; margin: 2px 0 14px; } .pcdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: .35; } .pcdots .on { opacity: 1; width: 14px; border-radius: 3px; }
   #view.anim .pie svg { animation: pcin .6s var(--ease) both; } @keyframes pcin { from { opacity: 0; transform: rotate(-50deg) scale(.86); } } @media (prefers-reduced-motion: reduce) { #view.anim .pie svg { animation: none; } }
@@ -1745,7 +1746,7 @@ function render() {
   if (sheetSelf && sheetSelf.k === 'bdue' && sheetOn() && !sheetPend && !upGoing) queueMicrotask(() => { if (sheetSelf && sheetSelf.k === 'bdue' && sheetOn() && !sheetPend) sheetRe(); });
   const v = $('view');
   v.querySelectorAll('.htabs[id^="tb-"]').forEach(c => { TBX[c.id.slice(3)] = c.scrollLeft; });
-  v.innerHTML = ({ home: vHome, tx: vTx, ttx: vTtx, alloc: vAssets, month: vMonth, toko: vToko })[view]();
+  v.innerHTML = ({ home: vHome, tx: vTx, ttx: vTtx, alloc: vAssets, month: vMonth, toko: vToko })[view](); pcSync();
   const homeIn = performance.now() - homeT0 < 700;
   v.classList.toggle('anim', animIn && !homeIn);
   if (homeIn) playHome(v);
@@ -1755,7 +1756,7 @@ function render() {
   if (animIn || animCount) countUp(v);
   animIn = animCount = false;
   if (yr) yLoad(); else loadOlder(addM(cur, -5));
-  bindDeck('deck', 'goals'); bindDeck('cdeck', 'cards'); ['rek', 'pj', 'cust'].forEach(dk => bindDeck(dk + 'Deck', dk)); tint(); tabsAfter();
+  bindDeck('deck', 'goals'); bindDeck('cdeck', 'cards'); ['rek', 'pj'].forEach(dk => bindDeck(dk + 'Deck', dk)); tint(); tabsAfter();
   v.querySelectorAll('.bsort [aria-pressed="true"]').forEach(a => { const c = a.parentNode; if (a.offsetLeft + a.offsetWidth > c.clientWidth) c.scrollLeft = a.offsetLeft + a.offsetWidth - c.clientWidth + 8; });
 }
 
@@ -1831,31 +1832,42 @@ let catAll = false;
 // Pie pengeluaran: ketuk irisan atau baris = aktual vs bujet, ketuk tengah = total vs bujet.
 // Warna menempel pada kategorinya (urutan tetap), bukan pada peringkatnya; merah tidak dipakai karena berarti lewat bujet.
 const pcG = n => (D.groups || []).find(g => g[0] === n), pcIco = n => pcG(n) ? pcG(n)[1] : iconOf(n);
-function pcColors(names) {
-  const all = (D.groups || []).map(g => g[0]).concat(D.cats.map(c => c[0])), used = new Set(), o = {};
+function pcColors(names, all = (D.groups || []).map(g => g[0]).concat(D.cats.map(c => c[0]))) {
+  const used = new Set(), o = {};
   names.forEach(n => { let i = Math.max(all.indexOf(n), 0) % 7; while (used.has(i)) i = (i + 1) % 7; used.add(i); o[n] = `var(--p${i})`; });
   return o;
 }
-const pcDelta = (a, b) => `<em class="pdl${!b || a === b ? '' : a > b ? ' up' : ' dn'}">${!b ? 'baru' : a === b ? 'sama' : (a > b ? '▲ ' : '▼ ') + (a >= b * 10 ? Math.round(a / b) + '×' : Math.round(Math.abs(a - b) / b * 100) + '%')}</em>`;
+// g = naik itu bagus (penjualan, laba).
+const pcDelta = (a, b, g) => `<em class="pdl${!b || a === b ? '' : a > b === !g ? ' up' : ' dn'}">${!b ? 'baru' : a === b ? 'sama' : (a > b ? '▲ ' : '▼ ') + (a >= b * 10 ? Math.round(a / b) + '×' : Math.round(Math.abs(a - b) / b * 100) + '%')}</em>`;
 const pcWas = () => Object.fromEntries(byGroup(prevPart(stats(addM(cur, -1)).out, cur)));
 function pcRow([n, v], color, was, home) {
   const g = pcG(n), lim = (D.budgets || {})[g ? 'G:' + n : n], p = lim ? Math.round(sum(home.filter(t => catsOf(n).includes(t.cat))) / lim * 100) : 0;
   return `<button class="pcrow" data-cattx="${esc(n)}"><i style="background:${color}"></i><span class="grow"><b>${pcIco(n)} ${esc(n)}</b>${lim ? `<span${p >= 100 ? ' class="late"' : ''}>${p}% bujet${fWho === 'all' ? '' : ' serumah'}</span>` : ''}</span><span class="pcv"><b>${short(v)}</b>${Object.keys(was).length ? pcDelta(v, was[n]) : ''}</span></button>`;
 }
+// parts: [nama, nilai, warna, atribut ketuk, kunci lembar]. Irisan yang lembarnya terbuka memisahkan diri (pcSync).
+function pieSvg(parts, mid) {
+  const C = 120, R = 112, r = 74, tot = parts.reduce((t, x) => t + x[1], 0); let a = -Math.PI / 2;
+  return `<div class="pie"><svg viewBox="0 0 240 240">${parts.map(([n, v, c, at, k]) => {
+    const w = v / tot * 2 * Math.PI, many = parts.length > 1, gap = many ? Math.min(.011, w / 4) : 0, a0 = a + gap, a1 = a + Math.min(w, 2 * Math.PI - .0001) - gap, m = a + w / 2, b = a1 - a0 > Math.PI ? 1 : 0, p = (q, z) => (C + Math.cos(q) * z).toFixed(2) + ' ' + (C + Math.sin(q) * z).toFixed(2), d = f => (many ? f(m) * 11 : 0).toFixed(1) + 'px'; a += w;
+    return `<path d="M${p(a0, R)}A${R} ${R} 0 ${b} 1 ${p(a1, R)}L${p(a1, r)}A${r} ${r} 0 ${b} 0 ${p(a0, r)}Z" style="fill:${c};--dx:${d(Math.cos)};--dy:${d(Math.sin)}" data-k="${esc(k)}" ${at} tabindex="0" role="button" aria-label="${esc(n)} ${Math.round(v / tot * 100)}%"/>`; }).join('')}</svg>${mid}</div>`;
+}
+// Tanpa k: ikuti lembar yang terbuka. Kategori yang tidak punya irisan sendiri menandai Lainnya.
+function pcSync(k) {
+  const pie = document.querySelector('#view .pie'); if (!pie) return;
+  const ps = [...pie.querySelectorAll('path')], ks = k ? [k] : [sheetSelf, ...up.slice().reverse()].filter(Boolean).map(x => x.k), has = q => ps.some(p => p.dataset.k === q);
+  const sel = ks.find(has) || (ks.some(q => /^(cat|tkp)/.test(q)) ? ['pcrest', 'tkrest'].find(has) : '');
+  pie.classList.toggle('on', !!sel); ps.forEach(p => p.classList.toggle('sel', p.dataset.k === sel));
+}
+let pcGo = false;
 // Lebih dari 6 kategori: 5 terbesar, sisanya digabung jadi Lainnya.
 const pcSplit = l => l.length > 6 ? [l.slice(0, 5), l.slice(5)] : [l, []];
 function pieCard(s) {
   const l = byGroup(s.out), [top, rest] = pcSplit(l);
   if (!l.length) return `<div id="budC">${empty('Belum ada pengeluaran di bulan ini.', 'Catat pengeluaran')}</div>`;
   const was = pcWas(), wt = Object.values(was).reduce((a, n) => a + n, 0), home = houseOut(cur), col = pcColors(top.map(x => x[0])), rv = rest.reduce((a, x) => a + x[1], 0);
-  const parts = top.map(([n, v]) => [n, v, col[n], `data-cattx="${esc(n)}"`]).concat(rest.length ? [['Lainnya', rv, 'var(--p7)', 'data-act="pcrest"']] : []);
-  const C = 120, R = 112, r = 74; let a = -Math.PI / 2;
-  const arcs = parts.map(([n, v, c, at]) => {
-    const w = v / s.spent * 2 * Math.PI, gap = parts.length > 1 ? Math.min(.011, w / 4) : 0, a0 = a + gap, a1 = a + Math.min(w, 2 * Math.PI - .0001) - gap, b = a1 - a0 > Math.PI ? 1 : 0, p = (q, z) => (C + Math.cos(q) * z).toFixed(2) + ' ' + (C + Math.sin(q) * z).toFixed(2); a += w;
-    return `<path d="M${p(a0, R)}A${R} ${R} 0 ${b} 1 ${p(a1, R)}L${p(a1, r)}A${r} ${r} 0 ${b} 0 ${p(a0, r)}Z" style="fill:${c}" ${at} tabindex="0" role="button" aria-label="${esc(n)} ${Math.round(v / s.spent * 100)}%"/>`; }).join('');
+  const parts = top.map(([n, v]) => [n, v, col[n], `data-cattx="${esc(n)}"`, 'cat' + n]).concat(rest.length ? [['Lainnya', rv, 'var(--p7)', 'data-act="pcrest"', 'pcrest']] : []);
   const rw = rest.reduce((t, x) => t + (was[x[0]] || 0), 0);
-  return `<div id="budC" class="card pcard"><div class="pie"><svg viewBox="0 0 240 240">${arcs}</svg>
-      <button class="pcmid" data-act="pctot" aria-label="Total dan bujet"><span>Pengeluaran ›</span><b>${short(s.spent)}</b>${wt ? pcDelta(s.spent, wt) + `<span>vs ${prevLbl(cur)}</span>` : ''}</button></div>
+  return `<div id="budC" class="card pcard">${pieSvg(parts, `<button class="pcmid" data-act="pctot" aria-label="Total dan bujet"><span>Pengeluaran ›</span><b>${short(s.spent)}</b>${wt ? pcDelta(s.spent, wt) + `<span>vs ${prevLbl(cur)}</span>` : ''}</button>`)}
     ${top.map(x => pcRow(x, col[x[0]], was, home)).join('')}
     ${rest.length ? `<button class="pcrow" data-act="pcrest"><i style="background:var(--p7)"></i><span class="grow"><b>Lainnya</b><span>${rest.length} kategori</span></span><span class="pcv"><b>${short(rv)}</b>${wt ? pcDelta(rv, rw) : ''}</span></button>` : ''}</div>`;
 }
@@ -2001,7 +2013,8 @@ function failRetry() { const l = failAll(); l.forEach(failDrop); l.forEach(x => 
 const custLate = () => { const ok = bellOk(); return Object.values(tkCustData().by).map(x => { const d = x.l[x.l.length - 1].date; return { ...x, d, days: dayDiff(d, D.today), k: 'c:' + x.n + '|' + d }; }).filter(x => x.l.length >= 2 && x.days > 30 && x.days <= 90 && !ok.includes(x.k)).sort((a, b) => b.amt - a.amt); };
 // Kabar versi: muncul paling atas di lonceng tiap orang sampai ketuk Mengerti; sesudahnya tetap bisa dibuka dari bawah Setting.
 // Versi berikutnya: ganti v dan isinya, lonceng memberi tahu lagi dengan sendirinya.
-const APP = { v: '2.2', sub: 'Pie pengeluaran di Laporan, plus semua yang baru sejak 2.0', list: [
+const APP = { v: '2.3', sub: 'Laporan Toko baru, plus semua yang baru sejak 2.0', list: [
+  ['🧁', 'Laporan Toko baru', 'Pie per jenis kue. Ketuk irisan untuk varian dan pembelinya, geser untuk pindah kue. Laba dan Pelanggan tinggal diketuk.'],
   ['🥧', 'Pie pengeluaran', 'Di Laporan, ketuk irisan untuk lihat aktual, bujet, dan naik turunnya. Geser untuk pindah kategori. Sisa pemasukan ada di tengah pie.'],
   ['📈', 'Grafik saldo', 'Di Aset, tiap rekening punya garis saldo 30 hari. Ketuk kartunya, lalu geser jari di grafik untuk lihat saldo per tanggal.'],
   ['🎨', 'Tema dan warna', 'Setting → Tampilan. Pilih Minimalis atau Buku Besar, lalu salah satu dari 5 warna. Berlaku di HP masing-masing.'],
@@ -2599,21 +2612,22 @@ function rmDraw() {
     if (!o) fx(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'none' }); else if (o.y !== b.offsetTop) fx(b, [{ transform: `translateY(${o.y - b.offsetTop}px)` }, { transform: 'none' }], { duration: 380, fill: 'none' }); });
 }
 // Geser kiri/kanan di lembar = kategori berikutnya sesuai urutan di pie. Tidak menumpuk: Back tetap ke daftar asal.
+const pcDots = (l, c) => l.length > 1 ? `<p class="pcdots" aria-hidden="true">${l.map(n => `<i${n === c ? ' class="on"' : ''}></i>`).join('')}</p>` : '';
 const catOrd = () => { const l = byGroup(stats(cur).out).map(x => x[0]); return l.length > 1 && l.includes(rmCat) ? l : []; };
 function catStep(d) {
-  const l = catOrd(), n = l[l.indexOf(rmCat) + d]; if (!l.length || !n) return;
-  sheetSelf = { k: 'cat' + n }; catTxSheet(n); $('sheet').scrollTop = 0;
+  const tk = sheetSelf.k === 'tkp' + tkFn, l = tk ? tkOrd() : catOrd(), n = l[l.indexOf(tk ? tkFn : rmCat) + d]; if (!l.length || !n) return;
+  sheetSelf = { k: (tk ? 'tkp' : 'cat') + n }; if (tk) tkFam(n); else catTxSheet(n); $('sheet').scrollTop = 0;
   $('sheet').querySelectorAll('#sheetTitle, .s2p, #rmParts').forEach(x => fx(x, [{ opacity: 0, transform: `translateX(${d * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, fill: 'none' }));
 }
 {
   let g = null; const el = $('sheet');
-  el.addEventListener('touchstart', e => { g = e.touches.length === 1 && sheetSelf && sheetSelf.k === 'cat' + rmCat ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  el.addEventListener('touchstart', e => { g = e.touches.length === 1 && sheetSelf && (sheetSelf.k === 'cat' + rmCat || sheetSelf.k === 'tkp' + tkFn) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
   el.addEventListener('touchend', e => { const k = g; g = null; if (!k) return; const x = e.changedTouches[0].clientX - k.x, y = e.changedTouches[0].clientY - k.y; if (Math.abs(x) > 56 && Math.abs(x) > Math.abs(y) * 2) catStep(x < 0 ? 1 : -1); }, { passive: true });
 }
 function catTxSheet(c, now) {
   const g = (D.groups || []).find(x => x[0] === c);
   if (now || !sheetOn()) rmSel = null; rmCat = c; // dari kelompok ke kategorinya: bulan yang dipilih ikut
-  openSheet(s2head(ymLabel(rmMonth()) + ' · serumah', (g ? g[1] : iconOf(c)) + ' ' + esc(c)) + (catOrd().length ? `<p class="pcdots" aria-hidden="true">${catOrd().map(n => `<i${n === c ? ' class="on"' : ''}></i>`).join('')}</p>` : '') + `<div class="s2p">
+  openSheet(s2head(ymLabel(rmMonth()) + ' · serumah', (g ? g[1] : iconOf(c)) + ' ' + esc(c)) + pcDots(catOrd(), c) + `<div class="s2p">
     <div id="rmLead">${rmLead()}</div>
     <div class="card" id="rmTrend">${trendSvg()}</div></div>
     <div id="rmParts">${rmParts()}</div>`, '#sheetTitle', 'two', { k: 'cat' + c, fn: () => catTxSheet(c) });
@@ -2983,11 +2997,78 @@ function tkBulk() {
   draw();
 }
 let tkSel = null;
-let tkOpen = false;
-document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tkmore') && view === 'toko') tkOpen = e.target.open; }, true);
+// Jenis kue. Produk daftar dikenali dari kategorinya, catatan bebas ("Roti & donut") dari katanya; urutan = prioritas.
+const TKF = [['Bolu jadul', '🍞', /\bbolu(?! ketan)|cake potong/], ['Chiffon', '🍰', /chiffon/], ['Kue kering', '🍪', /kue kering|nastar|sagu|putri salju|putel|lidah kucing|kastengel|semprit|cookies/], ['Donut', '🍩', /don[ua]t/],
+  ['Roti', '🥐', /\broti|sobek|sisir|bread|garlic|burger|pizza/], ['Bakpao', '🥟', /bakpao/], ['Jajanan pasar', '🍡', /jajanan|lumpang|risol|egg tart|talam|klepon|mangkok|pempek/], ['Cake', '🎂', /cake|marmer|brownies|ketan hitam|b'?day/], ['Seasonal', '🥭', /seasonal|mango/], ['Kemasan', '📦', /kemasan|\bbox\b/]];
+const TKN = 'Tanpa nama kue', tkFamOf = x => (TKF.find(f => f[2].test(String(x).toLowerCase())) || [''])[0], tkFamIco = n => (TKF.find(f => f[0] === n) || [0, n === TKN ? '🧾' : '🧁'])[1];
+// Isi satu penjualan: [{ f: jenis, n: varian, q, v }]. Nominalnya dibagi menurut harga daftar; bagian yang hanya teks dibagi rata dari sisanya.
+const tkMemo = new WeakMap();
+function tkItems(t) {
+  const key = t.note + '|' + t.amount + '|' + (D.prod || []).length, m = tkMemo.get(t); if (m && m.key === key) return m.l;
+  const cart = [], txt = [], read = (x, last) => { const c = tkNoteCart(x); cart.push(...c.cart); String(c.rest || '').split(/,\s+/).filter(Boolean).forEach(y => { const z = y.replace(/\s+·\s[^·]*$/, ''); if (!last && z !== y) read(z, true); else txt.push(y); }); };
+  read(t.note, false);
+  const seen = {}; txt.flatMap(x => x.split(/\s*[&+,]\s*|\s+dan\s+/)).forEach(x => { const f = tkFamOf(x), q = x.match(/\bx\s?(\d{1,3})\b/i); if (f) seen[f] = (seen[f] || 0) + (q ? +q[1] : 0); });
+  const fs = Object.keys(seen), base = cart.reduce((a, x) => a + x.p * x.q, 0), over = Math.max(t.amount - base, 0), txtV = !fs.length ? 0 : base ? over : t.amount, k = base ? (t.amount - txtV) / base : 0;
+  const cat = n => (D.prod.find(x => x[1] === n) || [''])[0];
+  const l = cart.map(x => ({ f: tkFamOf(cat(x.n)) || tkFamOf(x.n) || cat(x.n), n: x.n, q: x.q, v: x.p * x.q * k })).concat(fs.map(f => ({ f, n: '', q: seen[f], v: txtV / fs.length })));
+  if (!l.length || (!base && !fs.length)) { l.length = 0; l.push({ f: TKN, n: '', q: 0, v: t.amount }); }
+  tkMemo.set(t, { key, l }); return l;
+}
+// Pembanding toko memakai bulan kalender: bulan berjalan hanya sampai tanggal yang sama.
+const tkCut = m => { const pm = addM(m, -1), d = pm + D.today.slice(7), last = q => new Date(+q.slice(0, 4), +q.slice(5), 0).getDate(); return m === calMonth() && +D.today.slice(8) < last(m) && +D.today.slice(8) < last(pm) ? d : ''; };
+// Bulan pertama toko tercatat bisa mulai di tengah bulan: labelnya menyebut tanggalnya.
+const tkPrevLbl = m => { const pm = addM(m, -1), c = tkCut(m), b = BLN[+pm.slice(5) - 1].slice(0, 3), f = tkAll().reduce((a, t) => t.date < a ? t.date : a, '9'); if (f.startsWith(pm) && +f.slice(8) > 5) return +f.slice(8) + '–' + +(c ? c.slice(8) : new Date(+pm.slice(0, 4), +pm.slice(5), 0).getDate()) + ' ' + b; return !c ? b : (c.slice(8) === '01' ? '1 ' : '1–' + +c.slice(8) + ' ') + b; };
+const tkAll = () => TK().older ? TK().older.tx.concat(TK().tx) : TK().tx;
+const tkJual = (m, cut) => tkAll().filter(t => t.type === 'Jual' && t.date.startsWith(m) && (!cut || t.date <= cut));
+const tkByFam = l => { const o = {}; l.forEach(t => tkItems(t).forEach(x => { const g = o[x.f] = o[x.f] || { f: x.f, v: 0, q: 0, some: false }; g.v += x.v; g.q += x.q; if (!x.q) g.some = true; })); return o; };
+const tkQ = g => g.q ? g.q + (g.some ? '+' : '') + ' terjual' : 'jumlah tidak tercatat';
+// Lima jenis teratas; sisanya, Kemasan, dan yang tanpa nama digabung jadi Lainnya.
+function tkSplit(l) {
+  const a = Object.values(tkByFam(l)).filter(x => x.v > 0).sort((x, y) => y.v - x.v), out = x => x.f === TKN || x.f === 'Kemasan', named = a.filter(x => !out(x)), n = a.length > 6 || a.some(out) ? 5 : 6;
+  return [named.slice(0, n), named.slice(n).concat(a.filter(out))];
+}
+const tkRow = (g, color, was, cmp) => `<button class="pcrow" data-tfam="${esc(g.f)}"><i style="background:${color}"></i><span class="grow"><b>${tkFamIco(g.f)} ${esc(g.f)}</b><span>${tkQ(g)}</span></span><span class="pcv"><b>${short(g.v)}</b>${cmp ? pcDelta(Math.round(g.v), Math.round((was[g.f] || { v: 0 }).v), true) : ''}</span></button>`;
+const tkSumN = (m, cut) => { const l = tkAll().filter(t => t.date.startsWith(m) && (!cut || t.date <= cut)), jual = sum(l.filter(t => t.type === 'Jual')), hpp = Math.round(jual * hppPct() / 100); return { jual, laba: jual - hpp - sum(l.filter(t => t.type === 'Beli' && !HPPC.includes(t.cat))) }; };
 function vToko() {
   if (yr) return vYearTk();
-  const s = tkStats(cur), prev = tkStats(addM(cur, -1));
+  const s = tkStats(cur), pm = addM(cur, -1), cut = tkCut(cur), pv = tkSumN(pm, cut), jual = tkJual(cur), [top, rest] = tkSplit(jual), was = tkByFam(tkJual(pm, cut)), cmp = pv.jual > 0;
+  const col = pcColors(top.map(x => x.f), TKF.map(f => f[0])), rv = rest.reduce((a, x) => a + x.v, 0), rw = rest.reduce((a, x) => a + (was[x.f] || { v: 0 }).v, 0);
+  const parts = top.map(x => [x.f, x.v, col[x.f], `data-tfam="${esc(x.f)}"`, 'tkp' + x.f]).concat(rest.length ? [['Lainnya', rv, 'var(--p7)', 'data-act="tkrest"', 'tkrest']] : []);
+  const { by, named } = tkCustData(), who = new Set(named.filter(t => t.date.startsWith(cur)).map(t => t.pembeli)), baru = [...who].filter(n => by[n].l[0].date.startsWith(cur)).length, late = tkLapsed(by).length;
+  return `
+  ${whoSeg()}
+  ${DEMO_NOTE()}
+  ${parts.length ? `<div class="card pcard">${pieSvg(parts, `<button class="pcmid" data-act="tklaba" aria-label="Penjualan dan laba"><span>Penjualan ›</span><b>${short(s.jual)}</b>${cmp ? pcDelta(s.jual, pv.jual, true) + `<span>vs ${tkPrevLbl(cur)}</span>` : ''}</button>`)}
+    ${top.map(x => tkRow(x, col[x.f], was, cmp)).join('')}
+    ${rest.length ? `<button class="pcrow" data-act="tkrest"><i style="background:var(--p7)"></i><span class="grow"><b>Lainnya</b><span>${rest.length} jenis</span></span><span class="pcv"><b>${short(rv)}</b>${cmp ? pcDelta(Math.round(rv), Math.round(rw), true) : ''}</span></button>` : ''}</div>` : empty('Belum ada penjualan di bulan ini.', '')}
+  <button class="card tkl" data-act="tklaba"><span class="grow"><b>Laba</b><span>${s.jual ? 'margin ' + Math.round(s.margin * 100) + '%' : 'belum ada penjualan'}</span></span><span class="pcv"><b class="tkv${s.laba < 0 ? ' neg' : ''}">${short(s.laba)}</b>${s.laba > 0 && pv.laba > 0 ? pcDelta(s.laba, pv.laba, true) : ''}</span></button>
+  <button class="card tkl" data-act="tkcust"><span class="grow"><b>Pelanggan</b><span>${named.length ? `${who.size} pembeli · ${baru} baru${late ? ' · ' + late + ' lama tidak pesan' : ''}` : 'isi nama pembeli saat mencatat'}</span></span><span aria-hidden="true">›</span></button>`;
+}
+function tkRest() {
+  const rest = tkSplit(tkJual(cur))[1]; if (!rest.length) return;
+  const l = tkJual(addM(cur, -1), tkCut(cur)), was = tkByFam(l);
+  openSheet(s2head(ymLabel(cur), 'Lainnya') + `<div class="s2p"><div class="card">${rest.map(x => tkRow(x, 'var(--p7)', was, l.length)).join('')}</div></div>`, '#sheetTitle', 'two', { k: 'tkrest', fn: tkRest });
+}
+// Satu jenis kue: terjual, penjualan, grafik 6 bulan (ketuk = bulan itu), varian, pembeli.
+let tkFn = '', tkFm = 5;
+const tkOrd = () => { const l = tkSplit(tkJual(cur)).flat().map(x => x.f); return l.includes(tkFn) ? l : []; };
+function tkFam(f, now) {
+  if (now) tkFm = 5; tkFn = f;
+  const m = addM(cur, tkFm - 5), of = (q, c) => tkByFam(tkJual(q, c))[f] || { v: 0, q: 0, some: false }, g = of(m), p = of(addM(m, -1), tkCut(m)), tot = sum(tkJual(m)), vs = Array.from({ length: 6 }, (_, i) => of(addM(cur, i - 5)).v), max = Math.max(1, ...vs);
+  const va = {}, bu = {}, ls = []; tkJual(m).forEach(t => { const x = tkItems(t).filter(y => y.f === f); if (!x.length) return; const v = x.reduce((a, y) => a + y.v, 0); ls.push([t, v]); x.forEach(y => { const z = va[y.n] = va[y.n] || { n: y.n, q: 0, v: 0 }; z.q += y.q; z.v += y.v; }); if (t.pembeli) { const z = bu[t.pembeli] = bu[t.pembeli] || { n: t.pembeli, k: 0, v: 0 }; z.k++; z.v += v; } });
+  const row = (a, b, v, at) => `<${at ? 'button' : 'div'} class="pcrow"${at || ''}><span class="grow"><b>${esc(a)}</b><span>${esc(b)}</span></span><span class="pcv"><b>${short(v)}</b></span></${at ? 'button' : 'div'}>`, byV = o => Object.values(o).sort((a, b) => b.v - a.v), vl = byV(va), bl = byV(bu).slice(0, 5);
+  openSheet(s2head(ymLabel(m), tkFamIco(f) + ' ' + esc(f)) + pcDots(tkOrd(), f) + `<div class="s2p">
+    <div class="pch"><div><span>Terjual</span><b>${g.q ? g.q + (g.some ? '+' : '') : '?'}</b></div><div><span>Penjualan</span><b>${short(g.v)}</b></div></div>
+    <div class="pcf" style="margin-top:8px"><span>${tot ? Math.round(g.v / tot * 100) + '% dari penjualan' : ''}</span><span>${p.v ? pcDelta(Math.round(g.v), Math.round(p.v), true) + ` vs ${tkPrevLbl(m)} <b>${short(p.v)}</b>` : 'Belum ada di ' + tkPrevLbl(m)}</span></div>
+    <div class="card"><div class="tkchart"><svg class="trend" viewBox="0 0 320 124" role="img" aria-label="Penjualan ${esc(f)} 6 bulan">${vs.map((v, i) => { const x = 14 + i * 52, h = Math.max(v / max * 92, v ? 3 : 0), q = addM(cur, i - 5); return `<g class="tkcol" data-tfs="${i}" tabindex="0" role="button" aria-label="${ymLabel(q)}: ${short(v)}"><rect x="${x - 6}" y="0" width="52" height="124" fill="transparent"/><rect x="${x + 7}" y="${100 - h}" width="26" height="${h}" rx="5" fill="${DV[0]}"${i === tkFm ? '' : ' opacity=".5"'}/><text x="${x + 20}" y="118" text-anchor="middle" font-size="11" font-weight="${i === tkFm ? 700 : 500}" fill="currentColor">${BLN[+q.slice(5) - 1].slice(0, 3)}</text></g>`; }).join('')}<line x1="8" x2="312" y1="100" y2="100" stroke="var(--line)"/></svg></div></div></div>
+    ${vl.some(x => x.n) ? `<h4>Varian</h4><div class="card">${vl.map(x => row(x.n || 'Tanpa varian', x.q ? x.q + ' terjual' : 'jumlah tidak tercatat', x.v)).join('')}</div>` : ''}
+    ${bl.length ? `<h4>Pembeli teratas</h4><div class="card">${bl.map(x => row(x.n, x.k + 'x pesan', x.v, ` data-cust="${esc(x.n)}"`)).join('')}</div>` : ''}
+    ${ls.length ? `<h4>${ls.length} catatan</h4><div class="card">${ls.sort((a, b) => b[0].date.localeCompare(a[0].date)).slice(0, 30).map(([t, v]) => row(t.note || t.cat, [dayLabel(t.date), t.pembeli].filter(Boolean).join(' · '), v, ` data-tkedit="${esc(t.id)}"`)).join('')}</div>` : ''}
+    <p class="hint" style="margin:10px 0 0">${g.some ? 'Tanda + berarti ada catatan tanpa jumlah. ' : ''}Catatan berisi beberapa kue dibagi menurut harga daftar.</p>`, '#sheetTitle', 'two', { k: 'tkp' + f, fn: () => tkFam(f) });
+}
+// Penjualan sampai laba, tren 6 bulan, dan isi biaya.
+function tkLaba() {
+  const s = tkStats(cur);
   const bc = Object.entries(s.l.filter(t => t.type === 'Beli' && !HPPC.includes(t.cat)).reduce((o, t) => (o[t.cat] = (o[t.cat] || 0) + t.amount, o), {})).sort((a, b) => b[1] - a[1]);
   const ms = Array.from({ length: 6 }, (_, i) => addM(cur, i - 5)), st = ms.map(tkStats), max = Math.max(1, ...st.map(x => Math.max(x.jual, x.keluar))), H = 92, bw = 14;
   // Biaya di grafik = uang yang benar-benar keluar (semua catatan biaya), bukan perkiraan HPP.
@@ -3003,29 +3084,21 @@ function vToko() {
     return `<g class="tkcol" data-tki="${i}" tabindex="0" role="button" aria-label="${ymLabel(m)}: penjualan ${short(st[i].jual)}, biaya ${short(st[i].keluar)}"><rect x="${x - 6}" y="0" width="52" height="124" fill="transparent"/>` + [st[i].jual, st[i].keluar].map((n, j) => { const h = Math.max(n / max * H, n ? 3 : 0); return `<rect x="${x + j * (bw + 3)}" y="${8 + H - h}" width="${bw}" height="${h}" rx="4" fill="${DV[j ? 1 : 0]}"${on(i) ? '' : ' opacity=".55"'}/>`; }).join('') + '</g>'
       + `<text x="${x + bw + 1}" y="118" text-anchor="middle" font-size="11" font-weight="${m === cur ? 700 : 500}" fill="currentColor">${BLN[Number(m.slice(5)) - 1].slice(0, 3)}</text>`; }).join('')}
     <line x1="8" x2="312" y1="${8 + H}" y2="${8 + H}" stroke="var(--line)"/>${trend}</svg>`;
-  const tip = tkSel == null ? '<div class="tktip idle">Ketuk bulan untuk lihat angkanya</div>' : `<div class="tktip"><b>${ymShort(ms[tkSel])}</b><span><i style="background:${DV[0]}"></i>${short(st[tkSel].jual)}</span><span><i style="background:${DV[1]}"></i>${short(st[tkSel].keluar)}</span></div>`;
+  const tip = tkSel == null ? '<div class="tktip idle">Ketuk bulan untuk lihat angkanya</div>' : `<div class="tktip"><b>${ymShort(ms[tkSel])}</b><span><i style="background:${DV[0]}"></i>${short(st[tkSel].jual)}</span><span><i style="background:${DV[1]}"></i>${short(st[tkSel].keluar)}</span><span>laba ${short(st[tkSel].laba)}</span></div>`;
   // Biaya bulan ini menurut kategori dan cara bayar (jenis Beli). Gaji pemilik (Ambil) tidak ikut.
   const beli = s.l.filter(t => t.type === 'Beli'), tb = sum(beli), by = Object.entries(beli.reduce((o, t) => { const q = t.metode || 'Tunai'; o[q] = (o[q] || 0) + t.amount; return o; }, {})).sort((x, y) => y[1] - x[1]);
   const mini = (ic, n, v, all, attr) => `<${attr ? 'button' : 'div'} class="grow-row"${attr || ''}><span class="gic" aria-hidden="true">${ic}</span><span class="grow"><b>${esc(n)}</b><i class="gbar"><i style="width:${v / all * 100}%"></i></i></span><b class="gamt">${short(v)}</b></${attr ? 'button' : 'div'}>`;
-  return `
-  ${whoSeg()}
-  ${DEMO_NOTE()}
-  <div class="card" style="margin-top:14px">
-      <div class="crow"><div class="grow"><b class="tkbig${s.laba < 0 ? ' neg' : s.laba > 0 ? ' pos' : ''}">${fmt(s.laba)}</b><span>laba ${ymLabel(cur)}${s.jual ? ' · margin ' + Math.round(s.margin * 100) + '%' : ''}</span></div></div>
-      <div class="tkgrid"><div><span>Penjualan</span><b>${short(s.jual)}</b></div><div><span>HPP ${hppPct()}%</span><b>${short(s.hpp)}</b></div><div><span>Biaya lain</span><b>${short(s.opex)}</b></div></div>
-      ${s.hpp && s.belanja > s.hpp * 1.1 ? '<p class="gsub" style="margin:10px 0 0;color:var(--bad)"><b>Belanja bahan lebih besar dari HPP</b></p>' : ''}
-      <details class="tkmore"${tkOpen ? ' open' : ''}><summary>Rincian</summary>
-      <p class="gsub" style="margin:10px 0 0">Laba kotor ${short(s.kotor)} · Kas toko ${short(tkKas())}</p>
-      ${s.belanja || s.hpp ? `<p class="gsub" style="margin:6px 0 0">Belanja bahan & kemasan ${short(s.belanja)} vs HPP ${short(s.hpp)}</p>` : ''}
-      ${prev.jual || prev.beli ? `<p class="gsub" style="margin:6px 0 0">Bulan lalu: penjualan ${short(prev.jual)}, laba ${short(prev.laba)}</p>` : ''}
-      ${s.ambil ? `<p class="gsub" style="margin:6px 0 0">Gaji pemilik diambil ${short(s.ambil)}</p>` : ''}
-      ${bc.length ? `<p class="plab">Biaya lain</p>${bc.map(([c, n]) => mini(tkIcon({ type: 'Beli', cat: c }), c, n, s.opex)).join('')}` : ''}
-      ${by.length ? `<p class="plab">Semua biaya dibayar lewat</p>${by.map(([q, v]) => mini(metIco(q), q, v, tb, ` data-bay="${cur}|${esc(q)}"`)).join('')}` : ''}
-      </details>
-  </div>
-  ${tkCust()}
-  <div>${sec('Tren 6 bulan')}<div class="card"><div class="tkchart">${tip}${svg}</div><div class="tleg"><span><i style="background:${DV[0]}"></i>Penjualan</span><span><i style="background:${DV[1]}"></i>Biaya (uang keluar)</span>${trend ? '<span><i style="background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);height:3px"></i>Tren</span>' : ''}</div>
-    ${trend ? '' : '<p class="legend">Garis tren muncul setelah toko berjalan 2 bulan.</p>'}</div></div>`;
+  const n = s.l.filter(t => t.type === 'Jual').length, pv = tkSumN(addM(cur, -1), tkCut(cur)), ln = (a, b, v, c) => `<div class="pcrow"><span class="grow"><b>${a}</b><span>${b}</span></span><span class="pcv"><b${c ? ` class="${c}"` : ''}>${v}</b></span></div>`, neg = v => v ? '−' + short(v) : short(0);
+  openSheet(s2head(ymLabel(cur), 'Penjualan ke laba') + `<div class="s2p"><div class="card">
+      ${ln('Penjualan', n ? n + ' pesanan · rata-rata ' + short(s.jual / n) : 'belum ada', short(s.jual))}
+      ${ln('HPP', hppPct() + '% dari penjualan', neg(s.hpp))}
+      ${ln('Biaya lain', bc.length ? esc(bc.slice(0, 3).map(x => x[0]).join(', ')) : 'belum ada', neg(s.opex))}
+      ${ln('Laba', (s.jual ? 'margin ' + Math.round(s.margin * 100) + '%' : '') + (s.laba > 0 && pv.laba > 0 ? ` · ${pcDelta(s.laba, pv.laba, true)} vs ${tkPrevLbl(cur)}` : ''), short(s.laba), 'tkv' + (s.laba < 0 ? ' neg' : ''))}</div>
+    ${s.hpp && s.belanja > s.hpp * 1.1 ? '<p class="gsub" style="margin:10px 0 0;color:var(--bad)"><b>Belanja bahan lebih besar dari HPP</b></p>' : ''}</div>
+    <h4>Tren 6 bulan</h4><div class="card"><div class="tkchart">${tip}${svg}</div><div class="tleg"><span><i style="background:${DV[0]}"></i>Penjualan</span><span><i style="background:${DV[1]}"></i>Biaya (uang keluar)</span>${trend ? '<span><i style="background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);height:3px"></i>Tren</span>' : ''}</div></div>
+    <h4>Kas dan belanja</h4><div class="card">${ln('Kas toko', 'sampai hari ini', short(tkKas()))}${s.belanja || s.hpp ? ln('Belanja bahan & kemasan', 'dibanding HPP ' + short(s.hpp), short(s.belanja)) : ''}${s.ambil ? ln('Gaji pemilik diambil', 'tidak mengurangi laba', short(s.ambil)) : ''}</div>
+    ${bc.length ? `<h4>Biaya lain</h4><div class="card">${bc.map(([c, v]) => mini(tkIcon({ type: 'Beli', cat: c }), c, v, s.opex)).join('')}</div>` : ''}
+    ${by.length ? `<h4>Semua biaya dibayar lewat</h4><div class="card">${by.map(([q, v]) => mini(metIco(q), q, v, tb, ` data-bay="${cur}|${esc(q)}"`)).join('')}</div>` : ''}`, '#sheetTitle', 'two', { k: 'tklaba', fn: tkLaba });
 }
 // Pelanggan toko: hanya penjualan yang diisi nama pembeli. Tumpukan kartu Bulan ini, Minggu ini, Lama tidak pesan.
 function tkCustData() {
@@ -3033,32 +3106,20 @@ function tkCustData() {
   named.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(t => { const x = by[t.pembeli] = by[t.pembeli] || { n: t.pembeli, l: [], amt: 0 }; x.l.push(t); x.amt += t.amount; });
   return { all, named, by };
 }
+const tkLapsed = by => Object.values(by).filter(x => x.l.length >= 2 && x.l[x.l.length - 1].date < addD(D.today, -30)).sort((a, b) => b.amt - a.amt);
 function tkCust() {
   const { all, named, by } = tkCustData();
-  const head = sec('Pelanggan', Object.keys(by).length ? `<div class="secr"><button class="link" data-act="custall">Semua ${Object.keys(by).length} →</button></div>` : '');
-  if (!named.length) return `<div>${head}<div class="card"><p class="hint" style="margin:0">Isi nama pembeli saat mencatat penjualan (tombol Catat). Pelanggan terbanyak, yang lama tidak pesan, dan riwayat tiap pelanggan muncul di sini.</p></div></div>`;
   const rank = l => { const g = {}; l.forEach(t => { const x = g[t.pembeli] = g[t.pembeli] || { n: t.pembeli, amt: 0, k: 0 }; x.amt += t.amount; x.k++; }); return Object.values(g).sort((a, b) => b.amt - a.amt || b.k - a.k); };
-  const wk0 = addD(D.today, -((new Date(D.today + 'T00:00').getDay() + 6) % 7));
-  const mon = named.filter(t => t.date.startsWith(cur)), week = named.filter(t => t.date >= wk0 && t.date <= D.today);
-  const who = [...new Set(mon.map(t => t.pembeli))], baru = who.filter(n => by[n].l[0].date.startsWith(cur)).length;
-  const avgOf = m => { const l = all.filter(t => t.date.startsWith(m)); return l.length ? sum(l) / l.length : 0; }, avg = avgOf(cur), avgP = avgOf(addM(cur, -1));
-  const unnamed = all.filter(t => t.date.startsWith(cur) && !t.pembeli).length;
-  const lapsed = Object.values(by).filter(x => x.l.length >= 2 && x.l[x.l.length - 1].date < addD(D.today, -30)).sort((a, b) => b.amt - a.amt).slice(0, 5);
-  const medal = i => ['🥇', '🥈', '🥉'][i] || `<b class="rk">${i + 1}</b>`;
-  const rows = (l, empty) => l.length ? l.slice(0, 5).map((x, i) => `<button class="rekrow" data-cust="${esc(x.n)}"><span class="emo" aria-hidden="true">${medal(i)}</span>
-    <span class="grow"><b>${esc(x.n)}</b><span>${x.k}x pesan</span></span><span class="amt in">${short(x.amt)}</span></button>`).join('') : `<p class="none">${empty}</p>`;
-  const at = DK.cust = wrap(DK.cust, 3), dc = (i, title, sub, body) => `<div class="day-card dcard ${deckCls(i, 3, at)}"${i === at ? '' : ' aria-hidden="true"'}><div class="dh"><b>${title}</b><span class="dhr"><span>${sub}</span>${i ? '' : eyeBtn()}</span></div>${body}</div>`;
-  const pct = avgP && avg ? ` ${avg >= avgP ? '▲' : '▼'}${Math.abs(Math.round((avg - avgP) / avgP * 100))}% vs bulan lalu` : '';
-  return `<div>${head}<div class="deck ndeck tkdeck" id="custDeck">
-    ${dc(0, '🏆 Bulan ini', BLN[+cur.slice(5) - 1], rows(rank(mon), 'Belum ada penjualan bernama bulan ini.')
-      + `<p class="gsub" style="margin:10px 0 0">${who.length} pembeli · ${baru} baru · ${who.length ? Math.round((who.length - baru) / who.length * 100) : 0}% langganan</p>`
-      + (avg ? `<p class="gsub" style="margin:4px 0 0">Rata-rata per pesanan ${short(avg)}${pct}</p>` : '')
-      + (unnamed ? `<p class="gsub" style="margin:4px 0 0">${unnamed} penjualan bulan ini belum ada nama pembeli</p>` : ''))}
-    ${dc(1, '📅 Minggu ini', dayLabel(wk0) + ' – ' + dayLabel(D.today), rows(rank(week), 'Belum ada penjualan bernama minggu ini.'))}
-    ${dc(2, '💤 Lama tidak pesan', '> 30 hari', lapsed.length ? lapsed.map(x => `<button class="rekrow" data-cust="${esc(x.n)}"><span class="emo" aria-hidden="true">👤</span>
-      <span class="grow"><b>${esc(x.n)}</b><span>terakhir ${dayLabel(x.l[x.l.length - 1].date)} · ${x.l.length}x pesan</span></span><span class="amt">${short(x.amt)}</span></button>`).join('')
-      + '<p class="gsub" style="margin:10px 0 0">Pernah beli 2x atau lebih. Bisa disapa lagi 👋</p>' : '<p class="none">Semua pelanggan langganan masih aktif 👍</p>')}
-  </div><div class="deck-foot">${dotsOf('cust', 3, at, ['Bulan ini', 'Minggu ini', 'Lama tidak pesan'])}<span>ketuk nama = riwayat</span></div></div>`;
+  const wk0 = addD(D.today, -((new Date(D.today + 'T00:00').getDay() + 6) % 7)), mon = named.filter(t => t.date.startsWith(cur)), week = cur === calMonth() ? named.filter(t => t.date >= wk0 && t.date <= D.today) : [];
+  const who = [...new Set(mon.map(t => t.pembeli))], baru = who.filter(n => by[n].l[0].date.startsWith(cur)).length, unnamed = all.filter(t => t.date.startsWith(cur) && !t.pembeli).length, late = tkLapsed(by).slice(0, 5);
+  const row = (ic, n, b, v) => `<button class="rekrow" data-cust="${esc(n)}"><span class="emo" aria-hidden="true">${ic}</span><span class="grow"><b>${esc(n)}</b><span>${b}</span></span><span class="amt in">${short(v)}</span></button>`;
+  const rows = l => `<div class="card">${l.slice(0, 5).map((x, i) => row(['🥇', '🥈', '🥉'][i] || `<b class="rk">${i + 1}</b>`, x.n, x.k + 'x pesan', x.amt)).join('')}</div>`;
+  openSheet(s2head(ymLabel(cur), 'Pelanggan') + (!named.length ? '<p class="lead">Isi nama pembeli saat mencatat penjualan. Peringkat, yang lama tidak pesan, dan riwayat tiap pelanggan muncul di sini.</p>' : `<div class="s2p">
+    <div class="sm3"><div><span>Pembeli</span><b>${who.length}</b></div><div><span>Baru</span><b>${baru}</b></div><div><span>Langganan</span><b>${who.length ? Math.round((who.length - baru) / who.length * 100) : 0}%</b></div></div>
+    ${mon.length ? rows(rank(mon)) : '<p class="none">Belum ada penjualan bernama bulan ini.</p>'}${unnamed ? `<p class="hint" style="margin:8px 0 0">${unnamed} penjualan bulan ini belum ada nama pembeli.</p>` : ''}</div>
+    ${week.length ? `<h4>Minggu ini</h4>${rows(rank(week))}` : ''}
+    ${late.length ? `<h4>Lama tidak pesan</h4><div class="card">${late.map(x => row('💤', x.n, `terakhir ${dayLabel(x.l[x.l.length - 1].date)} · ${x.l.length}x pesan`, x.amt)).join('')}</div>` : ''}
+    <button class="btn block" style="margin-top:14px" data-act="custall">Semua ${Object.keys(by).length} pembeli</button>`), '#sheetTitle', 'two', { k: 'tkcust', fn: tkCust });
 }
 function custSheet(name) {
   const x = tkCustData().by[name]; if (!x) return;
@@ -4495,10 +4556,11 @@ function dateUI(root) {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.pie path')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 let sheetT;
 // Grafik tren toko: ketuk kolom bulan untuk melihat angkanya.
-document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-tki]'); if (!g) return; const i = +g.dataset.tki; tkSel = tkSel === i ? null : i; render(); });
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-tki]'); if (!g) return; const i = +g.dataset.tki; tkSel = tkSel === i ? null : i; if (sheetOn()) sheetRe(); });
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-tfs]'); if (!g) return; tkFm = +g.dataset.tfs; sheetRe(); });
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-rmi]'); if (!g) return; const i = +g.dataset.rmi; rmSel = rmSel === i ? null : i; rmDraw(); });
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-yi]'); if (!g) return; const i = +g.dataset.yi; ySel = ySel === i ? null : i; render(); });
-document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-tki],[data-rmi],[data-yi]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } });
+document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-tki],[data-rmi],[data-yi],[data-tfs]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } });
 // Tombol back HP: pindah menu dan buka layar isian masing-masing menambah satu langkah riwayat.
 // Back menutup layar isian dulu, lalu kembali ke menu sebelumnya. Di Apps Script lewat google.script.history (alamat halaman atas).
 const GH = !DEMO && window.google && google.script && google.script.history;
@@ -4614,6 +4676,7 @@ function openSheet(html, focusSel, cls, keep) {
   const wide = ret ? ret.full : same && full;
   if (two) S2.open(wide ? 'full' : 'half', stay || !!ret);
   if ((ret || same) && (!two || wide)) $('sheet').scrollTop = ret ? ret.y : y; else if (deep) $('sheet').scrollTop = 0;
+  pcSync();
 }
 // Kembali satu tingkat. Kalau daftarnya sudah tidak ada isinya, semua lembar ditutup.
 function sheetUp(fromBack) {
@@ -4638,7 +4701,7 @@ function closeSheet(fromBack, all) {
     sheetPend = true; queueMicrotask(() => { if (sheetPend) { sheetPend = false; sheetUp(false); } }); return;
   }
   if (hSheet && !fromBack) { hSheet = false; hSkip++; history.go(-1 - up.length); }
-  up = []; sheetSelf = null; sheetPend = false;
+  up = []; sheetSelf = null; sheetPend = false; pcSync();
   if ($('sheetWrap').hidden) return;
   const two = S2.at() !== 'closed'; if (two) S2.go('closed');
   $('sheetWrap').classList.add('out');
@@ -4974,6 +5037,8 @@ document.addEventListener('pointercancel', e => swEnd(e, true));
 document.addEventListener('click', e => {
   if (swBlock) { e.preventDefault(); return; }
   const b = e.target.closest('button, .pie path'); if (!b) return;
+  // Irisan pie memisahkan diri dulu, baru lembarnya naik.
+  if (b.matches('.pie path') && !pcGo && !calm()) { const k = b.dataset.k; pcSync(k); setTimeout(() => { const p = [...document.querySelectorAll('#view .pie path')].find(x => x.dataset.k === k); if (!p) return; pcGo = true; try { p.dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { pcGo = false; } }, 220); return; }
   if (b.hasAttribute('data-close')) return closeSheet();
   // Tombol di halaman Catat (tagihan, jenis lain) bekerja dengan data aplikasi, bukan data Catat.
   if (qOv && !apQ && b.closest('#qDue, #qMore')) apStart();
@@ -5063,6 +5128,7 @@ document.addEventListener('click', e => {
   if (b.dataset.ycm) { const [m, c] = b.dataset.ycm.split('|'); cur = m; return catTxSheet(c, true); }
   if (b.dataset.ygo) { yOut(b.dataset.ygo); animIn = true; render(); return window.scrollTo(0, 0); }
   if (b.dataset.cattx) return catTxSheet(b.dataset.cattx);
+  if (b.dataset.tfam) return tkFam(b.dataset.tfam, true);
   if (b.dataset.bay) { const [m, q] = b.dataset.bay.split('|'); return baySheet(m, q); }
   if (b.dataset.del) { const t = D.tx.find(x => x.id === b.dataset.del); if (sheetOn()) closeSheet(); return t && txDel(t); }
   const act = b.dataset.act;
@@ -5086,6 +5152,9 @@ document.addEventListener('click', e => {
   else if (act === 'bretry') { failRetry(); render(); sheetRe(); }
   else if (act === 'pcrest') pcRest();
   else if (act === 'pctot') pcTotal();
+  else if (act === 'tklaba') { tkSel = null; tkLaba(); }
+  else if (act === 'tkcust') tkCust();
+  else if (act === 'tkrest') tkRest();
   else if (act === 'catall') { catAll = !catAll; render(); }
   else if (act === 'dueall') { dueAll = !dueAll; dueDraw(); }
   else if (act === 'rutin') rutinList();
