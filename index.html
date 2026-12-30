@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'f607669d';
+window.BOOT_V = '4e317ea3';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -53,6 +53,11 @@ var NIGHT = false; try { NIGHT = localStorage.getItem('duit-night') === '1'; } c
 var isNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6; };
 var wantDark = () => THEME === 'dark' || (THEME === 'auto' && (matchMedia('(prefers-color-scheme: dark)').matches || (NIGHT && isNight())));
 document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
+// Gaya tampilan (per HP): kosong = kaca (bawaan), 'min' = Minimalis, 'buku' = Buku Besar. Dua terakhir punya warna sendiri-sendiri.
+var SKIN = '', WARNA = { min: 'hitam', buku: 'hijau' };
+try { SKIN = localStorage.getItem('duit-skin') || ''; Object.assign(WARNA, JSON.parse(localStorage.getItem('duit-warna') || '{}')); } catch (e) {}
+var putSkin = () => { const d = document.documentElement.dataset; if (WARNA[SKIN]) { d.skin = SKIN; d.warna = WARNA[SKIN]; } else { delete d.skin; delete d.warna; } };
+putSkin();
 </script>
 <style>
   :root {
@@ -566,7 +571,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .qask { padding: 12px 0; border-top: 1px solid var(--line); } .qask > b, .qask > .legend { display: block; margin-bottom: 6px; }
   /* Kategori: yang tersering tampil semua tanpa digeser, sisanya di Lainnya. */
   #qCats { flex-wrap: wrap; overflow: visible; } #qCats .qinc { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--good); } #qCats .qpil { flex: 1 0 100%; font-size: 14px; font-weight: 600; color: #B4320F; } :root[data-theme="dark"] #qCats .qpil { color: #FF9A80; }
-  #qCats button { max-width: 100%; } #qCats button[aria-pressed="true"], .qcgrid button[aria-pressed="true"] { background: #D23E1F !important; border-color: #D23E1F !important; color: #fff !important; }
+  #qCats button { max-width: 100%; } #qCats button[aria-pressed="true"], .qcgrid button[aria-pressed="true"] { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on, #fff) !important; }
   .qcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
   .qcgrid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 8px 4px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.7); color: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; }
   :root[data-theme="dark"] .qcgrid button { background: rgba(255,255,255,.06); } .qcgrid i { font-style: normal; font-size: 24px; }
@@ -757,7 +762,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .grow-row .grow b { display: block; font-size: 14px; font-weight: 600; }
   .gbar { display: block; height: 4px; border-radius: 3px; background: var(--track); margin-top: 5px; overflow: hidden; } .gbar i { display: block; height: 100%; border-radius: 3px; background: var(--muted); opacity: .55; }
   .gamt { font-size: 14px; white-space: nowrap; }
-  .rmr { padding: 9px 0; } .rmr .gamt { min-width: 74px; text-align: right; } .rmr .gbar { position: relative; overflow: visible; height: 6px; } .rmr .gbar i { background: #7C6BD6; opacity: 1; } .rmr .gbar u { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: .6; }
+  .rmr { padding: 9px 0; } .rmr .gamt { min-width: 74px; text-align: right; } .rmr .gbar { position: relative; overflow: visible; height: 6px; } .rmr .gbar i { background: var(--d0, #7C6BD6); opacity: 1; } .rmr .gbar u { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: .6; }
   .cmp { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); } .cmp em { font-style: normal; white-space: nowrap; font-weight: 700; color: var(--good); } .cmp em.up { color: var(--bad); } #rmParts .card { position: relative; }
   .gmore { min-height: 40px; padding: 0; font-size: 13px; }
   .gmeta > span { display: block; white-space: normal; }
@@ -857,6 +862,73 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
     .donut-wrap { grid-template-columns: 108px minmax(0, 1fr); gap: 12px; }
     .donut, .donut svg { width: 108px; height: 108px; }
   }
+  /* ---- Gaya lain: Minimalis dan Buku Besar. --c = warna pilihan, --on = tulisan di atasnya. Lima warna, versi terang dan gelap. ---- */
+  html:root[data-warna="hitam"] { --c: #151515; --on: #fff; } html:root[data-warna="hijau"] { --c: #17603D; --on: #fff; } html:root[data-warna="biru"] { --c: #1F4FA3; --on: #fff; }
+  html:root[data-warna="marun"] { --c: #8A2433; --on: #fff; } html:root[data-warna="ungu"] { --c: #5B3A99; --on: #fff; }
+  html:root[data-theme="dark"][data-warna] { --on: #121212; } html:root[data-theme="dark"][data-warna="hitam"] { --c: #EDEDED; } html:root[data-theme="dark"][data-warna="hijau"] { --c: #7FD3A3; }
+  html:root[data-theme="dark"][data-warna="biru"] { --c: #9DBDFF; } html:root[data-theme="dark"][data-warna="marun"] { --c: #F2A3AF; } html:root[data-theme="dark"][data-warna="ungu"] { --c: #C9B3FF; }
+  html:root[data-skin] { --accent: var(--c); --accent-soft: var(--soft); --glass: var(--card); --glass-edge: var(--line); --s2bg: var(--sheet); --muted-bg: var(--muted); --track: var(--soft); --grid: var(--line); --g0: var(--soft); --g1: var(--soft); --g2: var(--soft);
+    --s-lav: var(--soft); --s-peach: var(--soft); --s-cream: var(--soft); --s-mint: var(--soft); --shadow: none; background: var(--bg); }
+  html:root[data-skin="min"] { --bg: #fff; --card: #fff; --sheet: #fff; --ink: #141414; --muted: #616161; --line: #E4E4E4; --soft: color-mix(in srgb, var(--c) 7%, #fff); --good: #1B6B45; --bad: #B3261E; }
+  html:root[data-skin="min"][data-theme="dark"] { --bg: #0F0F10; --card: #0F0F10; --sheet: #171718; --ink: #F1F1F1; --muted: #A6A6A8; --line: #2B2B2D; --soft: color-mix(in srgb, var(--c) 13%, #0F0F10); --good: #6FD39C; --bad: #FF8F80; }
+  html:root[data-skin="buku"] { --bg: color-mix(in srgb, var(--c) 12%, #fff); --card: color-mix(in srgb, var(--c) 4%, #fff); --sheet: color-mix(in srgb, var(--c) 7%, #fff); --ink: color-mix(in srgb, var(--c) 32%, #101010); --muted: color-mix(in srgb, var(--c) 34%, #4C4C4C);
+    --line: color-mix(in srgb, var(--c) 28%, #fff); --soft: color-mix(in srgb, var(--c) 12%, #fff); --hero: color-mix(in srgb, var(--c) 82%, #000); --rule: #D9898D; --good: #17603D; --bad: #B4232A; }
+  html:root[data-skin="buku"][data-theme="dark"] { --bg: color-mix(in srgb, var(--c) 6%, #0C0D0D); --card: color-mix(in srgb, var(--c) 9%, #131414); --sheet: color-mix(in srgb, var(--c) 8%, #111212); --ink: color-mix(in srgb, var(--c) 14%, #F4F4F4); --muted: color-mix(in srgb, var(--c) 26%, #A2A2A2);
+    --line: color-mix(in srgb, var(--c) 24%, #1B1C1C); --soft: color-mix(in srgb, var(--c) 17%, #131414); --hero: color-mix(in srgb, var(--c) 22%, #101111); --rule: #7E4448; --good: #7FD3A3; --bad: #FF9285; }
+  html:root[data-skin="buku"][data-warna="marun"] { --rule: #8FA9CC; } html:root[data-skin="buku"][data-warna="marun"][data-theme="dark"] { --rule: #46597A; }
+  html:root[data-skin] body::before, html:root[data-skin] .hero::before, html:root[data-skin] .hero::after, html:root[data-skin] .goal .deco { display: none; }
+  /* Permukaan rata: tanpa kaca, kilau, dan bayangan. */
+  html:root[data-skin] :is(.card, .stat, .month, .icon-btn, .note, .empty, .day-card, .whoseg, .tfsearch, .tfbtn, .hero, .sheet, .cbill, .goal), html:root[data-skin] :is(nav .bar-in, .pinpad button, .qmore button, .tkf button) { background: var(--card); border: 1px solid var(--line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html:root[data-skin] :is(.stat.lav, .stat.peach, .stat.cream, .stat.mint) { background: var(--card); }
+  html:root[data-skin] .sheet, html:root[data-skin] .sheet.kbfit, html:root[data-skin] .backdrop .sheet.two { background: var(--sheet); border-color: transparent; } html:root[data-skin] .backdrop .sheet.two { box-shadow: 0 80px 0 var(--sheet); }
+  html:root[data-skin] :is(.field input, .field textarea, .field select, .qin, .bkrow input, .bkrow select, .tmrow input, .cicn, #pin) { background: var(--card); border-color: var(--edge); color: var(--ink); }
+  html:root[data-skin] :is(.chips button, .qchips button, .qcgrid button, .bsort button) { background: var(--card); border-color: var(--line); color: var(--ink); }
+  html:root[data-skin] :is(.chips, .qchips, .bsort, .tkf) button[aria-pressed="true"], html:root[data-skin] :is(.btn.small, .btn.primary, #nav .add, .pinpad .go, #upd .btn, .tfbtn.on, .qcgrid button[aria-pressed="true"], .htabs .tbpill) { background: var(--c); border-color: var(--c); color: var(--on); box-shadow: none; }
+  html:root[data-skin] #tp-s .crow .btn.small, html:root[data-skin] .chips button.cmore { background: none; border-color: transparent; color: var(--c); }
+  html:root[data-skin] .seg { background: var(--soft); } html:root[data-skin] .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--edge); }
+  /* Hijau: tautan memakai warna tulisan supaya tidak terbaca sebagai pemasukan. */
+  html:root[data-skin][data-warna="hijau"] :is(.link, #eyeTop, #tp-s .crow .btn.small, .chips button.cmore) { color: var(--ink); }
+  html:root[data-skin] .crow:has(+ .seg) { border-bottom: 0; } html:root[data-skin] .dots button i { background: var(--line); } html:root[data-skin] .dots button[aria-current="true"] i { background: var(--c); }
+  html:root[data-skin] .bill.due .bday { color: var(--on); } html:root[data-skin] .bill.late .bday { background: var(--bad); color: #fff; } html:root[data-skin][data-theme="dark"] .bill.late .bday { color: #121212; }
+  html:root[data-skin] :is(.emo, .bday) { background: var(--soft); } html:root[data-skin] .bill.due:not(.late) .bday { background: var(--c); }
+  html:root[data-skin] .goal { color: var(--ink); } html:root[data-skin] .goal .bar { background: var(--line); } html:root[data-skin] .goal .bar i { background: var(--c); }
+  html:root[data-skin] .note, html:root[data-skin] :is(.note.warn, .note.demo) { background: var(--card); } html:root[data-skin] .note span, html:root[data-skin] :is(.note.warn, .note.demo) span { color: var(--muted); } html:root[data-skin] .note.warn { border-left: 4px solid var(--bad); }
+  html:root[data-skin] nav button[aria-current="page"]:not(.add) { background: var(--soft); color: var(--ink); } html:root[data-skin] #nav .add[aria-current="page"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); }
+  html:root[data-skin] .whoseg button[aria-pressed="true"] { background: var(--c); color: var(--on); box-shadow: none; }
+  html:root[data-skin] :is(#toast:not(.bad), #upd, #saving) { background: var(--ink); color: var(--bg); border: 0; box-shadow: none; } html:root[data-skin] .ccard { box-shadow: none; }
+  html:root[data-skin] .bubble { background: var(--card); color: var(--ink); box-shadow: none; }
+  html:root[data-skin] { --edge: color-mix(in srgb, var(--ink) 48%, var(--card)); --barc: var(--c); } html:root[data-skin]:is([data-warna="marun"], [data-warna="hijau"]) { --barc: color-mix(in srgb, var(--ink) 72%, var(--card)); }
+  html:root[data-skin] { --d0: var(--c); --d1: color-mix(in srgb, var(--c) 18%, #8A8A8A); --d2: color-mix(in srgb, var(--c) 40%, var(--card)); --d3: color-mix(in srgb, var(--c) 70%, var(--card)); }
+  html:root[data-skin] .chip { background: var(--soft); color: var(--ink); } html:root[data-skin] :is(.tkgrid div, .sheetx button) { background: var(--soft); box-shadow: none; } html:root[data-skin] .sheetx button { border-color: transparent; }
+  html:root[data-skin] .htabs.stuck :is(button, .tbpill) { box-shadow: 0 0 0 3px var(--bg); } html:root[data-skin] .htabs .tbpill { box-shadow: none; } html:root[data-skin] .htabs.stuck button:not([aria-pressed="true"]) { background: var(--card); }
+  /* Tumpukan kartu: kartu di belakang cukup terlihat tepinya, lurus. */
+  html:root[data-skin] .deck .k1 { transform: translateY(-8px) scale(.96); } html:root[data-skin] .deck .k2 { transform: translateY(-16px) scale(.92); }
+  /* Minimalis: tanpa kotak, dipisah garis tipis dan ruang kosong; ikon abu-abu, maskot disembunyikan. */
+  html:root[data-skin="min"] .hero { padding: 20px 0 6px; border: 0; background: none; color: var(--ink); overflow: visible; } html:root[data-skin="min"] .hero :is(p, .sub, .lbl) { color: var(--muted); } html:root[data-skin="min"] .hero p b { color: var(--ink); } html:root[data-skin="min"] .hero b.lowr { color: var(--bad); }
+  html:root[data-skin="min"] .hero .big { font-size: clamp(34px, 10.5vw, 44px); font-weight: 700; letter-spacing: -.03em; } html:root[data-skin="min"] .hero :is(.coin, .bubble) { display: none; } html:root[data-skin="min"] .eyein.dark { color: var(--muted); }
+  html:root[data-skin="min"] .meter { height: 4px; background: var(--line); } html:root[data-skin="min"] .meter.over i { background: var(--bad); }
+  html:root[data-skin] :is(.gbar i, .bbar .ok) { background: var(--barc); opacity: 1; } html:root[data-skin] .goal .bar i, html:root[data-skin="min"] .meter:not(.over) i { background: var(--barc); }
+  html:root[data-skin="min"] .emo { filter: grayscale(1); background: none; font-size: 22px; } html:root[data-skin="min"] .emo .av { filter: none; }
+  html:root[data-skin="min"] #view :is(.card, .empty):not(.deck *) { padding-left: 0; padding-right: 0; border-width: 0; border-radius: 0; }
+  html:root[data-skin="min"] :is(.month, .icon-btn) { border-color: transparent; } html:root[data-skin="min"] .month button { background: none; }
+  html:root[data-skin="min"] body.mini :is(.month, .icon-btn) { border-color: var(--line); }
+  html:root[data-skin="min"] .whoseg { padding: 0; border-width: 0 0 1px; border-radius: 0; } html:root[data-skin="min"] .whoseg button { border-radius: 0; } html:root[data-skin="min"] .whoseg button[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--c); }
+  html:root[data-skin="min"] :is(.tfsearch, .tfbtn:not(.on)) { background: var(--soft); border-color: transparent; }
+  html:root[data-skin="min"] nav { padding: 0; } html:root[data-skin="min"] nav .bar-in { max-width: none; border-width: 1px 0 0; border-radius: 0; padding: 6px max(12px, calc(50vw - 228px)) calc(8px + var(--lift) + env(safe-area-inset-bottom)); } html:root[data-skin="min"] body.mini nav .bar-in { transform: none; }
+  html:root[data-skin="min"] nav button[aria-current="page"]:not(.add) { background: none; font-weight: 800; }
+  /* Buku Besar: kertas akuntansi berwarna, garis margin ganda, sudut siku, angka sejajar. */
+  html:root[data-skin="buku"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .hero, .goal, .cbill) { border-radius: 6px; } html:root[data-skin="buku"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .qin, .field input, .whoseg button, nav button, .emo, .bday, .tkf button, .qmore button, .pinpad button) { border-radius: 4px; }
+  html:root[data-skin="buku"] :is(.tkgrid div, .sheetx button, #pin, .filebox, .htabs button, .htabs .tbpill, .stat .ic, .qrow, .dl, .chip, .av, .goal.dcard, .dcard:not(.ccard), .tksum, .qci, .month button, .tktip, .field textarea, .field select, .pinpad button, #toast, #upd) { border-radius: 4px; }
+  html:root[data-skin="buku"] :is(.sheet, .backdrop .sheet.two), html:root[data-skin="buku"] body.qsh #quick { border-radius: 10px 10px 0 0; }
+  html:root[data-skin="buku"] .hero { background: var(--hero); border-color: transparent; color: #fff; } html:root[data-skin="buku"][data-theme="dark"] .hero { border-color: var(--line); } html:root[data-skin="buku"] .hero :is(p, .sub, .lbl) { color: color-mix(in srgb, var(--hero) 25%, #fff); } html:root[data-skin="buku"] .hero p b { color: #fff; } html:root[data-skin="buku"] .hero b.lowr { color: #FFC2B5; }
+  html:root[data-skin="buku"] :is(.meter, .meter i, .gbar, .gbar i, .bar, .bar i) { border-radius: 0; } html:root[data-skin="buku"] .meter { background: rgba(0,0,0,.35); } html:root[data-skin="buku"] .meter i { background: color-mix(in srgb, var(--c) 35%, #fff); } html:root[data-skin="buku"] .meter.over i { background: #FF9C86; }
+  html:root[data-skin="buku"] .txall { position: relative; padding-left: 40px; } html:root[data-skin="buku"] .txall::before { content: ""; position: absolute; left: 28px; top: 0; bottom: 0; width: 4px; border: solid var(--rule); border-width: 0 1px; }
+  html:root[data-skin="buku"] .txall button.day > span:first-child { margin-left: -31px; } html:root[data-skin="buku"] .txall button.day > span:first-child > :first-child { margin-right: 15px; }
+  /* Aturan akuntansi: garis tunggal di atas jumlah, garis ganda di bawah total akhir. */
+  html:root[data-skin="buku"] :is(.hero .big > span, .tkbig) { display: inline-block; padding: 3px 0 4px; margin: 6px 0 6px; border: solid; border-width: 1px 0 0; border-bottom: 3px double; letter-spacing: -.01em; }
+  html:root[data-skin="buku"] :is(.amt, .gamt, .big, .tkbig, .day, .crow > b, dd) { font-variant-numeric: lining-nums tabular-nums; }
+  .warna { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 14px; } .warna button { display: grid; justify-items: center; gap: 6px; min-height: 64px; padding: 6px 0; border: 0; background: none; color: var(--ink); font-size: 12px; font-weight: 600; }
+  .warna i { width: 34px; height: 34px; border-radius: 50%; background: var(--w); border: 1px solid var(--line); } .warna i { display: grid; place-items: center; font: 800 16px/1 sans-serif; color: var(--on); } .warna button[aria-pressed="true"] { font-weight: 800; } .warna button[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink); } .warna button[aria-pressed="true"] i::before { content: "\2713"; }
 </style>
 </head>
 <body>
@@ -1631,6 +1703,7 @@ function render() {
 }
 
 const DC = ['#9B85E8', '#E8643C', '#A9C23A', '#4FA77F', '#C9B99C'];
+const DV = DC.map((c, i) => `var(--d${i}, ${c})`); // versi layar: ikut warna tema; DC dipakai gambar laporan (canvas)
 
 const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const addD = (k, n) => { const d = new Date(k + 'T00:00'); d.setDate(d.getDate() + n); return isoD(d); };
@@ -2204,17 +2277,17 @@ function flowCard() {
   // Garis Masuk hanya melewati bulan yang ada pemasukannya (bulan kosong bukan Rp0, tapi belum tercatat).
   const incLine = inc.map((v, i) => v > 0 ? (i > 0 && inc[i - 1] > 0 ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1) : '').filter(Boolean).join(' ');
   const s = stats(cur);
-  return `<div>${sec('Masuk &amp; keluar', `<div class="legend2"><span><i style="background:var(--ink)"></i>Masuk</span><span><i style="background:${DC[1]}"></i>Keluar</span></div>`, inc.some(v => v <= 0) ? 'Bulan tanpa titik putih = belum ada pemasukan tercatat.' : '')}
+  return `<div>${sec('Masuk &amp; keluar', `<div class="legend2"><span><i style="background:var(--ink)"></i>Masuk</span><span><i style="background:${DV[1]}"></i>Keluar</span></div>`, inc.some(v => v <= 0) ? 'Bulan tanpa titik putih = belum ada pemasukan tercatat.' : '')}
     <div class="card pad">
       <svg class="chart" viewBox="0 -4 ${W} ${H + 26}" role="img" aria-label="Grafik pemasukan dan pengeluaran ${ms.length} bulan">
-        <defs><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${DC[1]}" stop-opacity=".22"/><stop offset="1" stop-color="${DC[1]}" stop-opacity="0"/></linearGradient></defs>
+        <defs><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${DV[1]}" stop-opacity=".22"/><stop offset="1" stop-color="${DV[1]}" stop-opacity="0"/></linearGradient></defs>
         ${[0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" style="stroke:var(--grid)" stroke-dasharray="3 4"/>`).join('')}
         <path d="${line(out)} L${px(ms.length - 1)} ${H - 8} L${px(0)} ${H - 8}Z" fill="url(#gk)"/>
         ${[0.25, 0.75].map(f => `<text x="0" y="${H * f - 3}" style="font-size:9px;opacity:.8">${hideAmt ? '' : short(max * (H - 8 - H * f) / (H - 16))}</text>`).join('')}
         <path class="draw" pathLength="1" d="${incLine}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>
         ${inc.map((v, i) => v > 0 ? `<circle cx="${px(i)}" cy="${py(v)}" r="2.6" style="fill:var(--ink)"/>` : '').join('')}
-        <path class="draw" pathLength="1" d="${line(out)}" fill="none" stroke="${DC[1]}" stroke-width="2.5" stroke-linejoin="round"/>
-        ${out.map((v, i) => `<circle cx="${px(i)}" cy="${py(v)}" r="3.5" style="fill:var(--card)" stroke="${DC[1]}" stroke-width="2"/>`).join('')}
+        <path class="draw" pathLength="1" d="${line(out)}" fill="none" stroke="${DV[1]}" stroke-width="2.5" stroke-linejoin="round"/>
+        ${out.map((v, i) => `<circle cx="${px(i)}" cy="${py(v)}" r="3.5" style="fill:var(--card)" stroke="${DV[1]}" stroke-width="2"/>`).join('')}
         ${ms.map((m, i) => `<text x="${px(i)}" y="${H + 18}" text-anchor="${i === 0 ? 'start' : i === ms.length - 1 ? 'end' : 'middle'}">${BLN[+m.slice(5) - 1]}</text>`).join('')}
       </svg>
       ${!s.income ? `<div class="tip"><span class="emo" aria-hidden="true">🌱</span><span>Catat pemasukan (Catat › Masuk) supaya terlihat perbandingannya.</span></div>` : ''}
@@ -2313,7 +2386,7 @@ function trendSvg() {
   const lim = (D.budgets || {})[(groupOfName(rmCat) ? 'G:' : '') + rmCat] || 0;
   const est = cur === thisMonth() ? sum(houseBills(cur).filter(f => f.amount && g[2].includes(f.cat) && !billPaid(f, cur))) : 0;
   const f0 = v.findIndex(Boolean), span = f0 < 0 ? 0 : 6 - f0, avg = span ? v.slice(f0).reduce((a, n) => a + n, 0) / span : 0;
-  const max = Math.max(1, ...v, v[5] + est, lim), yOf = n => 8 + H - Math.min(Math.max(n, 0), max) / max * H, C = DC[0];
+  const max = Math.max(1, ...v, v[5] + est, lim), yOf = n => 8 + H - Math.min(Math.max(n, 0), max) / max * H, C = DV[0];
   const on = i => rmSel === i || (rmSel == null && i === 5);
   const svg = `<svg class="trend" viewBox="0 0 320 124" role="img" aria-label="Tren 6 bulan ${esc(g[0])}"><defs><pattern id="rmh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="5" fill="${C}"/></pattern></defs>${ms.slice(1).map((m, i) => {
     const x = 14 + i * 52 + (52 - bw) / 2 - 6, n = v[i], h = Math.max(n / max * H, n ? 3 : 0), e = i === 5 ? est : 0, op = on(i) ? '' : ' opacity=".5"';
@@ -2570,7 +2643,7 @@ function nwSection() {
   const ends = ms.map(m => m + '-' + String(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate()).padStart(2, '0')), debt = ends.map(kartuAt);
   const rows = ms.map((m, i) => { const end = ends[i]; return [rekAt(end), rdAt(end)].concat(pj ? [pjAt(end)] : [], [porto(m)]); });
   if (!rek.length && !D.goals.length && !rows.some(r => r[r.length - 1])) return '';
-  const series = [['Rekening', DC[0]], ['Reksa dana', DC[3]]].concat(pj ? [['Piutang − utang', DC[1]]] : [], D.who === 'suami' ? [['Portofolio', DC[2]]] : []);
+  const series = [['Rekening', DV[0]], ['Reksa dana', DV[3]]].concat(pj ? [['Piutang − utang', DV[1]]] : [], D.who === 'suami' ? [['Portofolio', DV[2]]] : []);
   const tot = r => r.slice(0, series.length).reduce((a, v) => a + v, 0) - debt[rows.indexOf(r)], max = Math.max(1, ...rows.map(r => r.slice(0, series.length).reduce((a, v) => a + Math.max(v, 0), 0))), H = 96, bw = 30, ch = tot(rows[5]) - tot(rows[4]);
   const svg = `<svg class="trend" viewBox="0 0 320 130" role="img" aria-label="Kekayaan bersih 6 bulan">${ms.map((m, i) => {
     let y = 8 + H; const x = 20 + i * 50;
@@ -2750,14 +2823,14 @@ function vToko() {
   const fit = vals => { const xs = vals.map((_, i) => i), mx = (span - 1) / 2, my = vals.reduce((a, v) => a + v, 0) / span, sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0) || 1, b = xs.reduce((a, x, i) => a + (x - mx) * (vals[i] - my), 0) / sxx; return x => my + b * (x - mx); };
   const yOf = v => 8 + H - Math.min(Math.max(v, 0), max) / max * H;
   const trend = span >= 2 ? [0, 1].map(j => { const f = fit(st.slice(f0).map(x => j ? x.keluar : x.jual)), cx = i => 14 + i * 52 + j * (bw + 3) + bw / 2;
-    return `<line x1="${cx(f0)}" y1="${yOf(f(0))}" x2="${cx(5)}" y2="${yOf(f(span - 1))}" stroke="${DC[j ? 1 : 0]}" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>`; }).join('') : '';
+    return `<line x1="${cx(f0)}" y1="${yOf(f(0))}" x2="${cx(5)}" y2="${yOf(f(span - 1))}" stroke="${DV[j ? 1 : 0]}" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>`; }).join('') : '';
   // Ketuk kolom bulan = angka singkat muncul di atasnya; ketuk lagi untuk menutup.
   const on = i => tkSel === i || (tkSel == null && ms[i] === cur);
   const svg = `<svg class="trend" viewBox="0 0 320 124" role="img" aria-label="Penjualan dan biaya 6 bulan">${ms.map((m, i) => { const x = 14 + i * 52;
-    return `<g class="tkcol" data-tki="${i}" tabindex="0" role="button" aria-label="${ymLabel(m)}: penjualan ${short(st[i].jual)}, biaya ${short(st[i].keluar)}"><rect x="${x - 6}" y="0" width="52" height="124" fill="transparent"/>` + [st[i].jual, st[i].keluar].map((n, j) => { const h = Math.max(n / max * H, n ? 3 : 0); return `<rect x="${x + j * (bw + 3)}" y="${8 + H - h}" width="${bw}" height="${h}" rx="4" fill="${DC[j ? 1 : 0]}"${on(i) ? '' : ' opacity=".55"'}/>`; }).join('') + '</g>'
+    return `<g class="tkcol" data-tki="${i}" tabindex="0" role="button" aria-label="${ymLabel(m)}: penjualan ${short(st[i].jual)}, biaya ${short(st[i].keluar)}"><rect x="${x - 6}" y="0" width="52" height="124" fill="transparent"/>` + [st[i].jual, st[i].keluar].map((n, j) => { const h = Math.max(n / max * H, n ? 3 : 0); return `<rect x="${x + j * (bw + 3)}" y="${8 + H - h}" width="${bw}" height="${h}" rx="4" fill="${DV[j ? 1 : 0]}"${on(i) ? '' : ' opacity=".55"'}/>`; }).join('') + '</g>'
       + `<text x="${x + bw + 1}" y="118" text-anchor="middle" font-size="11" font-weight="${m === cur ? 700 : 500}" fill="currentColor">${BLN[Number(m.slice(5)) - 1].slice(0, 3)}</text>`; }).join('')}
     <line x1="8" x2="312" y1="${8 + H}" y2="${8 + H}" stroke="var(--line)"/>${trend}</svg>`;
-  const tip = tkSel == null ? '<div class="tktip idle">Ketuk bulan untuk lihat angkanya</div>' : `<div class="tktip"><b>${ymShort(ms[tkSel])}</b><span><i style="background:${DC[0]}"></i>${short(st[tkSel].jual)}</span><span><i style="background:${DC[1]}"></i>${short(st[tkSel].keluar)}</span></div>`;
+  const tip = tkSel == null ? '<div class="tktip idle">Ketuk bulan untuk lihat angkanya</div>' : `<div class="tktip"><b>${ymShort(ms[tkSel])}</b><span><i style="background:${DV[0]}"></i>${short(st[tkSel].jual)}</span><span><i style="background:${DV[1]}"></i>${short(st[tkSel].keluar)}</span></div>`;
   // Biaya bulan ini menurut kategori dan cara bayar (jenis Beli). Gaji pemilik (Ambil) tidak ikut.
   const beli = s.l.filter(t => t.type === 'Beli'), tb = sum(beli), by = Object.entries(beli.reduce((o, t) => { const q = t.metode || 'Tunai'; o[q] = (o[q] || 0) + t.amount; return o; }, {})).sort((x, y) => y[1] - x[1]);
   const mini = (ic, n, v, all, attr) => `<${attr ? 'button' : 'div'} class="grow-row"${attr || ''}><span class="gic" aria-hidden="true">${ic}</span><span class="grow"><b>${esc(n)}</b><i class="gbar"><i style="width:${v / all * 100}%"></i></i></span><b class="gamt">${short(v)}</b></${attr ? 'button' : 'div'}>`;
@@ -2778,7 +2851,7 @@ function vToko() {
       </details>
   </div>
   ${tkCust()}
-  <div>${sec('Tren 6 bulan')}<div class="card"><div class="tkchart">${tip}${svg}</div><div class="tleg"><span><i style="background:${DC[0]}"></i>Penjualan</span><span><i style="background:${DC[1]}"></i>Biaya (uang keluar)</span>${trend ? '<span><i style="background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);height:3px"></i>Tren</span>' : ''}</div>
+  <div>${sec('Tren 6 bulan')}<div class="card"><div class="tkchart">${tip}${svg}</div><div class="tleg"><span><i style="background:${DV[0]}"></i>Penjualan</span><span><i style="background:${DV[1]}"></i>Biaya (uang keluar)</span>${trend ? '<span><i style="background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);height:3px"></i>Tren</span>' : ''}</div>
     ${trend ? '' : '<p class="legend">Garis tren muncul setelah toko berjalan 2 bulan.</p>'}</div></div>`;
 }
 // Pelanggan toko: hanya penjualan yang diisi nama pembeli. Tumpukan kartu Bulan ini, Minggu ini, Lama tidak pesan.
@@ -3891,8 +3964,11 @@ ${sec('Kapasitas tabungan', eyeBtn())}
       </details>
     </div>`,
       uang: box(`      <div class="crow"><div class="grow"><b>Pembayaran</b><span>${esc([...(D.rek || []).filter(r => !r.arsip).map(r => metLbl(r.name)), ...(D.cards || []).map(metLbl)].join(', ') || 'Rekening, e-wallet, kartu kredit')}</span></div><button class="btn small" data-act="paymgr">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bayar default ${esc(nameOf(D.who))}</b><span>${esc(D.bayar || 'Otomatis (KrisFlyer)')} · pilihan awal saat mencatat</span></div><button class="btn small" data-act="bayar">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Kategori</b><span>${(D.catx || []).filter(x => !x.h).length ? (D.catx || []).filter(x => !x.h).map(x => x.e + ' ' + esc(x.n)).join(', ') : 'Tambah kategori pengeluaran sendiri'}</span></div><button class="btn small" data-act="cats">Atur</button></div>`, HIDE.cad ? '' : `      <div class="crow"><div class="grow"><b>Cadangan tahunan</b><span>${(D.cad || []).length ? D.cad.length + ' biaya setahun sekali' : 'PBB, pajak kendaraan, asuransi'}</span></div><button class="btn small" data-act="cad">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Tagihan & langganan</b><span>IPL, listrik, gaji ART, SPP, langganan</span></div><button class="btn small" data-act="bills">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bujet</b><span>Batas per kategori</span></div><button class="btn small" data-act="budget">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Transaksi rutin</b><span>${(D.rutin || []).length ? esc(D.rutin.map(r => r.note).join(', ')) : 'Gaji atau jatah bulanan, tercatat sendiri'}</span></div><button class="btn small" data-act="rutin">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>${esc(TK().name)}</b><span>Nama, kas awal, HPP, link Catat cepat toko</span></div><button class="btn small" data-act="tkset">Atur</button></div>`, HIDE.anak ? '' : `      <div class="crow"><div class="grow"><b>Anak</b><span>${esc((D.kids || []).join(', ') || 'Untuk biaya sekolah dan les per anak')}</span></div><button class="btn small" data-act="kids">Atur</button></div>`, HIDE.proyek ? '' : `      <div class="crow"><div class="grow"><b>Proyek rumah</b><span>${projActive().length ? projActive().length + ' berjalan' : 'Renovasi dengan anggaran & termin tukang'}</span></div><button class="btn small" data-proj="new">Tambah</button></div>`, `      <div class="crow"><div class="grow"><b>Pengingat dokumen & servis</b><span>${(D.ingat || []).length ? D.ingat.length + ' pengingat' : 'STNK, PBB, servis AC, filter air'}</span></div><button class="btn small" data-act="ingat">Atur</button></div>`),
-      app: box(`      <div class="crow"><div class="grow"><b>Tampilan</b><span>Otomatis mengikuti setelan HP</span></div></div>
-      <div class="seg" role="group" aria-label="Tema" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px">${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([k, l]) => `<button data-theme-set="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div>
+      app: box(`      <div class="crow"><div class="grow"><b>Tema</b><span>Berlaku di HP ini saja</span></div></div>
+      <div class="seg" role="group" aria-label="Tema" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px">${[['', 'Kaca'], ['min', 'Minimalis'], ['buku', 'Buku Besar']].map(([k, l]) => `<button data-skin-set="${k}" aria-pressed="${SKIN === k}">${l}</button>`).join('')}</div>
+      ${SKIN ? `<div class="warna" role="group" aria-label="Warna tema">${WARNAS.map(([k, l, a, b]) => `<button data-warna-set="${k}" aria-pressed="${WARNA[SKIN] === k}" style="--w:${document.documentElement.dataset.theme === 'dark' ? b : a}"><i aria-hidden="true"></i>${l}</button>`).join('')}</div>` : ''}
+      <div class="crow"><div class="grow"><b>Terang atau gelap</b><span>Otomatis mengikuti setelan HP</span></div></div>
+      <div class="seg" role="group" aria-label="Terang atau gelap" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px">${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([k, l]) => `<button data-theme-set="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div>
       ${THEME === 'auto' ? `<div class="crow"><div class="grow"><b>Gelap otomatis malam</b><span>Jam 18.00 sampai 06.00 tampil gelap, walau browser tidak melaporkan mode gelap HP</span></div></div>
       <div class="seg" role="group" aria-label="Gelap otomatis malam" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${(NIGHT ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
       <div class="crow"><div class="grow"><b>Catat sebagai lembar</b><span>Mati = halaman penuh seperti dulu</span></div></div>
@@ -4614,10 +4690,15 @@ function tint() {
 }
 // Tombol 🌙 di layar PIN dan halaman Catat.
 document.addEventListener('click', e => { if (!e.target.closest('[data-qtheme]')) return; THEME = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} applyTheme(); });
+// Warna pilihan: [kode, nama, terang, gelap]; harus sama dengan --c di CSS.
+const WARNAS = [['hitam', 'Hitam', '#151515', '#EDEDED'], ['hijau', 'Hijau', '#17603D', '#7FD3A3'], ['biru', 'Biru', '#1F4FA3', '#9DBDFF'], ['marun', 'Marun', '#8A2433', '#F2A3AF'], ['ungu', 'Ungu', '#5B3A99', '#C9B3FF']];
 function applyTheme() {
   const dark = wantDark();
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]').content = dark ? '#0E1120' : '#EEF0FA';
+  putSkin();
+  // Bilah status HP ikut warna latar; color-mix dibaca browser sebagai color(srgb r g b), diubah ke rgb.
+  const bg = getComputedStyle(document.documentElement).backgroundColor, m = bg.match(/srgb ([\d.]+) ([\d.]+) ([\d.]+)/);
+  document.querySelector('meta[name=theme-color]').content = SKIN ? (m ? `rgb(${m.slice(1).map(x => Math.round(x * 255)).join(',')})` : bg) : dark ? '#0E1120' : '#EEF0FA';
   document.querySelectorAll('[data-themebtn]').forEach(tb => { tb.firstElementChild.textContent = dark ? '☀️' : '🌙'; tb.setAttribute('aria-label', dark ? 'Ganti ke tampilan terang' : 'Ganti ke tampilan gelap'); });
   tint();
 }
@@ -4675,6 +4756,8 @@ document.addEventListener('click', e => {
   if (b.dataset.idle) { try { localStorage.setItem('duit-idle', b.dataset.idle); } catch (x) {} lastAct = Date.now(); toast('Kunci otomatis ' + b.dataset.idle + ' menit'); return render(); }
   if (b.dataset.lembar) { LB = b.dataset.lembar === '1'; try { localStorage.setItem('duit-lembar', b.dataset.lembar); } catch (x) {} return render(); }
   if (b.dataset.night) { NIGHT = b.dataset.night === '1'; try { localStorage.setItem('duit-night', b.dataset.night); } catch (x) {} applyTheme(); return render(); }
+  if (b.dataset.skinSet != null) { SKIN = b.dataset.skinSet; try { localStorage.setItem('duit-skin', SKIN); } catch (x) {} applyTheme(); return render(); }
+  if (b.dataset.warnaSet) { WARNA[SKIN] = b.dataset.warnaSet; try { localStorage.setItem('duit-warna', JSON.stringify(WARNA)); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.themeSet) { THEME = b.dataset.themeSet; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.fcat) return openCats(b.dataset.fcat.split('|'));
   if (b.dataset.tfdel) { TF[b.dataset.tfdel] = TF[b.dataset.tfdel].filter(v => v !== b.dataset.v2); return render(); }
