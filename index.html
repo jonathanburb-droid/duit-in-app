@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '94224c5b';
+window.BOOT_V = '82e28fd8';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -338,7 +338,7 @@ document.documentElement.dataset.theme = wantDark() ? 'dark' : 'light';
   .s2a { transition: transform .42s var(--s2ease); } .sheet.two .s2foot { position: sticky; z-index: 3; bottom: var(--off, 0px); margin: 0 -16px; padding: 10px 16px; background: var(--s2bg); box-shadow: 0 40px 0 var(--s2bg); } .s2a .s2foot { transition: bottom .42s var(--s2ease); } .sheet.two :is(#qpList, #custList) { min-height: 60vh; } .sheet.two.kbfit { scroll-padding: 170px 0 90px; } .s2a #qGo { transition: bottom .42s var(--s2ease); }
   .backdrop.two, .backdrop.two .sheet { animation: none; }
   .backdrop .sheet.two { background: var(--s2bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 80px 0 var(--s2bg); }
-  .sheet.two .shead { padding-top: 30px; user-select: none; -webkit-user-select: none; } .sheet.two .sheetx button { top: 6px; right: 0; } .sheet.two .s2p .lead { margin-top: 2px; } .sheet.two h4 { margin: 16px 0 8px; font-size: 16px; font-weight: 800; }
+  .sheet.two .shead { padding-top: 30px; user-select: none; -webkit-user-select: none; } .sheet.two .sheetx button { top: 6px; right: 0; } .sheet.two .lead { margin-top: 2px; } .sheet.two h4 { margin: 16px 0 8px; font-size: 16px; font-weight: 800; }
   /* Catat sebagai lembar di atas halaman terakhir. Menu bawah tetap di atasnya. */
   body.qlock { overflow: hidden; } body.qsh #app { isolation: isolate; }
   #qDim { position: fixed; inset: 0; z-index: 8; background: rgb(20,22,32); opacity: 0; } #qDim.s2a { transition: opacity .42s var(--s2ease); }
@@ -1067,6 +1067,7 @@ async function drain() {
       }
       // PIN ditolak: catatan jangan dibuang, tunggu PIN yang benar.
       if (!quickMode && isPin(e)) return lockNow(errMsg(e));
+      failAdd(job, e);
       const u = undos.get(job.id);
       if (u) u(); else if (!quickMode) run('load');
       if (!quickMode) render();
@@ -1100,7 +1101,7 @@ async function fqRun() {
         if (isNet(e)) { fqOff = true; fqB = Math.min((fqB || 2500) * 2, 60000); fqT = setTimeout(flushQ, fqB); return; }
         if (isPin(e)) break;
         qWrite(key, qRead(key).map(x => x.id === j.id ? { ...x, bad: 1 } : x));
-        toast('Satu catatan ditolak: ' + errMsg(e) + '. Buka Catat cepat untuk memeriksa.', true);
+        toast('Satu catatan ditolak: ' + errMsg(e) + '. Lihat di lonceng.', true); if (!qOv && D && !quickMode) render();
       }
       showSaving();
     }
@@ -1608,6 +1609,8 @@ function render() {
   $('eyeTop').innerHTML = hideAmt ? EYE_OFF : EYE_ON; $('eyeTop').setAttribute('aria-pressed', !hideAmt); $('eyeTop').setAttribute('aria-label', hideAmt ? 'Tampilkan angka' : 'Sembunyikan angka');
   $('nextM').disabled = cur >= nowM();
   navMark(); bellDraw();
+  // Daftar tagihan dari lonceng ikut berubah begitu tagihannya dibayar.
+  if (sheetSelf && sheetSelf.k === 'bdue' && sheetOn() && !sheetPend && !upGoing) queueMicrotask(() => { if (sheetSelf && sheetSelf.k === 'bdue' && sheetOn() && !sheetPend) sheetRe(); });
   const v = $('view');
   v.querySelectorAll('.htabs[id^="tb-"]').forEach(c => { TBX[c.id.slice(3)] = c.scrollLeft; });
   v.innerHTML = ({ home: vHome, tx: vTx, ttx: vTtx, alloc: vAssets, month: vMonth, toko: vToko })[view]();
@@ -1746,9 +1749,62 @@ document.addEventListener('touchend', e => {
 
 const wrap = (i, n) => ((i % n) + n) % n;
 // Posisi di tumpukan: k0 depan, k1 dan k2 mengintip di belakang, sisanya tersembunyi.
+// Isi lonceng (30 Des). Yang sudah dicek diingat per HP supaya angkanya turun: bellOk/bellAck.
+const bellOk = () => { try { return JSON.parse(localStorage.getItem('duit-bellok') || '[]'); } catch (e) { return []; } };
+const bellAck = k => { try { localStorage.setItem('duit-bellok', JSON.stringify([...new Set(bellOk().concat(k))].slice(-300))); } catch (e) {} };
+const nt = (b, t, attr, l = 'Lihat', cls = '') => `<div class="note${cls}"><div><b>${b}</b><span>${esc(t)}</span></div><button class="btn small" ${attr}>${l}</button></div>`;
+const more = (l, n = 3) => l.slice(0, n).join(', ') + (l.length > n ? ` +${l.length - n} lagi` : '');
+const whenDue = n => n < 0 ? 'lewat ' + -n + ' hari' : n === 0 ? 'hari ini' : n === 1 ? 'besok' : n + ' hari lagi';
+// 1. Transaksi rutin yang dicatat otomatis (ID r<baris>m<bulan>), 7 hari terakhir.
+const autoTx = () => { const ok = bellOk(), from = addD(D.today, -7); return D.tx.filter(t => /^r\d+m\d{6}$/.test(t.id) && t.date >= from && t.date <= D.today && !ok.includes(t.id)); };
+// 2. Tagihan, langganan, dan kartu: sampai 3 hari lagi atau sudah lewat. Daftar lengkapnya tetap di Catat.
+const dueSoon = () => dueItems().filter(x => !x.paid && x.d && dayDiff(D.today, x.d) <= 3);
+// 3. Kemungkinan dobel, 14 hari terakhir. Pindah dan uang masuk boleh beda 3 hari (rutin vs dicatat sendiri), pengeluaran suami-istri beda 1 hari, lainnya harus sehari.
+function dupGroups() {
+  const from = addD(D.today, -14), ok = bellOk(), nn = t => (t.note || '').trim().toLowerCase(), note = (a, b) => !nn(a) || !nn(b) || nn(a) === nn(b);
+  const gap = (a, b) => Math.abs(dayDiff(a.date, b.date)), base = (a, b) => a.type === b.type && a.cat === b.cat && Math.round(a.amount) === Math.round(b.amount);
+  const home = (a, b) => base(a, b) && (a.type === 'Pindah' ? a.metode === b.metode && gap(a, b) <= 3 : a.type === 'Masuk' ? gap(a, b) <= 3 && note(a, b)
+    : (a.oleh || 'suami') !== (b.oleh || 'suami') ? gap(a, b) <= 1 : a.date === b.date && note(a, b));
+  const toko = (a, b) => base(a, b) && a.date === b.date && nn(a) === nn(b) && (!a.pembeli || !b.pembeli || a.pembeli === b.pembeli);
+  const find = (l, same, tk) => { const g = []; l.filter(t => t.date >= from && t.date <= D.today && Math.abs(t.amount) >= 20000).forEach(t => { const x = g.find(y => y.l.some(z => same(z, t))); if (x) x.l.push(t); else g.push({ tk, l: [t] }); }); return g; };
+  return find(D.tx.filter(t => ['Keluar', 'Masuk', 'Pindah'].includes(t.type)), home, false).concat(find(TK().tx.filter(t => t.type !== 'Ambil'), toko, true))
+    .filter(x => x.l.length > 1).map(x => ({ ...x, k: 'd:' + x.l.map(t => t.id).sort().join('+') })).filter(x => !ok.includes(x.k));
+}
+// 4. Rekening minus, atau lebih dari 30 hari belum dicocokkan.
+const rekLate = () => (D.rek || []).filter(r => !r.arsip && r.row != null).map(r => {
+  const l = D.tx.filter(t => t.type === 'Sesuai' && t.metode === r.name).map(t => t.date).sort().pop(), n = dayDiff(l || r.date, D.today), b = rekBal(r);
+  return b < 0 ? { r, t: 'Saldo minus ' + short(-b) + ', cocokkan dengan m-banking' } : n > 30 ? { r, t: l ? n + ' hari belum dicocokkan' : 'Belum pernah dicocokkan' } : null; }).filter(Boolean);
+// 5. Kiriman yang ditolak server: disimpan di HP supaya bisa dicoba lagi, tidak hilang bersama pesan di layar.
+const failKey = () => 'duit-gagal-' + (((qOv ? qOv.D : D) || {}).who || 'x');
+const failGet = () => { try { return JSON.parse(localStorage.getItem(failKey()) || '[]'); } catch (e) { return []; } };
+const failSet = l => { try { if (l.length) localStorage.setItem(failKey(), JSON.stringify(l.slice(-30))); else localStorage.removeItem(failKey()); } catch (e) {} };
+const failAdd = (j, e) => { if (j.p && Number(j.p.amount)) failSet(failGet().filter(x => x.id !== j.id && x.p.id !== j.p.id).concat({ id: j.id, action: j.action, p: j.p, m: errMsg(e) })); };
+const failAll = () => failGet().concat(oqKeys().filter(k => k.startsWith(WK) || k === OQ + D.who).flatMap(k => qRead(k).filter(j => j.bad).map(j => ({ ...j, key: k }))).filter(j => j.p && Number(j.p.amount)));
+function failDrop(x) { if (x.key) { qWrite(x.key, qRead(x.key).filter(j => j.id !== x.id)); D.tx = D.tx.filter(t => t.id !== x.p.id); TK().tx = TK().tx.filter(t => t.id !== x.p.id); } else failSet(failGet().filter(j => j.id !== x.id)); }
+function failRetry() { const l = failAll(); l.forEach(failDrop); l.forEach(x => { enqueue(x.action, x.p); }); needSync = true; toast('Mencoba lagi ' + l.length + ' catatan'); }
+// 6. Pelanggan toko langganan (2x atau lebih) yang 31 sampai 90 hari tidak pesan.
+const custLate = () => { const ok = bellOk(); return Object.values(tkCustData().by).map(x => { const d = x.l[x.l.length - 1].date; return { ...x, d, days: dayDiff(d, D.today), k: 'c:' + x.n + '|' + d }; }).filter(x => x.l.length >= 2 && x.days > 30 && x.days <= 90 && !ok.includes(x.k)).sort((a, b) => b.amt - a.amt); };
+function bellNew() {
+  const f = failAll(), du = dueSoon(), dp = dupGroups(), au = autoTx(), cu = custLate(), tn = t => t.note || t.pembeli || txKind(t);
+  return { first: (f.length ? nt(`⚠️ ${f.length} catatan gagal terkirim`, more(f.map(x => (x.p.note || x.p.cat) + ' ' + short(x.p.amount))), 'data-act="bfail"', 'Periksa', ' warn') : '')
+    + (du.length ? nt(`💸 ${du.length} tagihan perlu dibayar`, more(du.map(x => x.n + ' ' + whenDue(dayDiff(D.today, x.d)))), 'data-act="bdue"', 'Lihat', ' warn') : '')
+    + (dp.length ? nt(`👯 ${dp.length} kemungkinan dobel`, more(dp.map(x => tn(x.l[0]) + ' ' + short(x.l[0].amount) + ' ×' + x.l.length)), 'data-act="bdup"', 'Cek') : '')
+    + (au.length ? nt(`🔁 ${au.length} transaksi rutin tercatat otomatis`, more(au.map(t => txKind(t) + ' ' + short(t.amount) + ' · ' + dayLabel(t.date)), 2), 'data-act="bauto"') : '')
+    + rekLate().map(x => nt(metIco(x.r.name) + ' ' + esc(x.r.name), x.t, `data-rekm="${esc(x.r.name)}"`, 'Cocokkan')).join(''),
+    last: cu.length ? nt(`💤 ${cu.length} pelanggan lama tidak pesan`, more(cu.map(x => x.n + ' ' + x.days + ' hari')), 'data-act="bcust"') : '' };
+}
+const bellSheet = (k, title, lead, body, foot = '') => openSheet(`<p class="eb">Notifikasi</p><h3 id="sheetTitle" tabindex="-1">${title}</h3><p class="lead">${lead}</p>${body}${foot}<button class="btn block" data-close>Kembali</button>`, '#sheetTitle', 'two', { k, fn: () => BELL[k]() });
+const okBtn = (l, t) => `<button class="btn primary block" data-bellok="${esc(l.join('\n'))}">${t}</button>`;
+const BELL = {
+  bauto: () => { const l = autoTx(); if (l.length) bellSheet('bauto', 'Tercatat otomatis', 'Kalau uangnya batal dipindah atau sudah kamu catat sendiri, ketuk transaksinya lalu Hapus.', `<div class="card" style="margin-bottom:12px">${l.map(t => txRow(t, true)).join('')}</div>`, okBtn(l.map(t => t.id), 'Sudah benar')); },
+  bdue: () => { const l = dueSoon(); if (l.length) bellSheet('bdue', 'Perlu dibayar', 'Lewat jatuh tempo atau tinggal 3 hari. Daftar lengkap ada di Catat.', `<div class="card" style="margin-bottom:12px">${l.map(x => { const n = dayDiff(D.today, x.d); return `<div class="bill ${n < 0 ? 'late due' : 'due'}"><span class="bday">${+x.d.slice(8)}</span><span class="grow"><b>${esc(x.n)}</b><span>${x.a ? short(x.a) : 'nominal berubah'} · ${whenDue(n)}</span></span><button class="btn small" ${x.btn} aria-label="${x.l} ${esc(x.n)}">${x.l}</button></div>`; }).join('')}</div>`); },
+  bdup: () => { const g = dupGroups(); if (g.length) bellSheet('bdup', 'Kemungkinan dobel', 'Ketuk salah satu untuk membuka lalu Hapus. Kalau memang berbeda, ketuk Bukan dobel.', g.map(x => `<div class="card" style="margin-bottom:12px">${x.l.map(t => x.tk ? `<button class="rekrow" data-tkedit="${esc(t.id)}"><span class="emo" aria-hidden="true">${tkIcon(t)}</span><span class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.pembeli, t.metode].filter(Boolean).join(' · '))}</span></span><span class="amt">${fmt(t.amount)}</span></button>` : txRow(t, true)).join('')}<button class="btn block" data-bellok="${esc(x.k)}">Bukan dobel</button></div>`).join('')); },
+  bfail: () => { const l = failAll(); if (l.length) bellSheet('bfail', 'Gagal terkirim', 'Catatan ini belum masuk ke Sheet. Coba lagi, atau buang kalau sudah dicatat ulang.', `<div class="card" style="margin-bottom:12px">${l.map((x, i) => `<div class="crow"><div class="grow"><b>${esc(x.p.note || x.p.cat)} · ${fmt(x.p.amount)}</b><span class="multi">${esc([x.p.date ? dayLabel(x.p.date) : '', x.m].filter(Boolean).join(' · '))}</span></div><button class="btn" data-bfdrop="${i}">Buang</button></div>`).join('')}</div>`, '<button class="btn primary block" data-act="bretry">Coba lagi semua</button>'); },
+  bcust: () => { const l = custLate(); if (l.length) bellSheet('bcust', 'Lama tidak pesan', 'Pernah beli 2x atau lebih. Ketuk nama untuk melihat pesanan terakhirnya.', `<div class="card" style="margin-bottom:12px">${l.map(x => `<button class="rekrow" data-cust="${esc(x.n)}"><span class="emo" aria-hidden="true">👤</span><span class="grow"><b>${esc(x.n)}</b><span>${x.days} hari lalu · ${x.l.length}x pesan</span></span><span class="amt">${short(x.amt)}</span></button>`).join('')}</div>`, okBtn(l.map(x => x.k), 'Sudah saya sapa')); }
+};
 // Lonceng di kanan atas (semua halaman): jumlah hal yang perlu perhatian di bulan berjalan. Ketuk = daftarnya.
 function bellHtml() {
-  const c = cur; cur = thisMonth(); let h; try { h = reportNotes(); } finally { cur = c; }
+  const c = cur; cur = thisMonth(); let h; try { const x = bellNew(); h = x.first + reportNotes() + x.last; } finally { cur = c; }
   return { h, n: (h.match(/class="note/g) || []).length };
 }
 function bellDraw() {
@@ -4230,11 +4286,18 @@ function openSheet(html, focusSel, cls, keep) {
 }
 // Kembali satu tingkat. Kalau daftarnya sudah tidak ada isinya, semua lembar ditutup.
 function sheetUp(fromBack) {
-  const p = up.pop(); upGoing = p; try { p.fn(); } finally { upGoing = null; }
-  if (sheetSelf && sheetSelf.k === p.k) { if (!fromBack && !quickMode) { hSkip++; history.back(); } return; }
-  const n = (fromBack ? 0 : 1) + 1 + up.length; if (hSheet) { hSheet = false; hSkip++; history.go(-n); }
+  // Daftar yang sudah kosong tidak membuka apa-apa: lanjut ke daftar di atasnya. n = langkah riwayat yang harus dimundurkan.
+  let n = fromBack ? 0 : 1, p;
+  while ((p = up.pop())) {
+    const old = $('sheet').firstChild; upGoing = p; try { p.fn(); } finally { upGoing = null; }
+    if ($('sheet').firstChild !== old) { if (n && !quickMode) { hSkip++; history.go(-n); } return; }
+    n++;
+  }
+  if (hSheet) { hSheet = false; hSkip++; history.go(-n); }
   closeSheet(true, true);
 }
+// Gambar ulang daftar yang sedang terbuka; kalau sudah kosong, kembali.
+function sheetRe() { const old = $('sheet').firstChild; sheetSelf.fn(); if ($('sheet').firstChild === old) closeSheet(); }
 function closeSheet(fromBack, all) {
   if (apQ) apWait();
   if (!all && sheetPend) return;
@@ -4618,6 +4681,9 @@ document.addEventListener('click', e => {
   if (b.dataset.tbrek) return rekSheet(b.dataset.tbrek);
   if (b.dataset.tbnomet) { closeSheet(false, true); Object.assign(TF, { cats: [], types: ['Keluar'], mets: ['Belum dipilih'], q: '' }); view = 'tx'; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.spt) return sptSheet(b.dataset.spt);
+  if (b.dataset.rekm) return rekSheet(b.dataset.rekm);
+  if (b.dataset.bellok) { bellAck(b.dataset.bellok.split('\n')); buzz(); render(); return sheetRe(); }
+  if (b.dataset.bfdrop) { failDrop(failAll()[+b.dataset.bfdrop]); render(); return sheetRe(); }
   if (b.dataset.oddok) { try { localStorage.setItem('duit-oddok', JSON.stringify(oddOk().concat(b.dataset.oddok).slice(-200))); } catch (x) {} render(); return oddSheet(); }
   if (b.dataset.rutin) return rutinSheet(b.dataset.rutin === 'new' ? null : +b.dataset.rutin);
   if (b.dataset.pj != null) { if (dragged) { dragged = false; return; } return b.classList.contains('dcard') && !b.classList.contains('k0') ? setDeckAt('pj', +b.dataset.j) : pjSheet(b.dataset.pj || null); }
@@ -4667,6 +4733,8 @@ document.addEventListener('click', e => {
   else if (act === 'kids') kidsSheet();
   else if (act === 'cad') cadSheet();
   else if (act === 'notes') notesSheet();
+  else if (BELL[act]) BELL[act]();
+  else if (act === 'bretry') { failRetry(); render(); sheetRe(); }
   else if (act === 'catall') { catAll = !catAll; render(); }
   else if (act === 'dueall') { dueAll = !dueAll; dueDraw(); }
   else if (act === 'rutin') rutinList();
