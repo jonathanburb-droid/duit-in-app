@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '777a61b3';
+window.BOOT_V = '8a0f6d46';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -379,6 +379,12 @@ putSkin();
   .tkchart { position: relative; }
   .tkchart .tkcol { cursor: pointer; outline: none; }
   .tktip { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 30px; margin: 0 auto 6px; padding: 5px 12px; width: fit-content; max-width: 100%; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; animation: up .2s var(--ease) both; }
+  .lc { --lnc: var(--d0, #7C6BD6); margin: 8px 0 2px; padding: 0 6px 0 2px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; border-radius: 12px; }
+  .lcb, .cline { position: relative; } .lcb { height: 112px; } .lcb svg, .cline svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lcd { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--lnc); box-shadow: 0 0 0 2.5px var(--card); } .lcv { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--muted); }
+  .lcx { position: relative; height: 18px; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--muted); } .lcx span { position: absolute; white-space: nowrap; }
+  .nwbar { display: flex; gap: 2px; height: 10px; margin: 14px 0 10px; border-radius: 5px; overflow: hidden; }
+  .ccard.wln { padding-bottom: 20.5%; grid-template-rows: auto 1fr auto; } .ccard > .cline { --lnc: #fff; position: absolute; left: 0; right: 14px; bottom: 6px; height: 28%; } .cline .lcd { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; box-shadow: none; }
   .tktip.idle { background: none; color: var(--muted); font-weight: 500; font-size: 12px; animation: none; }
   .tktip b { font-weight: 600; opacity: .75; }
   .tktip span { display: flex; align-items: center; gap: 6px; }
@@ -1946,7 +1952,8 @@ function failRetry() { const l = failAll(); l.forEach(failDrop); l.forEach(x => 
 const custLate = () => { const ok = bellOk(); return Object.values(tkCustData().by).map(x => { const d = x.l[x.l.length - 1].date; return { ...x, d, days: dayDiff(d, D.today), k: 'c:' + x.n + '|' + d }; }).filter(x => x.l.length >= 2 && x.days > 30 && x.days <= 90 && !ok.includes(x.k)).sort((a, b) => b.amt - a.amt); };
 // Kabar versi: muncul paling atas di lonceng tiap orang sampai ketuk Mengerti; sesudahnya tetap bisa dibuka dari bawah Setting.
 // Versi berikutnya: ganti v dan isinya, lonceng memberi tahu lagi dengan sendirinya.
-const APP = { v: '2.0', sub: 'Tema baru, catat uang masuk, cari nominal, laporan setahun, dan lainnya', list: [
+const APP = { v: '2.1', sub: 'Grafik saldo di Aset, plus semua yang baru di 2.0', list: [
+  ['📈', 'Grafik saldo', 'Di Aset, tiap rekening punya garis saldo 30 hari. Ketuk kartunya, lalu geser jari di grafik untuk lihat saldo per tanggal.'],
   ['🎨', 'Tema dan warna', 'Setting → Tampilan. Pilih Minimalis atau Buku Besar, lalu salah satu dari 5 warna. Berlaku di HP masing-masing.'],
   ['💰', 'Catat uang masuk', 'Di Catat, ketik "uang masuk 100k bca desy" atau "gajian 6juta bca jo".'],
   ['🧾', 'Transaksi lebih ringkas', 'Dilipat per hari dengan totalnya. Ketuk tanggal untuk membuka.'],
@@ -2740,7 +2747,7 @@ const pjBalAt = end => { const o = {}; D.tx.filter(t => t.type === 'Pinjaman' &&
 // Kekayaan bersih 6 bulan: rekening dan tujuan (reksa dana) dihitung dari transaksi; portofolio GoldTracker dari catatan bulanan (suami).
 function nwSection() {
   const ms = Array.from({ length: 6 }, (_, i) => addM(thisMonth(), i - 5)), rek = (D.rek || []).filter(r => !r.arsip);
-  const rekAt = end => rek.reduce((a, r) => a + rekAtDate(r, end), 0);
+  const rekAt = end => rek.reduce((a, r) => a + (end < r.date ? 0 : end >= D.today ? rekBal(r) : rekDay(r, end)), 0);
   const rdAt = end => D.goals.reduce((a, g) => a + goalAtDate(g, end), 0);
   const porto = m => D.who === 'suami' && A && A.nw ? (A.nw.find(x => x.m === m) || {}).v || 0 : 0;
   const pjAt = end => sum(D.tx.filter(t => t.type === 'Pinjaman' && t.date <= end)), pj = D.tx.some(t => t.type === 'Pinjaman');
@@ -2748,16 +2755,14 @@ function nwSection() {
   const rows = ms.map((m, i) => { const end = ends[i]; return [rekAt(end), rdAt(end)].concat(pj ? [pjAt(end)] : [], [porto(m)]); });
   if (!rek.length && !D.goals.length && !rows.some(r => r[r.length - 1])) return '';
   const series = [['Rekening', DV[0]], ['Reksa dana', DV[3]]].concat(pj ? [['Piutang − utang', DV[1]]] : [], D.who === 'suami' ? [['Portofolio', DV[2]]] : []);
-  const tot = r => r.slice(0, series.length).reduce((a, v) => a + v, 0) - debt[rows.indexOf(r)], max = Math.max(1, ...rows.map(r => r.slice(0, series.length).reduce((a, v) => a + Math.max(v, 0), 0))), H = 96, bw = 30, ch = tot(rows[5]) - tot(rows[4]);
-  const svg = `<svg class="trend" viewBox="0 0 320 130" role="img" aria-label="Kekayaan bersih 6 bulan">${ms.map((m, i) => {
-    let y = 8 + H; const x = 20 + i * 50;
-    return rows[i].slice(0, series.length).map((v, k) => { const h = Math.max(v, 0) / max * H; y -= h; return h ? `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${series[k][1]}"${m === thisMonth() ? '' : ' opacity=".6"'}/>` : ''; }).join('')
-      + (debt[i] ? `<line x1="${x - 4}" x2="${x + bw + 4}" y1="${8 + H - Math.max(tot(rows[i]), 0) / max * H}" y2="${8 + H - Math.max(tot(rows[i]), 0) / max * H}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>` : '')
-      + `<text x="${x + bw / 2}" y="124" text-anchor="middle" font-size="11" font-weight="${m === thisMonth() ? 700 : 500}" fill="currentColor">${BLN[Number(m.slice(5)) - 1].slice(0, 3)}</text>`;
-  }).join('')}<line x1="8" x2="312" y1="${8 + H}" y2="${8 + H}" stroke="var(--line)"/></svg>`;
-  return `<div>${sec('Kekayaan bersih', `<div class="secr">${eyeBtn()}</div>`, [debt[5] ? `Batang = aset. Garis = kekayaan bersih setelah dikurangi tagihan kartu yang belum dibayar (bulan ini ${short(debt[5])}).` : '', D.who === 'suami' ? 'Portofolio tercatat tiap kali menu Aset dibuka, sekali per bulan.' : ''].join(' ').trim())}<div class="card">
-    <div class="crow"><div class="grow"><b>${fmt(tot(rows[5]))}</b><span>${ch >= 0 ? 'naik ' : 'turun '}${short(Math.abs(ch))} dari bulan lalu</span></div></div>
-    ${svg}<div class="tleg">${series.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}${debt.some(Boolean) ? '<span><i style="background:currentColor;height:3px"></i>Bersih setelah tagihan kartu</span>' : ''}</div></div></div>`;
+  const net = rows.map((r, i) => r.slice(0, series.length).reduce((a, v) => a + v, 0) - debt[i]), ch = net[5] - net[4];
+  // Bulan sebelum rekening pertama dicatat tidak digambar (kenaikannya bukan sungguhan), selama masih ada dua titik.
+  const m0 = rek.map(r => r.date.slice(0, 7)).sort()[0], from = Math.max(0, ms.findIndex(m => m0 && m >= m0)), k0 = from > 4 ? 0 : from, bl = m => BLN[+m.slice(5) - 1].slice(0, 3);
+  const part = series.map(([n, c], k) => [n, c, Math.max(rows[5][k], 0)]).filter(x => x[2] > 0), all = part.reduce((a, x) => a + x[2], 0);
+  return `<div>${sec('Kekayaan bersih', `<div class="secr">${eyeBtn()}</div>`, [debt[5] ? `Garis = aset dikurangi tagihan kartu yang belum dibayar (bulan ini ${short(debt[5])}).` : '', D.who === 'suami' ? 'Portofolio tercatat tiap kali menu Aset dibuka, sekali per bulan.' : ''].join(' ').trim())}<div class="card">
+    <div class="crow"><div class="grow"><b>${fmt(net[5])}</b><span>${ch >= 0 ? 'naik ' : 'turun '}${short(Math.abs(ch))} dari bulan lalu</span></div></div>
+    ${lineChart('nw', net.slice(k0), ms.slice(k0).map(m => bl(m) + ' ' + m.slice(0, 4)), ms.slice(k0).map((m, i) => [i, bl(m)]), 'Geser untuk lihat tiap bulan', 'Kekayaan bersih per bulan')}
+    ${all ? `<div class="nwbar" aria-hidden="true">${part.map(x => `<i style="flex:${x[2] / all};background:${x[1]}"></i>`).join('')}</div><div class="tleg">${part.map(([n, c, v]) => `<span><i style="background:${c}"></i>${n} ${Math.round(v / all * 100)}%</span>`).join('')}</div>` : ''}</div></div>`;
 }
 
 // Bagi bonus/THR sesuai persentase bersama: bagian tujuan dan cadangan langsung disetor dari rekening penerima.
@@ -3466,17 +3471,60 @@ function rekBal(r, end = '9999') {
 }
 // Selisih unrekon = saldo sekarang − hitungan murni dari catatan, jadi ikut menyesuaikan saat catatan lama berubah.
 const unrekOf = r => Math.round(rekBal(r) - D.tx.reduce((b, t) => t.type === 'Sesuai' || rekSkip(t, r) ? b : b + rekAmt(t, r.name), r.start + (r.old || 0)));
+// Saldo di akhir hari k. Sebelum pencocokan pertama dihitung mundur dari saldo yang dicocokkan, jadi selisih lama
+// tidak terlihat sebagai lonjakan di grafik.
+function rekDay(r, k) {
+  let a = null; D.tx.forEach((t, i) => { if (t.type === 'Sesuai' && t.saldo != null && t.metode === r.name && t.date >= r.date && t.date <= D.today && (!a || t.date < a.t.date)) a = { t, i }; });
+  if (!a || k >= a.t.date) return rekBal(r, k);
+  return D.tx.reduce((b, t, i) => i === a.i || t.date <= k || rekSkip(t, r) || (t.type === 'Sesuai' && t.saldo != null) || rekNew(t, i, a) ? b : b - rekAmt(t, r.name), a.t.saldo);
+}
+// Garis saldo n hari terakhir. null = rekening baru sehari, belum ada garisnya.
+function rekLine(r, n = 30) {
+  const from = [addD(D.today, 1 - n), r.date].sort()[1], days = dayDiff(from, D.today) + 1;
+  if (days < 2) return null;
+  const d = Array.from({ length: days }, (_, i) => addD(from, i));
+  return { d, v: d.map((k, i) => i === days - 1 ? rekBal(r) : rekDay(r, k)) };
+}
+const rekMove = l => { const ch = Math.round(l.v[l.v.length - 1] - l.v[0]); return (ch ? (ch > 0 ? '▲ ' : '▼ ') + short(Math.abs(ch)) : 'tetap') + ' · ' + l.d.length + ' hari'; };
+// Garis saldo. Rentang minimal 8% dari nilainya, supaya perubahan kecil tidak tampak seperti naik turun besar.
+function linePts(v) {
+  const lo = Math.min(...v), hi = Math.max(...v), span = Math.max(hi - lo, Math.max(Math.abs(lo), Math.abs(hi)) * .08, 1), mid = (lo + hi) / 2;
+  return v.map((n, i) => [i / (v.length - 1) * 100, 50 - (n - mid) / span * 84]);
+}
+let lineId = 0;
+function lineSvg(v) {
+  const p = linePts(v), id = 'lg' + (++lineId), f = n => n.toFixed(2);
+  const d = p.map(([x, y], i) => { if (!i) return `M${f(x)} ${f(y)}`; const [x0, y0] = p[i - 1], m = f((x0 + x) / 2); return `C${m} ${f(y0)} ${m} ${f(y)} ${f(x)} ${f(y)}`; }).join('');
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--lnc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--lnc)" stop-opacity="0"/></linearGradient></defs><path d="${d}L100 100L0 100Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="var(--lnc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i class="lcd" style="left:100%;top:${f(p[p.length - 1][1])}%"></i>`;
+}
+// Grafik garis yang bisa disentuh: geser jari ke samping atau tombol panah = angka di titik itu.
+const LC = {};
+function lineChart(id, v, lab, ticks, hint, name) {
+  LC[id] = { v, lab, p: linePts(v) }; const n = v.length - 1;
+  return `<div class="lc" data-lc="${id}" data-noswipe tabindex="0" role="slider" aria-label="${name}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${n}" aria-valuetext="${lab[n]} ${fmt(v[n])}"><div class="tktip idle">${hint}</div><div class="lcb"><i class="lcv" hidden></i>${lineSvg(v)}</div><div class="lcx" aria-hidden="true">${ticks.map(([i, t]) => `<span style="left:${i / n * 100}%;transform:translateX(${-i / n * 100}%)">${t}</span>`).join('')}</div></div>`;
+}
+function linePick(el, i) {
+  const c = LC[el.dataset.lc]; if (!c) return; i = Math.max(0, Math.min(c.v.length - 1, i)); if (+el.dataset.i === i) return; el.dataset.i = i;
+  const [x, y] = c.p[i], t = el.querySelector('.tktip'), d = el.querySelector('.lcd'), l = el.querySelector('.lcv');
+  t.className = 'tktip'; t.innerHTML = `<b>${c.lab[i]}</b><span>${fmt(c.v[i])}</span>`; d.style.left = l.style.left = x + '%'; d.style.top = y + '%'; l.hidden = false;
+  el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', c.lab[i] + ' ' + fmt(c.v[i]));
+}
+{ let on = null; const at = e => { const b = on.querySelector('.lcb').getBoundingClientRect(); linePick(on, Math.round((e.clientX - b.left) / b.width * (LC[on.dataset.lc].v.length - 1))); };
+  document.addEventListener('pointerdown', e => { on = e.target.closest && e.target.closest('.lc'); if (on) at(e); });
+  document.addEventListener('pointermove', e => { if (on && on.isConnected) at(e); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { on = null; }));
+  document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('.lc'), k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!el || !k) return; e.preventDefault(); linePick(el, +el.getAttribute('aria-valuenow') + k); }); }
 // Info singkat kalau catatan yang baru disimpan tidak menggeser saldo.
 const rekHeld = t => { const l = (D.rek || []).filter(r => rekAmt(t, r.name)).filter(r => { const a = rekLockOf(r, '9999'); return a && !rekNew(t, D.tx.indexOf(t), a); }); return l.length ? ` · saldo ${l.map(r => r.name).join(' dan ')} tetap, tanggalnya sebelum dicocokkan` : ''; };
 function rekSection() {
-  const list = (D.rek || []).filter(r => !r.arsip), head = sec('Saldo rekening', `<div class="secr">${eyeBtn()}<button class="link" data-act="reknew">+ Tambah</button></div>`, 'Ketuk kartu depan untuk mencocokkan saldo akhir. Selisihnya dicatat sebagai selisih unrekon.');
+  const list = (D.rek || []).filter(r => !r.arsip), head = sec('Saldo rekening', `<div class="secr">${eyeBtn()}<button class="link" data-act="reknew">+ Tambah</button></div>`, 'Garis = saldo tiap hari, paling lama 30 hari terakhir. Ketuk kartu depan untuk rinciannya dan mencocokkan saldo akhir. Selisihnya dicatat sebagai selisih unrekon.');
   if (!list.length) return `<div>${head}<div class="empty">${coin('calm', 56)}<p>Tambahkan rekening beserta saldo awalnya. Saldo ikut bergerak dari pemasukan, pengeluaran, bayar kartu, dan setoran.</p><button class="btn" data-act="reknew">Tambah rekening</button></div></div>`;
   const n = list.length, at = DK.rek = wrap(DK.rek, n), bank = nm => { const l = nm.toLowerCase(); return ['bca', 'mandiri', 'bri', 'bni'].find(b => l.includes(b)) || 'other'; };
-  return `<div>${head}<div class="deck cdeck" id="rekDeck">${list.map((r, j) => { const k = deckCls(j, n, at), un = unrekOf(r); return `<button class="ccard bcard ${bank(r.name)} dcard ${k}" data-rek="${esc(r.name)}" data-j="${j}" ${k === 'k0' ? '' : 'tabindex="-1" aria-hidden="true"'}>
+  return `<div>${head}<div class="deck cdeck" id="rekDeck">${list.map((r, j) => { const k = deckCls(j, n, at), un = unrekOf(r), ln = rekLine(r); return `<button class="ccard bcard ${bank(r.name)} dcard ${k}${ln ? ' wln' : ''}" data-rek="${esc(r.name)}" data-j="${j}" ${k === 'k0' ? '' : 'tabindex="-1" aria-hidden="true"'}>
       <span class="ctop"><span class="cbank cname">${esc(r.name)}</span><span class="ctier">Tabungan</span></span>
-      <span class="cmid"><span class="chipc" aria-hidden="true">${CHIP}</span><span class="crew">${un ? 'unrekon ' + short(un) : 'sejak ' + dayLabel(r.date) + ' ' + r.date.slice(0, 4)}</span></span>
-      <span class="cnum" aria-hidden="true">•••• •••• ••••</span>
-      <span class="cfoot"><span><small>Saldo</small><b>${cnt(rekBal(r), 'rp')}</b></span></span></button>`; }).join('')}</div>
+      <span class="cmid"><span class="chipc" aria-hidden="true">${CHIP}</span><span class="crew">${ln ? rekMove(ln) : un ? 'unrekon ' + short(un) : 'sejak ' + dayLabel(r.date) + ' ' + r.date.slice(0, 4)}</span></span>
+      ${ln ? '' : '<span class="cnum" aria-hidden="true">•••• •••• ••••</span>'}
+      <span class="cfoot"><span><small>Saldo</small><b>${cnt(rekBal(r), 'rp')}</b></span></span>${ln ? `<span class="cline" aria-hidden="true">${lineSvg(ln.v)}</span>` : ''}</button>`; }).join('')}</div>
     <div class="deck-foot">${n > 1 && n <= 6 ? dotsOf('rek', n, at, list.map(r => r.name)) : '<span></span>'}<span>${n > 1 ? 'Total ' + short(list.reduce((a, r) => a + rekBal(r), 0)) + ' · geser atau ketuk' : 'ketuk untuk cocokkan saldo'}</span></div></div>`;
 }
 const rutinList = () => openSheet(`${rutinSection()}<button class="btn block" data-close style="margin-top:14px">Tutup</button>`, '#sheetTitle', '', { k: 'rutin', fn: () => rutinList() });
@@ -3956,12 +4004,12 @@ function rekSheet(name) {
   const r = name ? (D.rek || []).find(x => x.name === name) : { row: null, name: '', start: 0, date: D.today, old: 0, jenis: 'bank' };
   if (!r) return;
   if (name && r.row == null) return toast('Rekening baru masih disimpan, coba sebentar lagi');
-  const bal = name ? rekBal(r) : 0, mask = hideAmt && name ? ' masked' : '', lock = name && rekLockOf(r, '9999');
+  const bal = name ? rekBal(r) : 0, un = name ? unrekOf(r) : 0, ln = name && rekLine(r), mask = hideAmt && name ? ' masked' : '', lock = name && rekLockOf(r, '9999');
   const lastS = name && D.tx.filter(t => t.type === 'Sesuai' && t.metode === name).sort((a, b) => a.date.localeCompare(b.date)).pop(), since = lock ? D.tx.filter((t, i) => !rekSkip(t, r) && rekNew(t, i, lock) && rekAmt(t, name)) : [], before = name ? D.tx.filter(t => rekAmt(t, name) && !since.includes(t)) : [];
   openSheet(`
     <p class="eb">${name ? (r.jenis === 'e-wallet' ? 'E-wallet' : 'Rekening') : 'Rekening / e-wallet baru'}</p>
     <h3 id="sheetTitle" tabindex="-1">${name ? metIco(r.name) + ' ' + esc(r.name) : 'Tambah rekening'}</h3>
-    ${name ? `<div class="s2p"><div class="card" style="margin-bottom:14px"><div class="crow"><div class="grow"><b>Saldo sekarang</b><span class="multi">${lastS ? 'terakhir dicocokkan ' + dayLabel(lastS.date) : 'belum pernah dicocokkan'}</span></div><span class="amt">${fmt(bal)}</span></div></div>
+    ${name ? `<div class="s2p"><div class="card" style="margin-bottom:14px"><div class="crow"><div class="grow"><b>Saldo sekarang</b><span class="multi">${lastS ? 'terakhir dicocokkan ' + dayLabel(lastS.date) : 'belum pernah dicocokkan'}${un ? ' · unrekon ' + short(un) : ''}</span></div><span class="amt">${fmt(bal)}</span></div>${ln ? lineChart('rek', ln.v, ln.d.map(dayLabel), [[0, dayLabel(ln.d[0])]].concat(ln.d.length > 9 ? [[ln.d.length >> 1, dayLabel(ln.d[ln.d.length >> 1])]] : [], [[ln.d.length - 1, 'Hari ini']]), rekMove(ln) + ' · geser untuk lihat tanggal', 'Saldo ' + esc(name) + ' per hari') : ''}</div>
     <label class="field">Saldo akhir sebenarnya (lihat di m-banking)<input id="rA" inputmode="numeric" class="amount${hideAmt ? ' masked' : ''}" placeholder="Rp0" autocomplete="off"></label>
     <button class="btn primary block" id="rRek">Cocokkan saldo</button>
     <p class="err" id="rErrA" role="alert"></p><p class="hint" style="margin-bottom:22px">${lastS && !lock ? 'Pencocokan ' + dayLabel(lastS.date) + ' belum terkunci, jadi saldonya masih bisa bergeser. Cocokkan sekali lagi.' : 'Setelah dicocokkan saldo terkunci: catatan sebelumnya boleh diubah atau dihapus. Selisihnya tidak dihitung pengeluaran.'}</p></div>
