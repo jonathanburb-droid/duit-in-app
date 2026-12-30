@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '8a0f6d46';
+window.BOOT_V = '56b59436';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -4725,7 +4725,8 @@ function addSheet(type, ed, draft) {
     <button class="btn block" data-close>Batal</button>`, ed ? '#sheetTitle' : '#fAmt');
   if (ed) $('fDel').onclick = () => { closeSheet(); txDel(ed); };
   $('fAmt').oninput = e => fmtInput(e.target);
-  $('fNote').oninput = () => { const n = $('fNote').value.length; $('fCnt').hidden = n < 60; $('fCnt').textContent = n + '/80'; };
+  let metOwn = !!(ed || draft.metode || draft.cad);
+  $('fNote').oninput = () => { const a = type === 'Keluar' && !metOwn && autoRek($('fNote').value); if (a && a !== met) { const b = [...$('sheet').querySelectorAll('[data-met]')].find(x => x.dataset.met === a); if (b) { b.click(); metOwn = false; } } const n = $('fNote').value.length; $('fCnt').hidden = n < 60; $('fCnt').textContent = n + '/80'; };
   $('sheet').querySelectorAll('[data-type]').forEach(b => b.onclick = () => addSheet(b.dataset.type, ed, { amount: parseRp($('fAmt').value), date: $('fDate').value, note: $('fNote').value, proyek, termin: draft.termin }));
   $('sheet').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
     sel = b.dataset.cat; $('sheet').querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === sel)));
@@ -4745,7 +4746,7 @@ function addSheet(type, ed, draft) {
     anak = anak === b.dataset.kid ? '' : b.dataset.kid; $('sheet').querySelectorAll('[data-kid]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.kid === anak)));
   });
   const cic = cicUI('fCic', { on: () => type === 'Keluar' && !ed && (D.cards || []).includes(met), amt: () => parseRp($('fAmt').value), date: () => $('fDate').value });
-  wireChips(v => { met = v; cic.draw(); }); cic.draw();
+  wireChips(v => { met = v; metOwn = true; cic.draw(); }); cic.draw(); $('fNote').oninput();
   $('fAmt').addEventListener('input', cic.hint); $('fDate').addEventListener('change', cic.hint);
   if ($('fRmb')) $('fRmb').onclick = () => { reimb = !reimb; $('fRmb').setAttribute('aria-pressed', String(reimb)); $('fRmb').textContent = rmbTxt(reimb); };
   let rut = false;
@@ -5371,6 +5372,10 @@ function rekFrom(ws) {
   });
   return hit;
 }
+// Isi ulang dan parkir selalu dari BCA Jona, hanya untuk catatan suami (permintaan Jo). Nama bank tanpa pemilik ("flazz bca",
+// "emoney mandiri") dianggap merek kartunya; cara bayar yang ditulis lengkap atau dipilih sendiri tetap menang.
+const AUTOREK = { who: 'suami', rek: /jona/i, kata: /\b(flazz?|e[- ]?money|e[- ]?toll?|brizzi|tap ?cash|parkir|go-?pay|ovo|shopee ?pay|link ?aja)\b|\b(isi|top ?up) dana\b/i };
+const autoRek = text => (!QT && D.who === AUTOREK.who && AUTOREK.kata.test(text) && rekNames().find(n => AUTOREK.rek.test(n))) || null;
 // Uang masuk di Catat Rumah: "gajian 6juta bca jo", "uang masuk 100k bca jo", "transfer dari papi 500rb".
 // "gaji art", "bonus mbak", "tiket masuk ancol" tetap pengeluaran. Salah tebak = satu ketukan di deret kategori (qPick.inc).
 const incL = () => (D.incs || (qOv && qOv.D.incs) || [['Lainnya', '💰']]);
@@ -5405,7 +5410,7 @@ function parseLine(text) {
   let learned = null, skip = 0;
   text.toLowerCase().split(/\s+/).filter(Boolean).forEach((w, i, ws) => {
     if (skip) { skip--; return; }
-    const rk = rekFrom(ws.slice(i)); if (rk) { out.metode = rk[0]; skip = rk[1] - 1; return; }
+    const rk = rekFrom(ws.slice(i)); if (rk) { out.metode = rk[0]; out.viaMet = false; skip = rk[1] - 1; return; }
     if (!QT && w === 'rp') return;
     const m = (QT ? w : w.replace(/^rp\.?(?=\d)/, '')).match(/^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta)?$/);
     if (m && !out.amount) {
@@ -5420,11 +5425,12 @@ function parseLine(text) {
     if (w === 'kemarin') { out.date = addD(todayNow(), -1); return; }
     if (/^(reimburse|reimb|rmb|dinas|kantor)$/.test(w)) { out.reimb = true; return; }
     const met = metodeFrom(w);
-    if (met) { out.metode = met; if (met !== 'Tunai') out.mw = w; return; }
+    if (met) { out.metode = met; out.viaMet = true; if (met !== 'Tunai') out.mw = w; return; }
     if (!out.cat) out.cat = Object.keys(KATA).find(c => c.toLowerCase() === w || KATA[c].split(' ').includes(w)) || null;
     if (!learned) learned = qLearned(D.learn, w);
     out.note.push(w);
   });
+  if (!out.inc && (!out.metode || /^(bca|mandiri|mdr)$/.test(out.mw || '') && out.viaMet && out.metode !== 'Tunai')) out.metode = autoRek(out.raw) || out.metode;
   // Kebiasaan sendiri (hasil belajar) mengalahkan kamus bawaan.
   out.cat = learned || out.cat;
   out.note = out.note.join(' ');
@@ -5927,7 +5933,7 @@ $('quick').addEventListener('click', e => {
     qCartAdd(pp.dataset.qprod, 1); const ketik = $('qIn').value.trim(); $('qIn').value = ketik.split(/\s+/).filter(w => qAmtTok(w.toLowerCase())).join(' '); qRender(); if ((qCart.find(x => x.n === pp.dataset.qprod) || {}).q === 1) { const f = cartFocus(pp.dataset.qprod, $('qProd')); cartShow(pp.dataset.qprod); if (f) return; } if (ketik && kbUp()) $('qIn').focus({ preventScroll: true }); return; }
   const nh = e.target.closest('[data-qnote]'); if (nh) {
     const x = noteHits($('qIn').value)[+nh.dataset.qnote]; if (!x) return;
-    $('qIn').value = [x.n].concat($('qIn').value.split(/\s+/).filter(w => /\d/.test(w))).join(' ') + ' '; qPick.cat = (QT ? D.tcats.Beli : D.cats).some(c => c[0] === x.c) ? x.c : null; qPick.met = qMetList().includes(x.m) ? x.m : null;
+    $('qIn').value = [x.n].concat($('qIn').value.split(/\s+/).filter(w => /\d/.test(w))).join(' ') + ' '; qPick.cat = (QT ? D.tcats.Beli : D.cats).some(c => c[0] === x.c) ? x.c : null; qPick.met = !autoRek(x.n) && qMetList().includes(x.m) ? x.m : null;
     qRender(); return $('qIn').focus(); }
   if (e.target.closest('[data-qprods]')) return qProdSheet();
   const cq = e.target.closest('[data-qcq]'); if (cq) { qCartAdd(cq.dataset.qcn, +cq.dataset.qcq); return qRender(cartBump(cq.dataset.qcn, $('qProd'))); }
