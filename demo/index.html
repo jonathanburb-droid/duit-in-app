@@ -56,7 +56,7 @@ putSkin();
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   [hidden] { display: none !important; }
 
-  .wrap { max-width: 480px; margin: 0 auto; padding: 14px 16px calc(116px + var(--lift) + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 14px 16px calc(132px + var(--lift) + env(safe-area-inset-bottom)); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .brand { font-weight: 800; font-size: 24px; letter-spacing: -0.03em; }
   .brand i { font-style: normal; color: var(--accent); }
@@ -113,8 +113,7 @@ putSkin();
   .note.demo span { color: #3A2E73; }
 
   .goal { position: relative; overflow: hidden; display: block; width: 100%; text-align: left; border: 0; border-radius: var(--r); padding: 18px; margin-bottom: 10px; color: var(--ink); box-shadow: var(--shadow); }
-  .g0 { background: var(--g0); } .g1 { background: var(--g1); } .g2 { background: var(--g2); }
-  .goal .deco { position: absolute; right: 14px; bottom: 6px; font-size: 64px; opacity: .16; pointer-events: none; }
+  .g0 { background: var(--g0); }
   .goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .gname { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
   .chip { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: rgba(28,30,43,.08); padding: 5px 10px; border-radius: 10px; white-space: nowrap; }
@@ -126,64 +125,6 @@ putSkin();
   .bmeta { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); text-align: left; }
   .gmeta { margin: 8px 0 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gmeta + .gmeta { margin-top: 2px; }
-
-  .deck { position: relative; height: 196px; margin: 26px 0 0; touch-action: pan-y; user-select: none; }
-  .deck .dcard { position: absolute; inset: 0; margin: 0; transition: transform .3s var(--ease), opacity .25s; }
-  .deck .k0 { z-index: 3; }
-  .deck .k1 { z-index: 2; transform: translateY(-14px) rotate(-3deg) scale(.95); }
-  .deck .k2 { z-index: 1; transform: translateY(-26px) rotate(3deg) scale(.9); }
-  .deck .kx { z-index: 0; opacity: 0; transform: scale(.85); }
-  .cdeck { height: auto; aspect-ratio: 1.586; }
-  .ccard { display: grid; grid-template-rows: auto 1fr auto auto; overflow: hidden; border: 0; text-align: left; color: #fff; border-radius: 18px; padding: 18px 20px; box-shadow: 0 18px 36px rgba(20,22,32,.32), inset 0 1px 0 rgba(255,255,255,.18); }
-  .ccard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.16) 50%, transparent 60%); transform: translateX(-100%); animation: sheen 4.5s ease-in-out 1s infinite; pointer-events: none; z-index: 1; }
-  .ccard::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-  .ccard.bca { background: radial-gradient(120% 90% at 85% 10%, #26345C 0%, transparent 55%), linear-gradient(150deg, #0A1124 0%, #111B36 55%, #070B18 100%); }
-  .ccard.bca::after { background: repeating-linear-gradient(135deg, rgba(212,175,95,.07) 0 1px, transparent 1px 7px),
-    radial-gradient(140px 140px at 100% 100%, rgba(212,175,95,.28), transparent 70%); }
-  .ccard.mandiri { background: linear-gradient(140deg, #18181C 0%, #26252B 50%, #121215 100%); }
-  .ccard.mandiri::after { background: radial-gradient(260px 120px at 110% 105%, transparent 58%, rgba(214,178,92,.55) 59%, rgba(214,178,92,.55) 61%, transparent 62%),
-    radial-gradient(300px 150px at 115% 110%, transparent 60%, rgba(214,178,92,.3) 61%, rgba(214,178,92,.3) 62%, transparent 63%),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
-  .ccard.permata { background: linear-gradient(135deg, #064A3F 0%, #0B7A63 48%, #19A486 100%); }
-  .ccard.permata::after { background: radial-gradient(220px 220px at 105% -10%, rgba(255,255,255,.18), transparent 60%),
-    radial-gradient(180px 180px at -10% 120%, rgba(160,240,200,.22), transparent 60%); }
-  .ccard.other { background: linear-gradient(135deg, #2A2D3E 0%, #4B4F66 100%); }
-  .ccard.bcard::after { background: radial-gradient(240px 160px at 105% -20%, rgba(255,255,255,.22), transparent 62%), radial-gradient(200px 140px at -10% 120%, rgba(255,255,255,.12), transparent 60%); }
-  .ccard.bcard.bca { background: linear-gradient(135deg, #0B4FA0 0%, #1467C4 55%, #2E88E6 100%); }
-  .ccard.bcard.mandiri { background: linear-gradient(135deg, #072B5E 0%, #0F4389 60%, #1758A8 100%); }
-  .ccard.bcard.mandiri::after { background: radial-gradient(260px 120px at 110% 105%, transparent 58%, rgba(255,184,28,.7) 59%, rgba(255,184,28,.7) 62%, transparent 63%); }
-  .ccard.bcard.bri { background: linear-gradient(135deg, #00336E 0%, #00529C 60%, #1B6FC0 100%); }
-  .ccard.bcard.bni { background: linear-gradient(135deg, #005E6A 0%, #00808F 55%, #F15A23 140%); }
-  .ccard.bcard.other { background: linear-gradient(135deg, #3B3F58 0%, #5D6283 100%); }
-  .deck.ndeck { height: auto; display: grid; margin-top: 30px; }
-  .deck.ndeck > .dcard { position: relative; inset: auto; grid-area: 1 / 1; margin: 0; }
-  .pjcard { display: block; width: 100%; text-align: left; border: 0; font: inherit; color: inherit; padding: 16px 18px; }
-  .pjcard .pjtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
-  .pjcard .pjamt { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin: 10px 0 2px; }
-  .pjcard .pjamt.in { color: var(--good); }
-  .pjcard .pjsub { font-size: 13px; color: var(--muted); }
-  .pjcard .pjh { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
-  .ccard.legacy { background: linear-gradient(135deg, #6E695E 0%, #A39C8D 100%); }
-  .ccard > span { position: relative; z-index: 2; }
-  .ctop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .cbank { font-weight: 800; font-size: 15px; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ctier { font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; opacity: .8; white-space: nowrap; }
-  .bca .ctier, .mandiri .ctier, .bca .cbank { color: #E6C987; }
-  .cmid { display: flex; align-items: center; gap: 12px; align-self: center; }
-  .chipc { width: 44px; height: 34px; flex: none; border-radius: 7px; background: linear-gradient(135deg, #F6E3A6 0%, #D4A94A 45%, #F1D58C 70%, #B98A2E 100%); box-shadow: inset 0 0 0 1px rgba(80,55,10,.35); position: relative; }
-  .chipc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .nfc { width: 22px; height: 22px; opacity: .85; }
-  .cnum { font: 600 15px/1 "Courier New", ui-monospace, monospace; letter-spacing: .16em; color: rgba(255,255,255,.88); text-shadow: 0 1px 0 rgba(0,0,0,.6), 0 -1px 0 rgba(255,255,255,.18); margin: 4px 0 8px; }
-  .cfoot { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
-  .cfoot small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
-  .cfoot b { font-size: 19px; font-weight: 800; letter-spacing: .01em; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
-  .cpct { font-size: 12px; font-weight: 700; background: rgba(255,255,255,.16); padding: 4px 9px; border-radius: 10px; }
-  .deck .k1 > *, .deck .k2 > * { visibility: hidden; }
-  .deck-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); }
-  .dots { display: flex; }
-  .dots button { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; padding: 0; }
-  .dots button i { display: block; width: 8px; height: 8px; border-radius: 4px; background: #CFC7B9; transition: width .3s var(--ease), background .3s; }
-  .dots button[aria-current="true"] i { width: 22px; background: var(--ink); }
 
   .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stat { display: block; width: 100%; text-align: left; border: 1px solid rgba(28,30,43,.05); border-radius: 22px; padding: 14px; min-height: 118px; color: var(--ink); box-shadow: var(--shadow); }
@@ -261,6 +202,7 @@ putSkin();
   .tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
   .tag.ok { background: #DDF2E6; color: var(--good); }
   .tag.off { background: #FBE0D8; color: var(--bad); }
+  .gcan { margin: 2px 0 8px; font-size: clamp(22px, 7vw, 28px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .legend { font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
   .legend u { display: inline-block; width: 3px; height: 12px; background: var(--accent); vertical-align: -2px; margin: 0 4px 0 8px; }
   .legend i { display: inline-block; width: 12px; height: 8px; background: var(--ink); border-radius: 3px; margin-right: 4px; }
@@ -283,11 +225,12 @@ putSkin();
   :root { --lift: 0px; }
   @media (display-mode: browser) { :root { --lift: 44px; } }
   nav { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; padding: 8px 12px calc(10px + var(--lift) + env(safe-area-inset-bottom)); pointer-events: none; }
-  nav .bar-in { pointer-events: auto; max-width: 456px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: 4px; background: rgba(255,253,249,.78); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255,255,255,.7); border-radius: 26px; padding: 6px; box-shadow: 0 10px 30px rgba(28,30,43,.14); }
+  nav .bar-in { pointer-events: auto; max-width: 456px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 76px minmax(0, 1fr) minmax(0, 1fr); align-items: center; background: rgba(255,253,249,.78); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255,255,255,.7); border-radius: 26px; padding: 6px; box-shadow: 0 10px 30px rgba(28,30,43,.14); }
   nav button { border: 0; background: none; min-height: 54px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); transition: background .25s, color .25s; }
-  nav button svg { width: 22px; height: 22px; }
-  nav button[aria-current="page"] { background: rgba(28,30,43,.06); color: var(--ink); }
-  nav[hidden], body.kb nav { display: none; } #nav .add { background: var(--accent); color: #fff; } #nav .add[aria-current="page"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+  nav button svg { box-sizing: content-box; width: 22px; height: 22px; padding: 3px 12px; border-radius: 14px; transition: background .25s; }
+  nav button[aria-current="page"] { color: var(--ink); font-weight: 800; } nav button[aria-current="page"] svg { background: rgba(28,30,43,.08); }
+  nav[hidden], body.kb nav { display: none; } 
+  #nav .add { position: relative; justify-content: flex-end; padding-bottom: 7px; color: var(--ink); font-weight: 700; } #nav .add i { position: absolute; left: 50%; top: -27px; width: 62px; height: 54px; margin-left: -31px; display: grid; place-items: center; border-radius: 18px; background: var(--accent); color: #fff; box-shadow: 0 8px 18px rgba(20,22,32,.22); } #nav .add svg { width: 28px; height: 28px; padding: 0; background: none; }
 
   .backdrop { position: fixed; inset: 0; background: rgba(20,22,32,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; animation: fade .25s ease both; }
   .sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 20px 16px calc(18px + env(safe-area-inset-bottom)); animation: rise .38s var(--ease) both; }
@@ -340,11 +283,15 @@ putSkin();
   .tkchart .tkcol { cursor: pointer; outline: none; }
   .tktip { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 30px; margin: 0 auto 6px; padding: 5px 12px; width: fit-content; max-width: 100%; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; animation: up .2s var(--ease) both; }
   .lc { --lnc: var(--d0, #7C6BD6); margin: 8px 0 2px; padding: 0 6px 0 2px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; border-radius: 12px; }
-  .lcb, .cline { position: relative; } .lcb { height: 112px; } .lcb svg, .cline svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lcb { position: relative; height: 112px; } .lcb svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .lcd { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--lnc); box-shadow: 0 0 0 2.5px var(--card); } .lcv { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--muted); }
   .lcx { position: relative; height: 18px; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--muted); } .lcx span { position: absolute; white-space: nowrap; }
   .nwbar { display: flex; gap: 2px; height: 10px; margin: 14px 0 10px; border-radius: 5px; overflow: hidden; }
-  .ccard.wln { padding-bottom: 20.5%; grid-template-rows: auto 1fr auto; } .ccard > .cline { --lnc: #fff; position: absolute; left: 0; right: 14px; bottom: 6px; height: 28%; } .cline .lcd { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; box-shadow: none; }
+  .rkcard { padding-top: 14px; padding-bottom: 4px; } .rktot { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; } .rktot small { display: block; font-size: 12px; color: var(--muted); } .rktot b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .rkrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 10px 0; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: inherit; text-align: left; } .rkcard > .rkrow:first-child { border-top: 0; }
+  .rkrow .grow { min-width: 0; } .rkrow .grow :is(b, span) { white-space: normal; } .rkrow b { display: block; font-size: 14px; overflow-wrap: anywhere; } .rkrow .grow span { font-size: 12px; color: var(--muted); } .rkl { --lnc: var(--muted); position: relative; flex: none; width: clamp(48px, 18vw, 76px); height: 30px; margin-right: 4px; } .rkl svg { width: 100%; height: 100%; overflow: visible; } .rkl .lcd { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; box-shadow: none; } .rkl.up { --lnc: var(--good); } .rkl.dn { --lnc: var(--bad); }
+  .rkv { flex: none; min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; } .rkv span { font-size: 12px; font-weight: 600; color: var(--muted); } .rkv.up span, .fin { color: var(--good); } .rkv.dn span, .fout { color: var(--bad); }
+  .tktip .fin, .tktip .fout { color: inherit; } .flow rect.fin { fill: var(--good); } .flow rect.fout { fill: var(--bad); } .flow .lcb { height: 96px; } .flowt { display: flex; justify-content: space-between; margin: 8px 0 2px; font-size: 13px; font-weight: 600; }
   .tktip.idle { background: none; color: var(--muted); font-weight: 500; font-size: 12px; animation: none; }
   .tktip b { font-weight: 600; opacity: .75; }
   .tktip span { display: flex; align-items: center; gap: 6px; }
@@ -380,7 +327,7 @@ putSkin();
   .pinpad .go:disabled { opacity: .6; }
   #pin { width: 100%; min-height: 60px; text-align: center; font-size: 28px; letter-spacing: .4em; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
 
-  #toast { position: fixed; left: 50%; bottom: calc(104px + var(--lift) + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 30; max-width: 90vw; animation: pop .3s var(--ease) both; }
+  #toast { position: fixed; left: 50%; bottom: calc(118px + var(--lift) + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 30; max-width: 90vw; animation: pop .3s var(--ease) both; }
   #toast.bad { background: var(--bad); }
   html, body { overscroll-behavior-y: contain; }
   #app { overflow-x: clip; }
@@ -391,7 +338,7 @@ putSkin();
   #upd .btn { min-height: 44px; background: var(--accent); color: #fff; border: 0; text-decoration: none; display: inline-grid; place-items: center; padding: 0 16px; }
   body.kb #upd { display: none; }
   :root[data-theme="dark"] #upd { background: #ECEEF8; color: #14172A; }
-  #saving { position: fixed; bottom: calc(152px + var(--lift) + env(safe-area-inset-bottom)); left: 12px; right: 12px; width: fit-content; margin: 0 auto; z-index: 35; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 12px; box-shadow: var(--shadow); }
+  #saving { position: fixed; bottom: calc(166px + var(--lift) + env(safe-area-inset-bottom)); left: 12px; right: 12px; width: fit-content; margin: 0 auto; z-index: 35; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 12px; box-shadow: var(--shadow); }
   #saving i { width: 8px; height: 8px; border-radius: 50%; background: var(--g0); animation: pulse 1s ease-in-out infinite; }
   #saving.off { background: #7A5A00; }
   :root[data-theme="dark"] #saving { background: #2B3052; color: #fff; border: 1px solid rgba(255,255,255,.18); }
@@ -421,7 +368,7 @@ putSkin();
     border: 1px solid rgba(255,255,255,.92);
     box-shadow: inset 0 1.5px 0 #fff, inset 0 -1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.22), 0 14px 34px color-mix(in srgb, var(--tA) 24%, rgba(70,70,140,.12)); }
   :root { --muted-bg: #2E2D38; } :root[data-theme="dark"] { --muted-bg: #C9CCE0; }
-  :is(.eb, .deck-foot, .day, .legend, .hint, .tfsum, .week small) { color: var(--muted-bg); }
+  :is(.eb, .day, .legend, .hint, .tfsum, .week small) { color: var(--muted-bg); }
   .note.warn { background: rgba(255,236,180,.6); } .note.demo { background: rgba(226,220,255,.6); }
   .stat.lav { background: rgba(214,206,255,.55); } .stat.peach { background: rgba(255,214,200,.55); }
   .stat.cream { background: rgba(255,240,196,.5); } .stat.mint { background: rgba(190,236,214,.55); }
@@ -539,7 +486,7 @@ putSkin();
   #quick #qIn { min-height: 48px; font-size: 16px; font-weight: 600; } body.qtoko #qFavP .qchips { gap: 8px; margin-bottom: 12px; } body.qtoko #qFavP .qchips button { padding: 0 12px; font-size: 14px; }
   body.qtoko #qFavP .flb { margin: 10px 0 6px; } #qFavP .qall { background: none; border-color: transparent; color: var(--muted); }
   body.qtoko #qGo { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; } body.qov.qtoko:not(.kb) #qGo { bottom: calc(92px + var(--lift) + env(safe-area-inset-bottom)); }
-  body.qsh:not(.kb) #quick #qGo { position: sticky; z-index: 3; bottom: calc(92px + var(--lift) + env(safe-area-inset-bottom) + var(--off, 0px)); } body.qsh.kb #quick #qGo { position: static; }
+  body.qsh:not(.kb) #quick #qGo { position: sticky; z-index: 3; bottom: calc(110px + var(--lift) + env(safe-area-inset-bottom) + var(--off, 0px)); } body.qsh.kb #quick #qGo { position: static; }
   .qmore { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; } .qmore[hidden] { display: none; }
   .qmore button { min-height: 60px; padding: 8px 2px; border: 1px solid var(--glass-edge); border-radius: 16px; background: var(--glass); color: var(--ink); font-size: 12px; font-weight: 600; } .qmore span { display: block; font-size: 18px; line-height: 1.3; }
   #app header { min-height: 46px; margin-bottom: 10px; } #app header .head-r { margin-left: auto; } #app header .brand[hidden], .mrow[hidden] { display: none; }
@@ -613,8 +560,7 @@ putSkin();
   :root[data-theme="dark"] :is(.field input, .seg, .qin, .qchips button, .chips button) { background: rgba(255,255,255,.06); }
   :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: rgba(255,255,255,.14); }
   :root[data-theme="dark"] .qwrap header .chip { background: rgba(255,255,255,.1); }
-  :root[data-theme="dark"] nav button[aria-current="page"] { background: rgba(255,255,255,.08); }
-  :root[data-theme="dark"] .dots button i { background: #4A4F6E; } :root[data-theme="dark"] .dots button[aria-current="true"] i { background: #ECEEF8; }
+  :root[data-theme="dark"] nav button[aria-current="page"] svg { background: rgba(255,255,255,.12); }
   :root[data-theme="dark"] .tag.ok, :root[data-theme="dark"] .pill.pos { background: rgba(91,214,154,.15); }
   :root[data-theme="dark"] .tag.off, :root[data-theme="dark"] .pill.neg { background: rgba(255,138,107,.15); }
   :root[data-theme="dark"] .av { border-color: var(--card); }
@@ -625,8 +571,6 @@ putSkin();
   .eyein svg { width: 20px; height: 20px; }
   .eyein.dark { color: var(--dark-muted); } .eyein[aria-pressed="true"] { color: var(--accent); }
   .bigtap { display: block; min-height: 44px; border: 0; background: none; padding: 0; text-align: left; color: inherit; font-family: inherit; cursor: pointer; }
-  .cbill { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 10px 12px 10px 14px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-edge); font-size: 13px; color: var(--muted); }
-  .cbill b { color: var(--ink); } .cbill .late { color: var(--bad); }
   .dleg li { display: block; padding: 0; }
   .dleg .dl { width: 100%; min-height: 44px; border: 0; background: none; padding: 0 6px; margin: 0 -6px; border-radius: 12px; display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; color: inherit; font: inherit; }
   .dleg .dl:active { background: var(--line); }
@@ -641,6 +585,11 @@ putSkin();
   .tfbtn i { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 800 11px/20px "Plus Jakarta Sans", sans-serif; font-style: normal; }
   .tfchips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
   .tfchips button:not(.link) { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent-soft); color: var(--ink); font-weight: 700; font-size: 13px; }
+  .rkw + .rkw, .rktot + .rkw { border-top: 1px solid var(--line); } .rkw .rkrow { border-top: 0; } .rkdue { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -2px 0 12px; padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--soft, rgba(127,127,140,.14)); font-size: 13px; } .rkdue b { font-weight: 800; } .rkdue .late { color: var(--bad); }
+  .rkb { flex: none; width: clamp(48px, 18vw, 76px); height: 30px; } .rkb rect { fill: var(--line); } .rkb rect.on { fill: var(--bc); } .rkav { font-size: 14px; font-weight: 800; } .rkv .in { color: var(--good); } .rkv .out { color: var(--bad); }
+  .ring { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; font-size: 18px; } .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); } .ring circle { fill: none; stroke: var(--track); stroke-width: 6; } .ring .on { stroke: var(--p0); stroke-linecap: round; } .ring .ok { stroke: var(--good); }
+  .pjb { display: block; height: 7px; margin: -4px 0 13px; border-radius: 4px; background: var(--track); overflow: hidden; } .pjb i { display: block; height: 100%; border-radius: 4px; background: var(--good); } .pjb.ut i { background: var(--bad); }
+  .akr { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .akr .grow { min-width: 0; } .akr b, .akr .grow span { display: block; font-size: 14px; } .akr .grow span { font-size: 12px; color: var(--muted); }
   .tfsum { margin: 4px 4px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
   .fxact { display: flex; gap: 6px; flex: none; }
   .fxact .btn { padding: 0 12px; }
@@ -742,7 +691,6 @@ putSkin();
   .budf { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--ink); font-size: 14px; }
   .budf input { margin-top: 0; min-height: 44px; }
   .fcast { margin-top: 4px; } .fcast .lowr { color: #FF9C85; }
-  .crew { margin-left: auto; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.14); padding: 4px 9px; border-radius: 10px; white-space: nowrap; }
   .rewv { margin: 4px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
   #view.anim > * { animation: up .3s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
   #view.anim .meter i, #view.anim .bbar i, #view.anim .bar i, #view.anim .abar i, #view.anim .proj .pb i { animation: grow .5s var(--ease) .15s both; }
@@ -753,8 +701,6 @@ putSkin();
   .pinpad button:active, .fav:active { transition-duration: .1s; transition-timing-function: var(--ease); }
   #view.anim .txwrap { animation: up .3s var(--ease) both; animation-delay: calc(.12s + var(--r, 0) * 50ms); }
 
-  .deck .goal:active { transform: none; }
-  @keyframes sheen { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
   @keyframes up { from { opacity: 0; transform: translateY(14px); } }
   #budC { scroll-margin-top: 72px; }
   :root { --p0: #257de0; --p1: #f47230; --p2: #00b894; --p3: #f2a600; --p4: #ee7fac; --p5: #008a17; --p6: #6a4ce2; --p7: #A9ADB8; }
@@ -789,13 +735,14 @@ putSkin();
   .stk { position: relative; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-decoration: none; vertical-align: bottom; }
   .stk i { position: absolute; left: 0; right: 0; top: 54%; height: 2px; border-radius: 2px; background: currentColor; transform-origin: left; }
   [data-done] :is(.emo, .bday, .grow) { opacity: .65; }
-  .deck.win { height: 356px; } .deck.win .deco { display: none; } .deck.win .gname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #winBox { margin-bottom: 14px; } #winBox .gname { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gwin .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .gwin { position: relative; height: 256px; margin-top: 10px; pointer-events: none; } .gwin .gpct { position: relative; height: 34px; margin: 0 0 8px; } .gwin .gpct > span { position: absolute; left: 0; white-space: nowrap; }
   .scene { position: relative; height: 212px; } .scene > * { position: absolute; }
   .scene .floor { left: 0; right: 0; top: 168px; height: 4px; border-radius: 4px; background: rgba(28,30,43,.75); }
   .scene .sheetb { width: 66px; height: 15px; border-radius: 3px; background: #fff; border: 1.5px solid #1C1E2B; } .sheetb::before { content: ""; position: absolute; left: 7px; top: 5px; width: 26px; height: 2.5px; border-radius: 2px; background: #9A9DB0; } .sheetb::after { content: ""; position: absolute; right: 6px; top: 3.5px; width: 12px; height: 5px; border-radius: 2px; background: #D23E1F; }
   .scene .lab { padding: 3px 9px; border-radius: 8px; background: #D23E1F; color: #fff; font-size: 13px; font-weight: 700; translate: -50% 0; } .scene .dotp { width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #1C1E2B; opacity: .55; }
+  html:root[data-skin] .scene :is(.floor, .dotp) { background: var(--ink); } html:root[data-skin] .flag path:first-child { stroke: var(--ink); }
   .cbox, .cbox div { width: 46px; height: 46px; } .cbox .sq { transform-origin: 50% 100%; } .cbox .rot { position: relative; } .cbox svg.coin { position: absolute; inset: 0; animation: none; }
   .scene .flag { width: 34px; height: 54px; transform-origin: 3px 100%; } .scene .star { width: 22px; height: 22px; margin: -11px; opacity: 0; }
   .scene .done { left: 0; right: 0; top: 182px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 28px; } .scene .done span { display: inline-block; margin-right: .28em; }
@@ -824,36 +771,35 @@ putSkin();
   html:root[data-skin="buku"][data-theme="dark"] { --bg: color-mix(in srgb, var(--c) 6%, #0C0D0D); --card: color-mix(in srgb, var(--c) 9%, #131414); --sheet: color-mix(in srgb, var(--c) 8%, #111212); --ink: color-mix(in srgb, var(--c) 14%, #F4F4F4); --muted: color-mix(in srgb, var(--c) 26%, #A2A2A2);
     --line: color-mix(in srgb, var(--c) 24%, #1B1C1C); --soft: color-mix(in srgb, var(--c) 17%, #131414); --hero: color-mix(in srgb, var(--c) 22%, #101111); --rule: #7E4448; --good: #7FD3A3; --bad: #FF9285; }
   html:root[data-skin="buku"][data-warna="marun"] { --rule: #8FA9CC; } html:root[data-skin="buku"][data-warna="marun"][data-theme="dark"] { --rule: #46597A; }
-  html:root[data-skin] body::before, html:root[data-skin] .hero::before, html:root[data-skin] .hero::after, html:root[data-skin] .goal .deco { display: none; }
-  html:root[data-skin] :is(.card, .stat, .month, .icon-btn, .note, .empty, .day-card, .whoseg, .tfsearch, .tfbtn, .hero, .sheet, .cbill, .goal), html:root[data-skin] :is(nav .bar-in, .pinpad button, .qmore button, .tkf button) { background: var(--card); border: 1px solid var(--line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html:root[data-skin] body::before, html:root[data-skin] .hero::before, html:root[data-skin] .hero::after { display: none; }
+  html:root[data-skin] :is(.card, .stat, .month, .icon-btn, .note, .empty, .day-card, .whoseg, .tfsearch, .tfbtn, .hero, .sheet, .goal), html:root[data-skin] :is(nav .bar-in, .pinpad button, .qmore button, .tkf button) { background: var(--card); border: 1px solid var(--line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   html:root[data-skin] :is(.stat.lav, .stat.peach, .stat.cream, .stat.mint) { background: var(--card); }
   html:root[data-skin] .sheet, html:root[data-skin] .sheet.kbfit, html:root[data-skin] .backdrop .sheet.two { background: var(--sheet); border-color: transparent; } html:root[data-skin] .backdrop .sheet.two { box-shadow: 0 80px 0 var(--sheet); }
   html:root[data-skin] :is(.field input, .field textarea, .field select, .qin, .bkrow input, .bkrow select, .tmrow input, .cicn, #pin) { background: var(--card); border-color: var(--edge); color: var(--ink); }
   html:root[data-skin] :is(.chips button, .qchips button, .qcgrid button, .bsort button) { background: var(--card); border-color: var(--line); color: var(--ink); }
-  html:root[data-skin] :is(.chips, .qchips, .bsort, .tkf) button[aria-pressed="true"], html:root[data-skin] :is(.btn.small, .btn.primary, #nav .add, .pinpad .go, #upd .btn, .tfbtn.on, .qcgrid button[aria-pressed="true"]) { background: var(--c); border-color: var(--c); color: var(--on); box-shadow: none; }
+  html:root[data-skin] :is(.chips, .qchips, .bsort, .tkf) button[aria-pressed="true"], html:root[data-skin] :is(.btn.small, .btn.primary, #nav .add i, .pinpad .go, #upd .btn, .tfbtn.on, .qcgrid button[aria-pressed="true"]) { background: var(--c); border-color: var(--c); color: var(--on); box-shadow: none; }
   html:root[data-skin] #tp-s .crow .btn.small, html:root[data-skin] .chips button.cmore { background: none; border-color: transparent; color: var(--c); }
   html:root[data-skin] .seg { background: var(--soft); } html:root[data-skin] .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--edge); }
   html:root[data-skin][data-warna="hijau"] :is(.link, #eyeTop, #tp-s .crow .btn.small, .chips button.cmore) { color: var(--ink); }
-  html:root[data-skin] .crow:has(+ .seg) { border-bottom: 0; } html:root[data-skin] .dots button i { background: var(--line); } html:root[data-skin] .dots button[aria-current="true"] i { background: var(--c); }
+  html:root[data-skin] .crow:has(+ .seg) { border-bottom: 0; }
   html:root[data-skin] .bill.due .bday { color: var(--on); } html:root[data-skin] .bill.late .bday { background: var(--bad); color: #fff; } html:root[data-skin][data-theme="dark"] .bill.late .bday { color: #121212; }
   html:root[data-skin] :is(.emo, .bday) { background: var(--soft); } html:root[data-skin] .bill.due:not(.late) .bday { background: var(--c); }
   html:root[data-skin] .goal { color: var(--ink); } html:root[data-skin] .goal .bar { background: var(--line); } html:root[data-skin] .goal .bar i { background: var(--c); }
   html:root[data-skin] .note, html:root[data-skin] :is(.note.warn, .note.demo) { background: var(--card); } html:root[data-skin] .note span, html:root[data-skin] :is(.note.warn, .note.demo) span { color: var(--muted); } html:root[data-skin] .note.warn { border-left: 4px solid var(--bad); }
-  html:root[data-skin] nav button[aria-current="page"]:not(.add) { background: var(--soft); color: var(--ink); } html:root[data-skin] #nav .add[aria-current="page"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); }
+  html:root[data-skin] nav button[aria-current="page"]:not(.add) svg { background: var(--soft); } html:root[data-skin] #nav .add svg { background: none; }
   html:root[data-skin] .whoseg button[aria-pressed="true"] { color: var(--on); } html:root[data-skin] .whoseg .pill { background: var(--c); box-shadow: none; }
-  html:root[data-skin] :is(#toast:not(.bad), #upd, #saving) { background: var(--ink); color: var(--bg); border: 0; box-shadow: none; } html:root[data-skin] .ccard { box-shadow: none; }
+  html:root[data-skin] :is(#toast:not(.bad), #upd, #saving) { background: var(--ink); color: var(--bg); border: 0; box-shadow: none; }
   html:root[data-skin] .bubble { background: var(--card); color: var(--ink); box-shadow: none; }
   html:root[data-skin] { --edge: color-mix(in srgb, var(--ink) 48%, var(--card)); --barc: var(--c); } html:root[data-skin]:is([data-warna="marun"], [data-warna="hijau"]) { --barc: color-mix(in srgb, var(--ink) 72%, var(--card)); }
   html:root[data-skin] .tktip:not(.idle) { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--edge); }
   html:root[data-skin] { --d0: var(--c); --d1: color-mix(in srgb, var(--c) 18%, #8A8A8A); --d2: color-mix(in srgb, var(--c) 40%, var(--card)); --d3: color-mix(in srgb, var(--c) 70%, var(--card)); }
   html:root[data-skin] .chip { background: var(--soft); color: var(--ink); } html:root[data-skin] :is(.tkgrid div, .sheetx button) { background: var(--soft); box-shadow: none; } html:root[data-skin] .sheetx button { border-color: transparent; }
-  html:root[data-skin] .deck .k1 { transform: translateY(-8px) scale(.96); } html:root[data-skin] .deck .k2 { transform: translateY(-16px) scale(.92); }
   html:root[data-skin="min"] .hero { padding: 20px 0 6px; border: 0; background: none; color: var(--ink); overflow: visible; } html:root[data-skin="min"] .hero :is(p, .sub, .lbl) { color: var(--muted); } html:root[data-skin="min"] .hero p b { color: var(--ink); } html:root[data-skin="min"] .hero b.lowr { color: var(--bad); }
   html:root[data-skin="min"] .hero .big { font-size: clamp(34px, 10.5vw, 44px); font-weight: 700; letter-spacing: -.03em; } html:root[data-skin="min"] .hero :is(.coin, .bubble) { display: none; } html:root[data-skin="min"] .eyein.dark { color: var(--muted); }
   html:root[data-skin="min"] .meter { height: 4px; background: var(--line); } html:root[data-skin="min"] .meter.over i { background: var(--bad); }
   html:root[data-skin] :is(.gbar i, .bbar .ok) { background: var(--barc); opacity: 1; } html:root[data-skin] .goal .bar i, html:root[data-skin="min"] .meter:not(.over) i { background: var(--barc); }
   html:root[data-skin="min"] .emo { background: none; font-size: 22px; }
-  html:root[data-skin="min"] #view :is(.card, .empty):not(.deck *) { padding-left: 0; padding-right: 0; border-width: 0; border-radius: 0; }
+  html:root[data-skin="min"] #view :is(.card, .empty) { padding-left: 0; padding-right: 0; border-width: 0; border-radius: 0; }
   html:root[data-skin="min"] :is(.month, .icon-btn) { border-color: transparent; } html:root[data-skin="min"] .month button { background: none; }
   html:root[data-skin="min"] body.mini :is(.month, .icon-btn) { border-color: var(--line); }
   html:root[data-skin="min"] .whoseg { padding: 0; border-width: 0 0 1px; border-radius: 0; } html:root[data-skin="min"] .whoseg button[aria-pressed="true"] { color: var(--ink); } html:root[data-skin="min"] .whoseg .pill { top: auto; bottom: 0; height: 2px; min-height: 0; padding: 0; border: 0; border-radius: 0; }
@@ -861,9 +807,8 @@ putSkin();
   html:root[data-skin="buku"] #view.pgs .whoseg .pill { transition: transform .4s cubic-bezier(.22,.8,.2,1), width .4s cubic-bezier(.22,.8,.2,1), background .25s; }
   html:root[data-skin="min"] :is(.tfsearch, .tfbtn:not(.on)) { background: var(--soft); border-color: transparent; }
   html:root[data-skin="min"] nav { padding: 0; } html:root[data-skin="min"] nav .bar-in { max-width: none; border-width: 1px 0 0; border-radius: 0; padding: 6px max(12px, calc(50vw - 228px)) calc(8px + var(--lift) + env(safe-area-inset-bottom)); } html:root[data-skin="min"] body.mini nav .bar-in { transform: none; }
-  html:root[data-skin="min"] nav button[aria-current="page"]:not(.add) { background: none; font-weight: 800; }
-  html:root[data-skin="buku"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .hero, .goal, .cbill) { border-radius: 6px; } html:root[data-skin="buku"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .qin, .field input, .whoseg button, .whoseg .pill, nav button, .emo, .bday, .tkf button, .qmore button, .pinpad button) { border-radius: 4px; }
-  html:root[data-skin="buku"] :is(.tkgrid div, .sheetx button, #pin, .filebox, .stat .ic, .qrow, .dl, .chip, .av, .goal.dcard, .dcard:not(.ccard), .tksum, .qci, .month button, .tktip, .field textarea, .field select, .pinpad button, #toast, #upd) { border-radius: 4px; }
+  html:root[data-skin="buku"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .hero, .goal) { border-radius: 6px; } html:root[data-skin="buku"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .qin, .field input, .whoseg button, .whoseg .pill, nav button, .emo, .bday, .tkf button, .qmore button, .pinpad button) { border-radius: 4px; }
+  html:root[data-skin="buku"] :is(.tkgrid div, .sheetx button, #pin, .filebox, .stat .ic, .qrow, .dl, .chip, .av, .tksum, .qci, .month button, .tktip, .field textarea, .field select, .pinpad button, #toast, #upd) { border-radius: 4px; }
   html:root[data-skin="buku"] :is(.sheet, .backdrop .sheet.two), html:root[data-skin="buku"] body.qsh #quick { border-radius: 10px 10px 0 0; }
   html:root[data-skin="buku"] .hero { background: var(--hero); border-color: transparent; color: #fff; } html:root[data-skin="buku"][data-theme="dark"] .hero { border-color: var(--line); } html:root[data-skin="buku"] .hero :is(p, .sub, .lbl) { color: color-mix(in srgb, var(--hero) 25%, #fff); } html:root[data-skin="buku"] .hero p b { color: #fff; } html:root[data-skin="buku"] .hero b.lowr { color: #FFC2B5; }
   html:root[data-skin="buku"] :is(.meter, .meter i, .gbar, .gbar i, .bar, .bar i) { border-radius: 0; } html:root[data-skin="buku"] .meter { background: rgba(0,0,0,.35); } html:root[data-skin="buku"] .meter i { background: color-mix(in srgb, var(--c) 35%, #fff); } html:root[data-skin="buku"] .meter.over i { background: #FF9C86; }
@@ -879,8 +824,9 @@ putSkin();
   html:root[data-skin="ceria"] { --card: #fff; --sheet: #FFFDF7; --ink: #141414; --muted: #4A4A4A; --line: #D6D6D6; --soft: color-mix(in srgb, var(--c) 26%, #fff); --hero: #fff; --good: #0A6B3A; --bad: #B8241A; --ol: #141414; --hs: #141414; --accent: var(--ink); --barc: var(--ink); }
   html:root[data-skin="ceria"][data-theme="dark"] { --card: #211F28; --sheet: #1B1921; --ink: #FAF8FF; --muted: #BDB9C9; --line: #45414F; --soft: color-mix(in srgb, var(--c) 18%, #211F28); --hero: #211F28; --good: #6FE0A2; --bad: #FF9285; --ol: #E9E5F2; --hs: var(--c); }
   html:root[data-skin="ceria"] :is(body, .chart text) { font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif; }
-  html:root[data-skin="ceria"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .goal, .cbill) { border: 2px solid var(--ol); border-radius: 16px; box-shadow: 3px 3px 0 var(--hs); } html:root[data-skin="ceria"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .bsort button, .whoseg button, .whoseg .pill, nav button, .emo, .bday, .tkf button, .qmore button) { border-radius: 10px; }
-  html:root[data-skin="ceria"] :is(.whoseg .pill, #nav .add, .btn.primary, .btn.small, .pinpad .go, .emo, .chips button[aria-pressed="true"], .qchips button[aria-pressed="true"], .qcgrid button[aria-pressed="true"]) { border: 2px solid var(--ol); }
+  html:root[data-skin="ceria"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .goal) { border: 2px solid var(--ol); border-radius: 16px; box-shadow: 3px 3px 0 var(--hs); } html:root[data-skin="ceria"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .bsort button, .whoseg button, .whoseg .pill, nav button, .emo, .bday, .tkf button, .qmore button) { border-radius: 10px; }
+  html:root[data-skin="ceria"] :is(.whoseg .pill, #nav .add i, .btn.primary, .btn.small, .pinpad .go, .emo, .chips button[aria-pressed="true"], .qchips button[aria-pressed="true"], .qcgrid button[aria-pressed="true"]) { border: 2px solid var(--ol); }
+  html:root[data-skin="ceria"] #nav .add i { box-shadow: 3px 3px 0 var(--hs); } html:root[data-skin="buku"] #nav .add i { border-radius: 6px; }
   html:root[data-skin="ceria"] .pie path { stroke: var(--ol); stroke-width: 2; } html:root[data-skin="ceria"] .pcrow > i { width: 14px; height: 14px; border: 2px solid var(--ol); } html:root[data-skin="ceria"] :is(.sheet, .backdrop .sheet.two), html:root[data-skin="ceria"] body.qsh #quick { border-top: 2px solid var(--ol); }
   html:root[data-skin="ceria"] :is(.link, .eyein[aria-pressed="true"], #eyeTop, #tp-s .crow .btn.small, .chips button.cmore, .wkdays .today span, .brand i) { color: var(--ink); } html:root[data-skin="ceria"] #tp-s .crow .btn.small { border-color: transparent; }
   html:root[data-skin="ceria"] :is(#qCats, .qcgrid) button[aria-pressed="true"] { background: var(--c) !important; border-color: var(--ol) !important; }
@@ -893,7 +839,7 @@ putSkin();
   html:root[data-skin="retro"] { --bg: #F3DFB6; --card: #FFF6E0; --sheet: #FFF6E0; --ink: #43220F; --muted: #6E4A31; --line: #E2C68F; --soft: color-mix(in srgb, var(--c) 13%, #FFF6E0); --hero: #FFF6E0; --good: #3F6212; --bad: #AD2318; --ol: #43220F; --p0: #1F7A78; --p1: #C8501E; --p2: #6F8B2B; --p3: #E9A21B; --p4: #C4708A; --p5: #3E5F2A; --p6: #4B5D8C; --p7: #B79F7A; }
   html:root[data-skin="retro"][data-theme="dark"] { --bg: #24140D; --card: #331F15; --sheet: #2C1A11; --ink: #FBE9C8; --muted: #D0B08B; --line: #553828; --soft: color-mix(in srgb, var(--c) 17%, #331F15); --hero: #331F15; --good: #B5D36B; --bad: #FF9B85; --ol: #8A6547; --p0: #45A8A2; --p1: #E5743A; --p2: #97B34A; --p3: #F0B640; --p4: #DB8DA6; --p5: #6E9650; --p6: #8797CC; --p7: #9A8468; }
   html:root[data-skin="retro"] :is(body, .chart text) { font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif; } html:root[data-skin="retro"] :is(.hero .big, .pcmid b, .tkbig, .brand) { font-family: "Righteous", "Outfit", system-ui, sans-serif; font-weight: 400; letter-spacing: 0; }
-  html:root[data-skin="retro"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .goal, .cbill) { border: 1.5px solid var(--ol); border-radius: 22px; } html:root[data-skin="retro"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .bsort button, .whoseg button, .whoseg .pill, nav button, .emo, .bday, .tkf button, .qmore button) { border-radius: 16px; }
+  html:root[data-skin="retro"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .goal) { border: 1.5px solid var(--ol); border-radius: 22px; } html:root[data-skin="retro"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .bsort button, .whoseg button, .whoseg .pill, nav button, .emo, .bday, .tkf button, .qmore button) { border-radius: 16px; }
   html:root[data-skin="retro"] body::before { display: block; position: absolute; inset: 0 0 auto auto; width: 210px; height: 112px; animation: none; background: linear-gradient(115deg, transparent 0 48%, var(--s1) 48% 57%, var(--s2) 57% 66%, var(--s3) 66% 75%, color-mix(in srgb, var(--s3) 60%, #2A0F06) 75% 84%, transparent 84%); }
   html:root[data-skin="retro"] :is(.link, .chips button.cmore) { color: color-mix(in srgb, var(--c) 78%, var(--ink)); }
   html:root[data-skin="retro"] .sheet .card { border-color: var(--line); }
@@ -906,7 +852,7 @@ putSkin();
 .dmc { width: 100%; max-width: 360px; text-align: center; } .dmc img { border-radius: 20px; } .dmc h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin: 14px 0 6px; } .dmc p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0; }
 .dmc .dml { margin: 28px 0 10px; font-weight: 700; color: var(--ink); } .dmw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dmw button { display: grid; justify-items: center; gap: 10px; padding: 18px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); font: 700 16px "Plus Jakarta Sans", system-ui, sans-serif; } .dmw button:active { opacity: .8; } .dmw button:disabled { opacity: .6; }
 .dmw i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #3E5BD8; color: #fff; font: 800 20px "Plus Jakarta Sans", system-ui, sans-serif; } .dmw button + button i { background: #C73A7E; } .dmc .dms { margin-top: 22px; font-size: 13px; }
-#dmt { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(130px + env(safe-area-inset-bottom)); max-width: 456px; margin: 0 auto; padding: 14px 16px 10px; border-radius: 18px; background: var(--hero); color: #fff; box-shadow: 0 14px 40px rgba(20,22,32,.35); animation: up .35s both; }
+#dmt { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(146px + env(safe-area-inset-bottom)); max-width: 456px; margin: 0 auto; padding: 14px 16px 10px; border-radius: 18px; background: var(--hero); color: #fff; box-shadow: 0 14px 40px rgba(20,22,32,.35); animation: up .35s both; }
 body.dmtop #dmt { bottom: auto; top: calc(12px + env(safe-area-inset-top)); } #dmt b { font-size: 16px; } #dmt p { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; color: color-mix(in srgb, var(--hero) 20%, #fff); } #dmt div { display: flex; align-items: center; gap: 6px; } #dmt span { flex: 1; font-size: 13px; color: color-mix(in srgb, var(--hero) 35%, #fff); }
 #dmt button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: color-mix(in srgb, var(--hero) 20%, #fff); font: 700 14px "Plus Jakarta Sans", system-ui, sans-serif; } #dmt .dmn { background: #fff; color: #1C1E2B; }
 #app #lockTop.icon-btn { display: grid; padding: 0; font: 800 11px "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.02em; color: var(--ink); } @media (max-width: 350px) { #app #eyeTop { display: none; } }
@@ -979,7 +925,6 @@ body.dmtop #dmt { bottom: auto; top: calc(12px + env(safe-area-inset-top)); } #d
       <div class="head-r">
         <button class="icon-btn" id="bellTop" type="button" data-act="notes" aria-label="Notifikasi"></button>
         <button class="icon-btn" id="eyeTop" type="button" data-act="eye" aria-label="Tampilkan angka"></button>
-        <button class="icon-btn" id="setTop" type="button" data-v="month" aria-label="Setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
         <button class="icon-btn" id="lockTop" type="button" data-act="lock" aria-label="Kunci aplikasi"><span aria-hidden="true">🔒</span></button>
       </div>
     </header>
@@ -996,10 +941,11 @@ body.dmtop #dmt { bottom: auto; top: calc(12px + env(safe-area-inset-top)); } #d
 
 <nav id="nav" aria-label="Menu utama" hidden>
   <div class="bar-in">
-    <button class="add" data-act="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Catat</button>
     <button data-v="tx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Transaksi</button>
     <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg>Laporan</button>
+    <button class="add" data-act="add"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i>Catat</button>
     <button data-v="alloc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg>Aset</button>
+    <button data-v="month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Setting</button>
   </div>
 </nav>
 
@@ -1252,7 +1198,7 @@ setInterval(() => { if (PIN && D && !document.hidden && $('lock').hidden && Date
 const sessTouch = () => { if (!PIN || quickMode || (hiddenAt && Date.now() - hiddenAt > SESS_MS())) return; try { localStorage.setItem(SESS, JSON.stringify({ p: btoa(PIN), t: Date.now(), w: D && D.who })); } catch (e) {} };
 const sessClear = () => { try { localStorage.removeItem(SESS); } catch (e) {} };
 function openApp() {
-  cur = thisMonth(); animIn = true; homeT0 = LB && !autoQ && !quickMode && D.quickUrl ? 0 : performance.now(); // Catat langsung naik: satu gerak saja
+  cur = thisMonth(); animIn = true; homeT0 = !autoQ && !quickMode && D.quickUrl ? 0 : performance.now(); // Catat langsung naik: satu gerak saja
   if (fpAb) fpAb.abort();
   lastAct = Date.now(); $('lock').hidden = true; $('app').hidden = $('nav').hidden = false; restoreQ(); render(); sessTouch();
   setTimeout(() => checkVer(true), 3000);
@@ -1390,13 +1336,17 @@ const txs = () => fWho === 'all' ? D.tx : D.tx.filter(t => (t.oleh || 'suami') =
 const nameOf = w => (D.names || {})[w] || (w === 'istri' ? 'Istri' : 'Suami');
 const av = t => D.names ? `<i class="av ${t.oleh || 'suami'}">${esc(nameOf(t.oleh || 'suami').charAt(0))}</i>` : '';
 const whoSeg = () => `<div class="whoseg" role="group" aria-label="Tampilkan"><i class="pill" aria-hidden="true"></i>${['all', 'suami', 'istri'].map(w => `<button data-who="${w}" aria-pressed="${!tkMode && fWho === w}">${w === 'all' ? 'Semua' : esc(nameOf(w))}</button>`).join('')}</div>`;
+const akrDate = (r, m) => dayInM(m, r.day);
+const akrOf = m => m > thisMonth() ? [] : (D.rutin || []).filter(r => r.akr && r.row && r.last && (fWho === 'all' || r.oleh === fWho)).flatMap(r => [addM(m, -1), m].filter(k => k > r.last && pLabel(akrDate(r, k)) === m).map(k => ({ r, m: k, date: akrDate(r, k), amount: r.amount })));
+function akrAll() { const f = fWho; fWho = 'all'; try { return Array.from({ length: 12 }, (_, i) => addM(thisMonth(), i - 11)).flatMap(akrOf); } finally { fWho = f; } }
+const akrSelf = x => D.tx.filter(t => t.type === 'Masuk' && t.cat === x.r.dari && (t.oleh || 'suami') === x.r.oleh && pLabel(t.date) === pLabel(x.date) && !/^[gr]\d+m\d{6}$/.test(t.id));
 function stats(m) {
   const tx = txs().filter(t => inP(t.date, m));
   const out = tx.filter(t => t.type === 'Keluar' && !t.reimb), sav = tx.filter(t => t.type === 'Setor');
   const spent = sum(out), saved = sum(sav);
   const got = sum(tx.filter(t => t.type === 'Masuk' && t.cat !== 'Reimburse')), plan = fWho === 'all' ? D.income || 0 : 0;
-  const income = got || plan, planned = !got && !!plan;
-  return { tx, out, spent, saved, income, planned, free: income - spent - saved, rate: income ? (income - spent) / income : 0 };
+  const akr = sum(akrOf(m)), income = got + akr || plan, planned = !got && !akr && !!plan;
+  return { tx, out, spent, saved, income, akr, planned, free: income - spent - saved, rate: income ? (income - spent) / income : 0 };
 }
 function goalInfo(g) {
   const collected = g.start + sum(D.tx.filter(t => t.type === 'Setor' && t.cat === g.name)) - (g.name === CADG ? sum(D.tx.filter(t => t.type === 'Keluar' && t.metode === CADG)) : 0);
@@ -1465,7 +1415,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.activeElement) document.activeElement.blur();
   if (!hideAmt) { hideAmt = true; render(); }
 });
-let animIn = false, animCount = false, gi = 0, ci = 0, dragged = false;
+let animIn = false, animCount = false;
 const infOn = new Set();
 const sec = (title, link, note) => { const on = note && infOn.has(title);
   return `<div class="sec"><h2>${title}</h2>${note ? `<button type="button" class="infb" data-inf="${esc(title)}" aria-expanded="${!!on}" aria-label="Penjelasan ${esc(title)}">ⓘ</button>` : ''}${link || ''}</div>${note ? `<p class="legend infp"${on ? '' : ' hidden'}>${note}</p>` : ''}`; };
@@ -1535,10 +1485,10 @@ function goalCheck(before) {
 function goalWin(i, from) {
   const g = D.goals[i]; if (!g) return;
   if (WIN) winEnd();
-  scrollMem[view] = window.scrollY; view = 'alloc'; cur = thisMonth(); gi = i; TB.a.cur = 'kaya';
+  scrollMem[view] = window.scrollY; view = 'alloc'; cur = thisMonth(); TB.a.cur = 'kaya';
   WIN = { name: g.name, el: null, live: [] };
   render();
-  const d = $('deck'); if (!d || !WIN) return;
+  const d = $('winBox'); if (!d || !WIN) return;
   d.scrollIntoView({ block: 'center' });
   winPlay(Math.min(Math.round(from * 100), 99));
 }
@@ -1639,7 +1589,7 @@ function render() {
   if (animIn || animCount) countUp(v);
   animIn = animCount = false;
   if (yr) yLoad(); else loadOlder(addM(cur, -5));
-  bindDeck('deck', 'goals'); bindDeck('cdeck', 'cards'); ['rek', 'pj'].forEach(dk => bindDeck(dk + 'Deck', dk)); tint();
+  tint();
   v.querySelectorAll('.bsort [aria-pressed="true"]').forEach(a => { const c = a.parentNode; if (a.offsetLeft + a.offsetWidth > c.clientWidth) c.scrollLeft = a.offsetLeft + a.offsetWidth - c.clientWidth + 8; });
 }
 
@@ -1673,7 +1623,7 @@ function yChart(ms, ser, names) {
 const yHead = v => v.map(x => x || { out: [], spent: 0, saved: 0, tx: [] });
 function vYear() {
   const Y = ySum(yr, thisMonth(), stats, x => x.tx.length), v = yHead(Y.v), out = v.flatMap(x => x.out), spent = sum(out), saved = v.reduce((a, x) => a + x.saved, 0);
-  const income = sum(v.flatMap(x => x.tx).filter(t => t.type === 'Masuk' && t.cat !== 'Reimburse')), free = income - spent - saved, top = Y.rec.slice().sort((a, b) => stats(b).spent - stats(a).spent)[0];
+  const income = sum(v.flatMap(x => x.tx).filter(t => t.type === 'Masuk' && t.cat !== 'Reimburse')) + v.reduce((a, x) => a + (x.akr || 0), 0), free = income - spent - saved, top = Y.rec.slice().sort((a, b) => stats(b).spent - stats(a).spent)[0];
   const avg = Y.full.length > 1 ? Y.full.reduce((a, m) => a + stats(m).spent, 0) / Y.full.length : 0;
   const py = String(yr - 1), pms = Y.rec.map(m => py + m.slice(4)), pv = yr > yMin() ? pms.map(m => stats(m)) : [], cmp = yLoaded() && pv.length > 0 && pv.every(x => x.out.length), was = cmp ? Object.fromEntries(byGroup(pv.flatMap(x => x.out))) : {};
   const l = byGroup(out), run = Y.rec.includes(thisMonth()), g0 = n => (D.groups || []).find(g => g[0] === n);
@@ -1681,7 +1631,7 @@ function vYear() {
   return `${whoSeg()}${DEMO_NOTE()}
     <article class="hero slim"><p class="eyebrow">Total pengeluaran ${yr}</p>
       <button class="big bigtap" data-act="eye" aria-label="${hideAmt ? 'Tampilkan angka' : 'Sembunyikan angka'}">${cnt(spent, 'rp')}</button>
-      <p class="sub">${!income ? 'Belum ada pemasukan tercatat' : (free >= 0 ? 'Sisa <b>' + short(free) + '</b>' : 'Lewat <b>' + short(-free) + '</b>') + ' dari pemasukan ' + short(income)}${saved ? ' · ditabung ' + short(saved) : ''}</p>
+      <p class="sub">${!income ? 'Belum ada pemasukan tercatat' : (free >= 0 ? 'Sisa <b>' + short(free) + '</b>' : 'Lewat <b>' + short(-free) + '</b>') + ' dari pemasukan ' + short(income) + (v.some(x => x.akr) ? ' (gaji belum cair ikut dihitung)' : '')}${saved ? ' · ditabung ' + short(saved) : ''}</p>
       ${avg ? `<p class="sub">Rata-rata <b>${short(avg)}</b> per bulan · terbesar <b>${ymLabel(top).split(' ')[0]}</b></p>` : ''}</article>
     ${yWait()}${ySince(Y.rec)}
     <div>${sec('Per bulan')}${yChart(Y.ms, [v.map(x => x.spent)], ['Pengeluaran'])}</div>
@@ -1754,6 +1704,7 @@ function pcTotal() {
     ${lim ? pcHead(used, lim, sum(pv.filter(inB)), cur) : pcHead(out, 0, sum(pv), cur)}
     ${lim && out > used ? `<div class="pcln"><span>Belanja tanpa bujet</span><b>${short(out - used)}</b></div>` : ''}
     <div class="pcln"><span>${s.income && s.free < 0 ? 'Lewat dari' : 'Sisa'} pemasukan${fWho === 'all' ? '' : ' ' + esc(nameOf(fWho))}</span><b${s.income && s.free < 0 ? ' class="late"' : ''}>${s.income ? short(Math.abs(s.free)) : 'Belum ada'}</b></div>
+    ${s.akr ? `<div class="pcln"><span>Termasuk gaji belum cair</span><b>${short(s.akr)}</b></div>` : ''}
     ${forecastLine()}${heroSplit()}
     <div class="buddy pcbud"><span class="bubble">${HEART}${mood[1]}</span>${coin(mood[0], 40, mood[0] === 'shock' ? 'shake' : '')}</div>
     <button class="btn block" data-act="budget">Atur bujet</button></div>`, '#sheetTitle', 'two', { k: 'pctot', fn: pcTotal });
@@ -1833,7 +1784,7 @@ function pgGo(k) {
   document.addEventListener('touchstart', e => {
     g = null; const t = e.target; if (!D || qOv || sheetOn() || e.touches.length > 1 || !t.closest || !t.closest('#view')) { if (pg && !pg.k) { pgEnd(0); } return; }
     if (pg) pgDone(); if (!document.querySelector('#view > .whoseg')) return;
-    for (let el = t; el && el.id !== 'view'; el = el.parentElement) { if (el.matches('.deck, .lc, input, textarea, select, [data-noswipe]')) return; if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return; }
+    for (let el = t; el && el.id !== 'view'; el = el.parentElement) { if (el.matches('.lc, input, textarea, select, [data-noswipe]')) return; if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return; }
     g = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, l: e.touches[0].clientX, t: performance.now(), v: 0 };
   }, { passive: true });
   document.addEventListener('touchmove', e => {
@@ -1852,8 +1803,6 @@ function pgGo(k) {
   document.addEventListener('touchend', () => end(false), { passive: true }); document.addEventListener('touchcancel', () => end(true), { passive: true });
 }
 addEventListener('resize', () => { if (!pg) pgPut(); }); if (document.fonts) document.fonts.ready.then(() => { if (!pg && D) pgPut(); });
-
-const wrap = (i, n) => ((i % n) + n) % n;
 const bellOk = () => { try { return JSON.parse(localStorage.getItem('duit-bellok') || '[]'); } catch (e) { return []; } };
 const bellAck = k => { try { localStorage.setItem('duit-bellok', JSON.stringify([...new Set(bellOk().concat(k))].slice(-300))); } catch (e) {} };
 const bk = l => ` data-bk="${esc(l.join('\n'))}"`;
@@ -1866,6 +1815,7 @@ const more = (l, n = 3) => l.slice(0, n).join(', ') + (l.length > n ? ` +${l.len
 const whenDue = n => n < 0 ? 'lewat ' + -n + ' hari' : n === 0 ? 'hari ini' : n === 1 ? 'besok' : n + ' hari lagi';
 const autoTx = () => { const ok = bellOk(), from = addD(D.today, -7); return D.tx.filter(t => /^r\d+m\d{6}$/.test(t.id) && t.date >= from && t.date <= D.today && !ok.includes(t.id)); };
 const dueSoon = () => dueItems().filter(x => { const n = x.d ? dayDiff(D.today, x.d) : 99; return !x.paid && n <= 3 && (n < 0 || !x.who || x.who === D.who); });
+const akrDue = () => akrAll().filter(x => x.r.oleh === D.who && (x.date <= D.today || akrSelf(x).length));
 function dupGroups() {
   const from = addD(D.today, -14), ok = bellOk(), nn = t => (t.note || '').trim().toLowerCase(), note = (a, b) => !nn(a) || !nn(b) || nn(a) === nn(b);
   const gap = (a, b) => Math.abs(dayDiff(a.date, b.date)), base = (a, b) => a.type === b.type && a.cat === b.cat && Math.round(a.amount) === Math.round(b.amount);
@@ -1887,7 +1837,12 @@ const failAll = () => failGet().concat(oqKeys().filter(k => k.startsWith(WK) || 
 function failDrop(x) { if (x.key) { qWrite(x.key, qRead(x.key).filter(j => j.id !== x.id)); D.tx = D.tx.filter(t => t.id !== x.p.id); TK().tx = TK().tx.filter(t => t.id !== x.p.id); } else failSet(failGet().filter(j => j.id !== x.id)); }
 function failRetry() { const l = failAll(); l.forEach(failDrop); l.forEach(x => { enqueue(x.action, x.p); }); needSync = true; toast('Mencoba lagi ' + l.length + ' catatan'); }
 const custLate = () => { const ok = bellOk(); return Object.values(tkCustData().by).map(x => { const d = x.l[x.l.length - 1].date; return { ...x, d, days: dayDiff(d, D.today), k: 'c:' + x.n + '|' + d }; }).filter(x => x.l.length >= 2 && x.days > 30 && x.days <= 90 && !ok.includes(x.k)).sort((a, b) => b.amt - a.amt); };
-const APP = { v: '2.7', sub: 'Duplikat transaksi, dua tema baru, dan semua yang baru sejak 2.0', list: [
+const APP = { v: '2.8', sub: 'Uang masuk cukup pakai tanda +, dan semua yang baru sejak 2.0', list: [
+  ['➕', 'Menu bawah baru', 'Catat sekarang di tengah, Setting pindah ke paling kanan.'],
+  ['💼', 'Gaji akrual', 'Gaji masuk Laporan sejak awal bulan dengan label belum cair. Setelah kamu konfirmasi, angka aslinya menambah saldo rekening. Diatur di Transaksi rutin.'],
+  ['👛', 'Toko dan rekeningnya', 'Ambil gaji menampilkan sisa laba yang bisa diambil. Penjualan dan biaya toko sekarang ikut menghitung saldo rekening toko.'],
+  ['💰', 'Uang masuk pakai tanda +', 'Di Catat, ketik "+100k bca chris" atau "+2jt dividen". Kategori uang masuk bisa ditambah di Setting → Keuangan → Kategori.'],
+  ['🏦', 'Rekening baru langsung dikenal', 'Setelah menambah rekening, ketik kata pertamanya di Catat: "kopi 20rb dana".'],
   ['⧉', 'Duplikat transaksi', 'Ketuk catatan, lalu Duplikat. Isinya sama dengan tanggal hari ini, tinggal cek dan simpan. Di Toko juga ada.'],
   ['🎨', 'Tema baru: Ceria dan Retro 70-an', 'Setting → Tampilan. Sekarang ada Kaca, Minimalis, Buku Besar, Ceria, dan Retro 70-an, selain Kaca punya 5 warna. Berlaku di HP masing-masing.'],
   ['⏰', 'Bujet dan tagihan', 'Lonceng memberi tahu saat bujet sudah 50%, 80%, atau terlampaui. Tagihan diingatkan 3 hari sebelumnya ke yang biasa membayarnya.'],
@@ -1895,8 +1850,7 @@ const APP = { v: '2.7', sub: 'Duplikat transaksi, dua tema baru, dan semua yang 
   ['👆', 'Geser untuk pindah chip', 'Di Transaksi, Laporan, dan Aset, geser halaman ke kiri atau kanan. Ubah dan hapus catatan: ketuk catatannya.'],
   ['🧁', 'Laporan Toko baru', 'Pie per jenis kue. Ketuk irisan untuk varian dan pembelinya, geser untuk pindah kue. Laba dan Pelanggan tinggal diketuk.'],
   ['🥧', 'Pie pengeluaran', 'Di Laporan, ketuk irisan untuk lihat aktual, bujet, dan naik turunnya. Geser untuk pindah kategori. Sisa pemasukan ada di tengah pie.'],
-  ['📈', 'Grafik saldo', 'Di Aset, tiap rekening punya garis saldo 30 hari. Ketuk kartunya, lalu geser jari di grafik untuk lihat saldo per tanggal.'],
-  ['💰', 'Catat uang masuk', 'Di Catat, ketik "uang masuk 100k bca chris" atau "gajian 6juta bca chris".'],
+  ['📈', 'Aset jadi daftar', 'Rekening, kartu kredit, tujuan, dan utang-piutang terlihat sekaligus tanpa digeser. Ketuk barisnya untuk rincian. Tombol Bayar muncul kalau ada tagihan.'],
   ['🧾', 'Transaksi lebih ringkas', 'Dilipat per hari dengan totalnya. Ketuk tanggal untuk membuka.'],
   ['🔎', 'Cari tanggal dan nominal', 'Ketik "29 des" atau "500rb" di Transaksi, juga di Toko.'],
   ['📅', 'Pilih bulan atau setahun', 'Ketuk nama bulan di kiri atas. Laporan setahun ada untuk rumah dan Toko.'],
@@ -1910,6 +1864,7 @@ function bellNew() {
   const f = failAll(), du = dueSoon(), dp = dupGroups(), au = autoTx(), cu = custLate(), tn = t => t.note || t.pembeli || txKind(t);
   return { first: (bellOk().includes(newsKey()) ? '' : nt('✨ Yang baru di Duit In ' + APP.v, APP.sub, [newsKey()], 'data-act="bnews"')) + (f.length ? nt(`⚠️ ${f.length} catatan gagal terkirim`, more(f.map(x => (x.p.note || x.p.cat) + ' ' + short(x.p.amount))), f.map(x => 'f:' + x.p.id), 'data-act="bfail"', 'Periksa', ' warn') : '')
     + (du.length ? nt(`💸 ${du.length} tagihan perlu dibayar`, more(du.map(x => x.n + ' ' + whenDue(dayDiff(D.today, x.d)))), du.map(x => { const n = dayDiff(D.today, x.d); return 'u:' + x.n + '|' + x.d + (n < 0 ? '|lewat' : n ? '' : '|hari ini'); }), 'data-act="bdue"', 'Lihat', ' warn') : '')
+    + akrDue().map(x => nt('💼 ' + esc(x.r.note) + ' sudah cair?', akrSelf(x).length ? 'Sepertinya sudah kamu catat, konfirmasi supaya tidak dihitung dua kali' : ymLabel(x.m) + ', jadwalnya ' + dayLabel(x.date), ['g:' + x.r.row + '|' + x.m + (dayDiff(x.date, D.today) > 2 ? '|telat' : '')], `data-akr="${x.r.row}|${x.m}"`, 'Cek', ' warn')).join('')
     + (dp.length ? nt(`👯 ${dp.length} kemungkinan dobel`, more(dp.map(x => tn(x.l[0]) + ' ' + short(x.l[0].amount) + ' ×' + x.l.length)), dp.map(x => x.k), 'data-act="bdup"', 'Cek') : '')
     + (au.length ? nt(`🔁 ${au.length} transaksi rutin tercatat otomatis`, more(au.map(t => txKind(t) + ' ' + short(t.amount) + ' · ' + dayLabel(t.date)), 2), au.map(t => 'a:' + t.id), 'data-act="bauto"') : '')
     + rekLate().map(x => nt(metIco(x.r.name) + ' ' + esc(x.r.name), x.t, ['r:' + x.r.name + '|' + x.k], `data-rekm="${esc(x.r.name)}"`, 'Cocokkan')).join(''),
@@ -1944,8 +1899,6 @@ function notesSheet() {
   openSheet(`<h3 id="sheetTitle" tabindex="-1">Perlu perhatian</h3>${n ? `<div class="nlist">${h}</div>` : '<p class="lead">Semua aman, tidak ada yang perlu dicek 👍</p>'}<button class="btn block" data-close style="margin-top:14px">Tutup</button>`, '#sheetTitle', 'two', { k: 'notesSheet', fn: () => notesSheet() });
   $('sheet').querySelectorAll('.nlist .note').forEach(x => { if (x.dataset.bk.split('\n').some(k => bellNow.has(k) || bellNow.has(esc(k)))) x.querySelector('b').insertAdjacentHTML('beforeend', '<i class="nnew"><span class="sr">baru</span></i>'); });
 }
-const deckCls = (i, n, at) => { const k = (i - at + n) % n; return k < 3 ? 'k' + k : 'kx'; };
-const dotsOf = (dk, n, at, labels) => `<div class="dots">${Array.from({ length: n }, (_, i) => `<button data-dk="${dk}" data-i="${i}" aria-label="${esc(labels[i])}" aria-current="${i === at}"><i></i></button>`).join('')}</div>`;
 function heroSplit() {
   if (!D.names || fWho !== 'all') return '';
   const out = D.tx.filter(t => inP(t.date, cur) && t.type === 'Keluar'), tot = sum(out);
@@ -1953,32 +1906,17 @@ function heroSplit() {
   const p = w => Math.round(sum(out.filter(t => (t.oleh || 'suami') === w)) / tot * 100), ps = p('suami');
   return `<p class="sub">Dibayar ${esc(nameOf('suami'))} ${ps}% · ${esc(nameOf('istri'))} ${100 - ps}%</p>`;
 }
-const goalSection = () => D.goals.length ? goalDeck() : `<div>${sec('Tujuan')}<div class="empty">${coin('calm', 56)}<p>Belum ada tujuan aktif.</p><button class="btn" data-act="goalnew">+ Tambah tujuan</button></div></div>`;
-function goalDeck() {
-  const n = D.goals.length;
-  gi = wrap(gi, n);
+function goalSection() {
+  if (!D.goals.length) return `<div>${sec('Tujuan')}<div class="empty">${coin('calm', 56)}<p>Belum ada tujuan aktif.</p><button class="btn" data-act="goalnew">+ Tambah tujuan</button></div></div>`;
+  const l = D.goals.map(goalInfo), W = WIN && D.goals.find(g => g.name === WIN.name), c = 2 * Math.PI * 19;
   return `<div>${sec('Tujuan', '<button class="link" data-act="goalnew">+ Tambah</button>')}
-    <div class="deck${WIN ? ' win' : ''}" id="deck">${D.goals.map(goalCard).join('')}</div>
-    <div class="deck-foot">${dotsOf('goals', n, gi, D.goals.map(g => g.name))}<span>geser atau ketuk</span></div></div>`;
-}
-
-function goalCard(g, i) {
-  const x = goalInfo(g), k = deckCls(i, D.goals.length, gi);
-  const body = WIN && WIN.name === g.name ? '<div class="gwin" id="gwin"></div>' : !g.target ? `<p class="gmeta" style="margin-top:44px">${g.pct ? g.pct + '% dari pemasukan ' + g.date.slice(0, 4) + '. Target muncul setelah pemasukan ' + g.date.slice(0, 4) + ' tercatat.' : 'Target belum diisi. Ketuk untuk mengisi.'}</p>` : g.pct ? `
-    <p class="gpct">${cnt(Math.round(x.pct * 100), 'int')}<small>%</small><span class="lbl">dari target sejauh ini</span></p>
-    <div class="bar"><i style="width:${x.pct * 100}%"></i></div>
-    <p class="gmeta">${short(x.collected)} dari ${short(g.target)} · ${g.pct}% pemasukan</p>
-    <p class="gmeta">${x.need ? 'Kurang setor <b>' + short(x.need) + '</b>' : 'Sesuai target ✓'}</p>` : `
-    <p class="gpct">${cnt(Math.round(x.pct * 100), 'int')}<small>%</small><span class="lbl">terkumpul</span></p>
-    <div class="bar"><i style="width:${x.pct * 100}%"></i></div>
-    <p class="gmeta">${g.months
-      ? (x.collected / (g.target / g.months)).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' dari ' + g.months + ' bulan pengeluaran'
-      : short(x.collected) + ' dari ' + short(g.target)}</p>
-    <p class="gmeta">${x.need ? 'Perlu setor <b>' + short(x.need) + '/bln</b> · ' + x.left + ' bln lagi' : 'Target tercapai'}</p>`;
-  return `<button class="goal dcard g${i % 3} ${k}" data-goal="${i}" ${k === 'k0' ? '' : 'tabindex="-1" aria-hidden="true"'}>
-    <span class="deco" aria-hidden="true">${esc(g.icon)}</span>
-    <div class="goal-top"><span class="gname">${esc(g.icon)} ${esc(g.name)}</span><span class="chip">${g.date ? 'Target ' + ymShort(g.date) : 'Tanpa tanggal'}</span></div>
-    ${body}</button>`;
+    ${W ? `<button class="goal g0" id="winBox"><span class="gname">${esc(W.icon)} ${esc(W.name)}</span><div class="gwin" id="gwin"></div></button>` : ''}
+    <div class="card rkcard">${l.length > 1 ? `<div class="rktot"><span><small>Terkumpul</small><b>${cnt(l.reduce((a, x) => a + x.collected, 0), 'rp')}</b></span><small>${l.length} tujuan</small></div>` : ''}${D.goals.map((g, i) => {
+    const x = l[i], p = Math.round(x.pct * 100), done = g.target && !x.need;
+    const a = !g.target ? (g.pct ? g.pct + '% pemasukan ' + g.date.slice(0, 4) + ', menunggu pemasukan' : 'Target belum diisi') : g.months ? (x.collected / (g.target / g.months)).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' dari ' + g.months + ' bulan pengeluaran' : short(x.collected) + ' dari ' + short(g.target) + (g.pct ? ' · ' + g.pct + '% pemasukan' : '');
+    const b = !g.target ? '' : done ? (g.pct ? 'Sesuai target ✓' : 'Tercapai ✓') : (g.pct ? 'Kurang setor ' + short(x.need) : 'Setor ' + short(x.need) + '/bln');
+    return `<button class="rkrow" data-goal="${i}"><span class="ring" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/>${p > 0 ? `<circle class="on${done ? ' ok' : ''}" cx="24" cy="24" r="19" stroke-dasharray="${(c * x.pct).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>${esc(g.icon)}</span>
+      <span class="grow"><b>${esc(g.name)}</b><span>${a}${b ? '<br>' + b : ''}</span></span><span class="rkv"><b>${g.target ? p + '%' : '–'}</b><span>${g.date ? ymShort(g.date) : ''}</span></span></button>`; }).join('')}</div></div>`;
 }
 const CARD_CLS = { everyday: 'bca', bca: 'bca', mandiri: 'mandiri', permata: 'permata' };
 const styleOf = n => { const l = n.toLowerCase(), k = Object.keys(CARD_CLS).find(x => l.includes(x)); return k ? CARD_CLS[k] : 'other'; };
@@ -1996,13 +1934,6 @@ function bill(name, at) {
   if (info.tempo) { due = shiftM(S, 0, info.tempo); if (due <= S) due = shiftM(S, 1, info.tempo); }
   const left = Math.max(stmt - paid, 0), days = due ? Math.round((new Date(due) - new Date(today)) / 864e5) : null;
   return { info, S, S0, stmt, paid, left, running: sum(kel.filter(t => t.date > S && t.date <= today)), due, days };
-}
-function billLine(it) {
-  if (!it || it.style === 'legacy') return '<span>Tandai kartunya lewat Transaksi → Ubah</span>';
-  const b = bill(it.name);
-  const when = b.due ? (b.left && b.days < 0 ? ` · <b class="late">lewat ${-b.days} hari</b>` : ` · jatuh tempo ${dayLabel(b.due)}`) : ' · atur jatuh tempo';
-  return `<span>${b.left ? 'Sisa tagihan <b>' + short(b.left) + '</b>' : b.stmt ? 'Tagihan lunas ✓' : 'Belum ada tagihan'}${when}</span>
-    <button class="btn small" data-cardinfo="${esc(it.name)}">${b.left ? 'Bayar' : 'Detail'}</button>`;
 }
 const accRow = (t, n) => `<button class="rekrow" ${t.id && D.tx.includes(t) ? 'data-tx' : 'data-tkedit'}="${esc(t.id)}"><span class="emo" aria-hidden="true">${D.tx.includes(t) ? txIcon(t) : '🧁'}</span>
   <span class="grow"><b>${esc(t.note || (D.tx.includes(t) ? txKind(t) : t.cat))}</b><span>${esc([dayLabel(t.date), D.tx.includes(t) ? txKind(t) : 'Toko · ' + t.cat, nameOf(t.oleh || 'suami')].filter((x, i, l) => l.indexOf(x) === i).join(' · '))}</span></span>
@@ -2095,7 +2026,7 @@ function paySheet(name, ed) {
     [t, s].forEach(x => x && enqueue('add', x, () => { D.tx = D.tx.filter(y => y !== x); }));
   };
 }
-const txIcon = t => t.type === 'Pinjaman' ? '🤝' : t.type === 'Pindah' ? '🔁' : t.type === 'Setor' ? '🏦' : t.type === 'Bayar' ? '💳' : t.type === 'Sesuai' ? '⚖️' : t.type === 'Masuk' ? ((D.incs || []).find(c => c[0] === t.cat) || [0, '💰'])[1] : iconOf(t.cat);
+const txIcon = t => t.type === 'Pinjaman' ? '🤝' : t.type === 'Pindah' ? '🔁' : t.type === 'Setor' ? '🏦' : t.type === 'Bayar' ? '💳' : t.type === 'Sesuai' ? '⚖️' : t.type === 'Masuk' ? ((D.incs || []).concat((D.incx || []).map(x => [x.n, x.e])).find(c => c[0] === t.cat) || [0, '💰'])[1] : iconOf(t.cat);
 const txKind = t => t.type === 'Pinjaman' ? (t.amount > 0 ? 'Uang ke ' : 'Uang dari ') + t.cat : t.type === 'Pindah' ? 'Pindah ke ' + t.cat : t.type === 'Setor' ? 'Setor · ' + t.cat : t.type === 'Bayar' ? 'Bayar · ' + t.cat : t.type === 'Masuk' ? 'Masuk · ' + t.cat : t.cat;
 const isIn = t => t.type === 'Setor' || t.type === 'Masuk' || (t.type === 'Sesuai' && t.amount > 0) || (t.type === 'Pinjaman' && t.amount < 0);
 const txAmt = t => t.type === 'Pinjaman' ? Math.abs(t.amount) : t.amount;
@@ -2221,67 +2152,23 @@ function cardItems() {
   if (legacy) items.push({ name: 'Belum dipilih', amt: legacy, style: 'legacy' });
   return items;
 }
-
-const TIER = { bca: 'Infinite', mandiri: 'Signature', permata: 'Cashback' };
-const CHIP = '<svg viewBox="0 0 44 34" fill="none" stroke="rgba(90,62,12,.55)" stroke-width="1"><path d="M0 11h14M0 23h14M30 11h14M30 23h14M14 0v34M30 0v34M14 17h16"/><rect x="14" y="8" width="16" height="18" rx="3"/></svg>';
-const NFC = '<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 8.5a5 5 0 0 1 0 7M11 6a9 9 0 0 1 0 12M15 3.5a13 13 0 0 1 0 17"/></svg>';
-function cardDeck() {
-  const items = cardItems(), n = items.length, now = cur >= thisMonth(), face = it => now && it.style !== 'legacy' ? bill(it.name) : null, run = it => { const b = face(it); return b ? b.running : it.amt; };
-  const head = sec('Kartu kredit');
-  if (!n) return `<div>${head}${empty('Belum ada kartu. Isi nama kartu di sheet Kartu.')}</div>`;
-  ci = wrap(ci, n);
-  return `<div>${head}
-    <div class="deck cdeck" id="cdeck">${items.map((it, j) => { const k = deckCls(j, n, ci); return `<button class="ccard ${it.style} dcard ${k}" data-card="${j}" ${k === 'k0' ? '' : 'tabindex="-1" aria-hidden="true"'}>
-      <span class="ctop"><span class="cbank cname">${esc(it.name)}</span><span class="ctier">${TIER[it.style] || ''}</span></span>
-      <span class="cmid"><span class="chipc" aria-hidden="true">${CHIP}</span><span aria-hidden="true">${NFC}</span><span class="crew">${rewardShort(it)}</span></span>
-      <span class="cnum" aria-hidden="true">•••• •••• •••• ••••</span>
-      <span class="cfoot"><span><small>${face(it) ? 'Berjalan sejak ' + dayLabel(addD(face(it).S, 1)) : 'Belanja ' + ymShort(cur)}</small><b>${cnt(run(it), 'rp')}</b></span></span></button>`; }).join('')}</div>
-    <div class="deck-foot">${dotsOf('cards', n, ci, items.map(it => it.name))}<span>Total ${short(items.reduce((t, x) => t + run(x), 0))} · geser atau ketuk</span></div>
-    <div class="cbill" id="cbill">${billLine(items[ci])}</div></div>`;
-}
-const DK = { notes: 0, rek: 0, pj: 0, tkd: 0, cust: 0 };
-const deckEl = dk => $(dk === 'goals' ? 'deck' : dk === 'cards' ? 'cdeck' : dk + 'Deck');
-const deckAt = dk => dk === 'goals' ? gi : dk === 'cards' ? ci : DK[dk];
-function setDeckAt(dk, i) {
-  const deck = deckEl(dk), n = deck ? deck.querySelectorAll(':scope > .dcard').length : 0;
-  if (!n) return;
-  if (dk === 'goals') gi = wrap(i, n); else if (dk === 'cards') ci = wrap(i, n); else DK[dk] = wrap(i, n);
-  const at = deckAt(dk);
-  deck.querySelectorAll(':scope > .dcard').forEach((c, j) => {
-    const k = deckCls(j, n, at);
-    c.classList.remove('k0', 'k1', 'k2', 'kx'); c.classList.add(k);
-    if (k === 'k0') { c.removeAttribute('tabindex'); c.removeAttribute('aria-hidden'); } else { c.tabIndex = -1; c.setAttribute('aria-hidden', 'true'); }
-  });
-  document.querySelectorAll(`.dots [data-dk="${dk}"]`).forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === at)));
-  if (dk === 'cards' && $('cbill')) { const l = $('cbill'); l.style.minHeight = l.offsetHeight + 'px'; l.innerHTML = billLine(cardItems()[at]); }
-  if ($(dk + 'Pos')) $(dk + 'Pos').textContent = (at + 1) + '/' + n;
-  tint();
-}
-function bindDeck(id, dk) {
-  const deck = $(id); if (!deck || deck.children.length < 2) return;
-  let x0 = null, dx = 0, card = null;
-  deck.onpointerdown = e => { if (WIN && dk === 'goals') return; card = deck.querySelector('.k0'); if (!card) return; x0 = e.clientX; dx = 0; dragged = false; card.style.transition = 'none'; };
-  deck.onpointermove = e => {
-    if (x0 == null) return;
-    dx = e.clientX - x0; if (Math.abs(dx) > 8) dragged = true;
-    card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
-  };
-  const end = () => {
-    if (x0 == null) return;
-    x0 = null; card.style.transition = ''; if (dragged) setTimeout(() => { dragged = false; }, 0);
-    if (Math.abs(dx) < 70) { card.style.transform = ''; return; }
-    const c = card, fly = dx < 0 ? -1 : 1, at = deckAt(dk);
-    c.style.transform = `translateX(${fly * 130}%) rotate(${fly * 18}deg)`; c.style.opacity = '0';
-    setTimeout(() => { c.style.transform = ''; c.style.opacity = ''; setDeckAt(dk, at - fly); }, 240);
-  };
-  deck.onpointerup = end; deck.onpointercancel = end; deck.onpointerleave = end;
+function cardList() {
+  const items = cardItems(), now = cur >= thisMonth(), head = sec('Kartu kredit', '', 'Angka = belanja sejak tanggal cetak terakhir. Batang = belanja tiap hari, 14 hari terakhir.');
+  if (!items.length) return `<div>${head}${empty('Belum ada kartu. Tambahkan di Setting → Keuangan → Pembayaran.')}</div>`;
+  const B = items.map(it => now && it.style !== 'legacy' ? bill(it.name) : null), run = (it, b) => b ? b.running : it.amt, left = B.reduce((a, b) => a + (b ? b.left : 0), 0), days = Array.from({ length: 14 }, (_, i) => addD(D.today, i - 13));
+  return `<div>${head}<div class="card rkcard">${items.length > 1 ? `<div class="rktot"><span><small>${now ? 'Berjalan' : 'Belanja ' + ymShort(cur)}</small><b>${cnt(items.reduce((a, it, i) => a + run(it, B[i]), 0), 'rp')}</b></span>${left ? `<small>Tagihan ${short(left)}</small>` : ''}</div>` : ''}${items.map((it, i) => {
+    const b = B[i], use = b ? D.tx.filter(t => (t.type === 'Keluar' || t.type === 'Sesuai') && t.metode === it.name).concat(tkCardTx(it.name)) : [], v = days.map(d => Math.max(sum(use.filter(t => t.date === d)), 0)), mx = Math.max(...v, 1);
+    const st = it.style === 'legacy' ? 'cara bayarnya belum dipilih' : !b ? '' : b.left ? 'cetak lagi ' + dayLabel(shiftM(b.S, 1, b.info.cetak || 1)) : b.stmt ? 'tagihan lunas ✓' : 'belum ada tagihan';
+    return `<div class="rkw"><button class="rkrow" ${it.style === 'legacy' ? 'data-tbnomet="1"' : `data-cardinfo="${esc(it.name)}"`}><span class="emo" aria-hidden="true">💳</span><span class="grow"><b>${esc(it.name)}</b><span>${st}</span></span>
+      ${b ? `<svg class="rkb" style="--bc:var(--p${i % 7})" viewBox="0 0 78 30" preserveAspectRatio="none" aria-hidden="true">${v.map((x, k) => { const h = x ? Math.max(x / mx * 30, 3) : 1; return `<rect${x ? ' class="on"' : ''} x="${k * 5.6}" y="${30 - h}" width="4" height="${h}" rx="1"/>`; }).join('')}</svg>` : ''}<span class="rkv"><b>${short(run(it, b))}</b><span>${rewardShort(it)}</span></span></button>
+      ${b && b.left ? `<div class="rkdue"><span>Tagihan <b>${short(b.left)}</b>${b.due ? (b.days < 0 ? ` · <b class="late">lewat ${-b.days} hari</b>` : ' · tempo ' + dayLabel(b.due)) : ''}</span><button class="btn small" data-pay="${esc(it.name)}" aria-label="Bayar ${esc(it.name)}">Bayar</button></div>` : ''}</div>`; }).join('')}</div></div>`;
 }
 
-
+const akrRow = () => akrOf(cur).map(x => `<div class="akr"><span class="emo" aria-hidden="true">💼</span><span class="grow"><b>${esc(x.r.note)} ${short(x.amount)}</b><span>belum cair · jadwal ${dayLabel(x.date)}</span></span><button class="btn small" data-akr="${x.r.row}|${x.m}">Cair</button></div>`).join('');
 function flowCard() {
   const first = pLabel(D.tx.reduce((m, t) => t.date < m ? t.date : m, pStart(cur)));
   const ms = Array.from({ length: 6 }, (_, i) => addM(cur, i - 5)).filter(m => m >= first);
-  if (ms.length < 2) return `<div>${sec('Masuk &amp; keluar')}${empty('Grafik muncul setelah ada data 2 bulan.')}</div>`;
+  if (ms.length < 2) return `<div>${sec('Masuk &amp; keluar')}${empty('Grafik muncul setelah ada data 2 bulan.')}${akrRow()}</div>`;
   const st = ms.map(m => stats(m)), out = st.map(x => x.spent), inc = st.map(x => x.income), max = Math.max(...inc, ...out) * 1.12 || 1;
   const W = 300, H = 120, px = i => 8 + i * (W - 16) / (ms.length - 1), py = v => H - 8 - v / max * (H - 16);
   const line = vals => vals.map((v, i) => (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1)).join(' ');
@@ -2295,19 +2182,19 @@ function flowCard() {
         <path d="${line(out)} L${px(ms.length - 1)} ${H - 8} L${px(0)} ${H - 8}Z" fill="url(#gk)"/>
         ${[0.25, 0.75].map(f => `<text x="0" y="${H * f - 3}" style="font-size:9px;opacity:.8">${hideAmt ? '' : short(max * (H - 8 - H * f) / (H - 16))}</text>`).join('')}
         <path class="draw" pathLength="1" d="${incLine}" fill="none" style="stroke:var(--ink)" stroke-width="2"/>
-        ${inc.map((v, i) => v > 0 ? `<circle cx="${px(i)}" cy="${py(v)}" r="2.6" style="fill:var(--ink)"/>` : '').join('')}
+        ${inc.map((v, i) => v > 0 ? st[i].akr ? `<circle cx="${px(i)}" cy="${py(v)}" r="3.5" style="fill:var(--card);stroke:var(--ink)" stroke-width="2"/>` : `<circle cx="${px(i)}" cy="${py(v)}" r="2.6" style="fill:var(--ink)"/>` : '').join('')}
         <path class="draw" pathLength="1" d="${line(out)}" fill="none" stroke="${DV[1]}" stroke-width="2.5" stroke-linejoin="round"/>
         ${out.map((v, i) => `<circle cx="${px(i)}" cy="${py(v)}" r="3.5" style="fill:var(--card)" stroke="${DV[1]}" stroke-width="2"/>`).join('')}
         ${ms.map((m, i) => `<text x="${px(i)}" y="${H + 18}" text-anchor="${i === 0 ? 'start' : i === ms.length - 1 ? 'end' : 'middle'}">${BLN[+m.slice(5) - 1]}</text>`).join('')}
       </svg>
-      ${!s.income ? `<div class="tip"><span class="emo" aria-hidden="true">🌱</span><span>Catat pemasukan (Catat › Masuk) supaya terlihat perbandingannya.</span></div>` : ''}
+      ${!s.income ? `<div class="tip"><span class="emo" aria-hidden="true">🌱</span><span>Catat pemasukan (Catat › Masuk) supaya terlihat perbandingannya.</span></div>` : ''}${akrRow()}
     </div></div>`;
 }
 const byOrder = (list, names, key = x => x) => { const pos = x => { const i = names.indexOf(key(x)); return i < 0 ? 1e6 : i; }; return list.map((x, i) => [x, i]).sort((a, b) => (pos(a[0]) - pos(b[0])) || a[1] - b[1]).map(a => a[0]); };
 const ORD = {
   bud: { title: 'Bujet', items: () => Object.keys(D.budgets || {}).filter(k => !k.startsWith('G:')), icon: n => iconOf(n), set: l => { D.budgets = Object.fromEntries(byOrder(Object.entries(D.budgets || {}), l, e => e[0])); } },
-  card: { title: 'Kartu', items: () => (D.cards || []).slice(), icon: () => '💳', set: l => { D.cards = byOrder(D.cards, l); D.cardInfo = byOrder(D.cardInfo || [], l, c => c.name); ci = 0; } },
-  goal: { title: 'Tujuan', items: () => D.goals.map(g => g.name), icon: n => (D.goals.find(g => g.name === n) || {}).icon || '🎯', set: l => { D.goals = byOrder(D.goals, l, g => g.name); gi = 0; } },
+  card: { title: 'Kartu', items: () => (D.cards || []).slice(), icon: () => '💳', set: l => { D.cards = byOrder(D.cards, l); D.cardInfo = byOrder(D.cardInfo || [], l, c => c.name); } },
+  goal: { title: 'Tujuan', items: () => D.goals.map(g => g.name), icon: n => (D.goals.find(g => g.name === n) || {}).icon || '🎯', set: l => { D.goals = byOrder(D.goals, l, g => g.name); } },
   rek: { title: 'Rekening & e-wallet', items: () => rekNames(), icon: n => metIco(n), set: l => { D.rek = byOrder(D.rek || [], l, r => r.name); } },
   cat: { title: 'Kategori', items: () => D.cats.map(c => c[0]), icon: n => iconOf(n), set: l => { D.cats = byOrder(D.cats, l, c => c[0]); } },
   qmet: { title: 'Cara bayar', local: 'HP ini', items: () => qMetList(), icon: n => metIco(n), set: l => { try { localStorage.setItem(qMetKey(), JSON.stringify(l)); } catch (e) {} } },
@@ -3045,27 +2932,46 @@ function tkDel(t) {
   const job = enqueue('tdel', { id: t.id }, back, 5000);
   toast('Dihapus', false, { label: 'Batalkan', fn: () => { if (cancelJob(job.id)) { back(); render(); toast('Hapus dibatalkan'); } } });
 }
+function tkCan() {
+  const k = TK(), s = f => sum(k.tx.filter(f)), jual = (k.oldJ || 0) + s(t => t.type === 'Jual');
+  const laba = Math.round(jual * (100 - hppPct()) / 100) - (k.oldO || 0) - s(t => t.type === 'Beli' && !HPPC.includes(t.cat)), ambil = (k.oldA || 0) + s(t => t.type === 'Ambil');
+  return { laba, ambil, can: Math.max(0, laba - ambil) };
+}
 function tkAmbil() {
-  const opts = [...rekNames(), 'Tunai'];
-  let rek = opts[0];
+  const opts = [...rekNames(), 'Tunai'], c = tkCan(), rp = n => (n < 0 ? '−' : '') + 'Rp' + Math.abs(n).toLocaleString('id-ID');
+  let see = !hideAmt;
+  const tr = rekNames().includes(TK().rek) ? TK().rek : '';
+  let rek = tr || opts[0];
   openSheet(`
-    <p class="eb">${esc(TK().name)} · kas ${fmt(tkKas())}</p>
+    <p class="eb">${esc(TK().name)}</p>
     <h3 id="sheetTitle" tabindex="-1">Pemilik ambil gaji</h3>
-    <p class="lead">Mengurangi kas toko dan otomatis tercatat sebagai pemasukan rumah (Toko kue).</p>
+    <div class="card" id="gCan" style="margin-bottom:12px" aria-live="polite"></div>
     <label class="field">Nominal<input id="gA" inputmode="numeric" class="amount" autocomplete="off" placeholder="Rp0"></label>
+    <p class="hint" id="gOver" style="margin:-6px 2px 12px;color:var(--bad)" role="status" hidden></p>
     <fieldset class="chips"><legend>Masuk ke</legend>${opts.map(m => `<button type="button" data-gm="${esc(m)}" aria-pressed="${m === rek}">${esc(metLbl(m))}</button>`).join('')}</fieldset>
+    <p class="hint" id="gTo" style="margin:-6px 2px 12px" aria-live="polite"></p>
     <label class="field">Tanggal<input id="gD" type="date" value="${D.today}"></label>
     <p class="err" id="gErr" role="alert"></p>
     <button class="btn primary block" id="gSave">Catat</button>
     <button class="btn block" data-close>Batal</button>`, '#gA');
-  $('gA').oninput = e => fmtInput(e.target);
-  $('sheet').querySelectorAll('[data-gm]').forEach(b => b.onclick = () => { rek = b.dataset.gm; $('sheet').querySelectorAll('[data-gm]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  const over = () => { const x = parseRp($('gA').value) - c.can; $('gOver').hidden = !(x > 0); $('gOver').textContent = x > 0 ? (see ? 'Lebih ' + rp(x) : 'Lebih') + ' dari sisa laba. Uang untuk belanja bahan ikut terpakai.' : ''; };
+  const draw = () => { const v = n => see ? rp(n) : MASK, row = (l, x) => `<dt>${l}</dt><dd>${x}</dd>`;
+    $('gCan').innerHTML = `<p class="hint" style="margin:0">Bisa diambil</p><p class="gcan">${v(c.can)}</p>
+      <dl class="sched">${row('Laba terkumpul', v(c.laba))}${row('Sudah diambil', v(c.ambil))}</dl>
+      <p class="hint" style="margin:8px 0 0">${c.can || !see ? 'Laba dihitung dengan HPP ' + hppPct() + '%, jadi ini perkiraan.' : c.laba <= 0 ? 'Belum ada laba yang terkumpul.' : 'Laba yang terkumpul sudah diambil semua.'}</p>
+      ${see ? (c.can ? '<button type="button" class="btn small" id="gAll" style="margin-top:10px">Ambil semua</button>' : '') : '<button type="button" class="btn small" id="gSee" style="margin-top:10px">👁 Lihat angkanya</button>'}`;
+    if ($('gSee')) $('gSee').onclick = () => { see = true; draw(); over(); };
+    if ($('gAll')) $('gAll').onclick = () => { $('gA').value = c.can.toLocaleString('id-ID'); over(); }; };
+  const to = () => { $('gTo').textContent = 'Tercatat sebagai pemasukan rumah. ' + (!tr ? '' : rek === tr ? 'Saldo ' + tr + ' tetap, karena uangnya sudah di sana.' : 'Saldo ' + tr + ' berkurang' + (rek === 'Tunai' ? '.' : ', ' + rek + ' bertambah.')); };
+  draw(); to();
+  $('gA').oninput = e => { fmtInput(e.target); over(); };
+  $('sheet').querySelectorAll('[data-gm]').forEach(b => b.onclick = () => { rek = b.dataset.gm; to(); $('sheet').querySelectorAll('[data-gm]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   $('gSave').onclick = () => {
     const amount = parseRp($('gA').value), date = $('gD').value;
     if (!amount) return $('gErr').textContent = 'Isi nominal';
     if (!date) return $('gErr').textContent = 'Isi tanggal';
     closeSheet();
-    const id = newId(), a = { id, date, type: 'Ambil', cat: 'Gaji pemilik', amount, note: '', metode: 'Transfer', oleh: D.who };
+    const id = newId(), a = { id, date, type: 'Ambil', cat: 'Gaji pemilik', amount, note: '', metode: tr || 'Transfer', oleh: D.who };
     const h = { id: id + '-r', date, type: 'Masuk', cat: 'Toko kue', amount, note: 'Gaji pemilik toko', metode: rek, oleh: D.who };
     instant('tambil', { id, date, amount, metode: rek, note: '' }, () => { TK().tx.push(a); D.tx.push(h); }, () => { TK().tx = TK().tx.filter(x => x !== a); D.tx = D.tx.filter(x => x !== h); }, 'Gaji pemilik dicatat');
   };
@@ -3345,21 +3251,28 @@ function vAssets() {
       porto = head + (aTab === 'aset' ? assetList(when) : allocView(when));
     }
   }
-  return chipTabs('a', ATABS, { kaya: nwSection() + goalSection() + (HIDE.cad ? '' : cadCard()) + projCard(), rek: rekSection() + cardDeck(), pj: pjSection(), inv: rdSection() + porto, jur: HIDE.jurnal ? '' : jurnalSection() }, 'Kelompok Aset');
+  return chipTabs('a', ATABS, { kaya: nwSection() + goalSection() + (HIDE.cad ? '' : cadCard()) + projCard(), rek: rekSection() + cardList(), pj: pjSection(), inv: rdSection() + porto, jur: HIDE.jurnal ? '' : jurnalSection() }, 'Kelompok Aset');
 }
 const rekAmt = (t, name) => t.type === 'Pindah' && t.cat === name ? t.amount : t.metode !== name ? 0 : t.type === 'Masuk' || t.type === 'Sesuai' ? t.amount : -t.amount;
-const rekLockOf = (r, end) => { let a = null; D.tx.forEach((t, i) => { if (t.type === 'Sesuai' && t.saldo != null && t.metode === r.name && t.date >= r.date && t.date <= end && (!a || t.date >= a.t.date)) a = { t, i }; }); return a; };
+const tkRows = () => (D.toko && D.toko.tx) || [];
+const tkAmt = (t, name) => t.metode !== name ? 0 : t.type === 'Jual' ? t.amount : -t.amount;
+const tkMark = () => tkRows().slice(-5).map(t => t.id).join(',') || 'x';
+const tkLock = a => { const m = a.t.tks && a.t.tks !== 'x' ? Math.max(...a.t.tks.split(',').map(id => tkRows().findIndex(t => t.id === id))) : -1; return { ...a, m: a.t.tks === 'x' ? -1 : m < 0 ? Infinity : m }; };
+const tkNew = (t, j, a) => { const i = t.type === 'Ambil' ? D.tx.findIndex(x => x.id === t.id + '-r') : -1; return i >= 0 ? rekNew(D.tx[i], i, a) : t.date > a.t.date || (t.date === a.t.date && j > a.m); };
+const tkPart = (r, f) => tkRows().reduce((b, t, j) => t.date < r.date || !tkAmt(t, r.name) || !f(t, j) ? b : b + tkAmt(t, r.name), 0);
+const rekLockOf = (r, end) => { let a = null; D.tx.forEach((t, i) => { if (t.type === 'Sesuai' && t.saldo != null && t.metode === r.name && t.date >= r.date && t.date <= end && (!a || t.date >= a.t.date)) a = { t, i }; }); return a && tkLock(a); };
 const rekNew = (t, i, a) => t.date > a.t.date || (i > a.i && (t.date === a.t.date || t.id.startsWith('T-')));
 const rekSkip = (t, r) => t.date < r.date || (t.type === 'Keluar' && t.date < (D.rfrom || D.from) + '-01');
 function rekBal(r, end = '9999') {
   const a = rekLockOf(r, end);
-  return D.tx.reduce((b, t, i) => rekSkip(t, r) || t.date > end || (a && !rekNew(t, i, a)) ? b : b + rekAmt(t, r.name), a ? a.t.saldo : r.start + (r.old || 0));
+  return D.tx.reduce((b, t, i) => rekSkip(t, r) || t.date > end || (a && !rekNew(t, i, a)) ? b : b + rekAmt(t, r.name), a ? a.t.saldo : r.start + (r.old || 0)) + tkPart(r, (t, j) => t.date <= end && (!a || tkNew(t, j, a)));
 }
-const unrekOf = r => Math.round(rekBal(r) - D.tx.reduce((b, t) => t.type === 'Sesuai' || rekSkip(t, r) ? b : b + rekAmt(t, r.name), r.start + (r.old || 0)));
+const unrekOf = r => Math.round(rekBal(r) - D.tx.reduce((b, t) => t.type === 'Sesuai' || rekSkip(t, r) ? b : b + rekAmt(t, r.name), r.start + (r.old || 0)) - tkPart(r, () => true));
 function rekDay(r, k) {
   let a = null; D.tx.forEach((t, i) => { if (t.type === 'Sesuai' && t.saldo != null && t.metode === r.name && t.date >= r.date && t.date <= D.today && (!a || t.date < a.t.date)) a = { t, i }; });
   if (!a || k >= a.t.date) return rekBal(r, k);
-  return D.tx.reduce((b, t, i) => i === a.i || t.date <= k || rekSkip(t, r) || (t.type === 'Sesuai' && t.saldo != null) || rekNew(t, i, a) ? b : b - rekAmt(t, r.name), a.t.saldo);
+  a = tkLock(a);
+  return D.tx.reduce((b, t, i) => i === a.i || t.date <= k || rekSkip(t, r) || (t.type === 'Sesuai' && t.saldo != null) || rekNew(t, i, a) ? b : b - rekAmt(t, r.name), a.t.saldo) - tkPart(r, (t, j) => t.date > k && !tkNew(t, j, a));
 }
 function rekLine(r, n = 30) {
   const from = [addD(D.today, 1 - n), r.date].sort()[1], days = dayDiff(from, D.today) + 1;
@@ -3386,33 +3299,47 @@ function lineChart(id, v, lab, ticks, hint, name) {
 function linePick(el, i) {
   const c = LC[el.dataset.lc]; if (!c) return; i = Math.max(0, Math.min(c.v.length - 1, i)); if (+el.dataset.i === i) return; el.dataset.i = i;
   const [x, y] = c.p[i], t = el.querySelector('.tktip'), d = el.querySelector('.lcd'), l = el.querySelector('.lcv');
-  t.className = 'tktip'; t.innerHTML = `<b>${c.lab[i]}</b><span>${fmt(c.v[i])}</span>`; d.style.left = l.style.left = x + '%'; d.style.top = y + '%'; l.hidden = false;
-  el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', c.lab[i] + ' ' + fmt(c.v[i]));
+  t.className = 'tktip'; t.innerHTML = `<b>${c.lab[i]}</b>${c.tip ? c.tip[i] : `<span>${fmt(c.v[i])}</span>`}`; l.style.left = x + '%'; if (d) { d.style.left = x + '%'; d.style.top = y + '%'; } l.hidden = false;
+  el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', t.textContent);
 }
-{ let on = null; const at = e => { const b = on.querySelector('.lcb').getBoundingClientRect(); linePick(on, Math.round((e.clientX - b.left) / b.width * (LC[on.dataset.lc].v.length - 1))); };
+{ let on = null; const at = e => { const b = on.querySelector('.lcb').getBoundingClientRect(); linePick(on, LC[on.dataset.lc].tip ? Math.floor((e.clientX - b.left) / b.width * LC[on.dataset.lc].v.length) : Math.round((e.clientX - b.left) / b.width * (LC[on.dataset.lc].v.length - 1))); };
   document.addEventListener('pointerdown', e => { on = e.target.closest && e.target.closest('.lc'); if (on) at(e); });
   document.addEventListener('pointermove', e => { if (on && on.isConnected) at(e); }, { passive: true });
   ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { on = null; }));
   document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('.lc'), k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!el || !k) return; e.preventDefault(); linePick(el, +el.getAttribute('aria-valuenow') + k); }); }
 const rekHeld = t => { const l = (D.rek || []).filter(r => rekAmt(t, r.name)).filter(r => { const a = rekLockOf(r, '9999'); return a && !rekNew(t, D.tx.indexOf(t), a); }); return l.length ? ` · saldo ${l.map(r => r.name).join(' dan ')} tetap, tanggalnya sebelum dicocokkan` : ''; };
 function rekSection() {
-  const list = (D.rek || []).filter(r => !r.arsip), head = sec('Saldo rekening', `<div class="secr">${eyeBtn()}<button class="link" data-act="reknew">+ Tambah</button></div>`, 'Garis = saldo tiap hari, paling lama 30 hari terakhir. Ketuk kartu depan untuk rinciannya dan mencocokkan saldo akhir. Selisihnya dicatat sebagai selisih unrekon.');
+  const list = (D.rek || []).filter(r => !r.arsip), head = sec('Saldo rekening', `<div class="secr">${eyeBtn()}<button class="link" data-act="reknew">+ Tambah</button></div>`, 'Garis = saldo tiap hari, 14 hari terakhir. Ketuk rekening untuk uang masuk dan keluarnya, dan untuk mencocokkan saldo akhir. Selisihnya dicatat sebagai selisih unrekon.');
   if (!list.length) return `<div>${head}<div class="empty">${coin('calm', 56)}<p>Tambahkan rekening beserta saldo awalnya. Saldo ikut bergerak dari pemasukan, pengeluaran, bayar kartu, dan setoran.</p><button class="btn" data-act="reknew">Tambah rekening</button></div></div>`;
-  const n = list.length, at = DK.rek = wrap(DK.rek, n), bank = nm => { const l = nm.toLowerCase(); return ['bca', 'mandiri', 'bri', 'bni'].find(b => l.includes(b)) || 'other'; };
-  return `<div>${head}<div class="deck cdeck" id="rekDeck">${list.map((r, j) => { const k = deckCls(j, n, at), un = unrekOf(r), ln = rekLine(r); return `<button class="ccard bcard ${bank(r.name)} dcard ${k}${ln ? ' wln' : ''}" data-rek="${esc(r.name)}" data-j="${j}" ${k === 'k0' ? '' : 'tabindex="-1" aria-hidden="true"'}>
-      <span class="ctop"><span class="cbank cname">${esc(r.name)}</span><span class="ctier">Tabungan</span></span>
-      <span class="cmid"><span class="chipc" aria-hidden="true">${CHIP}</span><span class="crew">${ln ? rekMove(ln) : un ? 'unrekon ' + short(un) : 'sejak ' + dayLabel(r.date) + ' ' + r.date.slice(0, 4)}</span></span>
-      ${ln ? '' : '<span class="cnum" aria-hidden="true">•••• •••• ••••</span>'}
-      <span class="cfoot"><span><small>Saldo</small><b>${cnt(rekBal(r), 'rp')}</b></span></span>${ln ? `<span class="cline" aria-hidden="true">${lineSvg(ln.v)}</span>` : ''}</button>`; }).join('')}</div>
-    <div class="deck-foot">${n > 1 && n <= 6 ? dotsOf('rek', n, at, list.map(r => r.name)) : '<span></span>'}<span>${n > 1 ? 'Total ' + short(list.reduce((a, r) => a + rekBal(r), 0)) + ' · geser atau ketuk' : 'ketuk untuk cocokkan saldo'}</span></div></div>`;
+  return `<div>${head}<div class="card rkcard">${list.length > 1 ? `<div class="rktot"><span><small>Total</small><b>${cnt(list.reduce((a, r) => a + rekBal(r), 0), 'rp')}</b></span><small>14 hari</small></div>` : ''}${list.map(r => {
+    const ln = rekLine(r, 14), ch = ln ? Math.round(ln.v[ln.v.length - 1] - ln.v[0]) : 0, a = rekLockOf(r, '9999'), c = ch > 0 ? 'up' : ch < 0 ? 'dn' : '';
+    return `<button class="rkrow" data-rek="${esc(r.name)}"><span class="emo" aria-hidden="true">${metIco(r.name)}</span><span class="grow"><b>${esc(r.name)}</b><span>${a ? 'cocok ' + dayLabel(a.t.date) : 'belum cocok'}</span></span>
+      <span class="rkl ${c}" aria-hidden="true">${ln ? lineSvg(ln.v) : ''}</span><span class="rkv ${c}"><b>${short(rekBal(r))}</b><span>${ln ? (ch ? (ch > 0 ? '▲ ' : '▼ ') + short(Math.abs(ch)) : 'tetap') : 'baru'}</span></span></button>`; }).join('')}</div></div>`;
 }
+function rekFlow(r) {
+  const d = Array.from({ length: 14 }, (_, i) => addD(D.today, i - 13)), v = d.map(() => [0, 0]), add = (t, n) => { const i = d.indexOf(t.date); if (i >= 0 && n) v[i][n > 0 ? 0 : 1] += Math.abs(n); };
+  const stay = new Set(tkRows().filter(t => t.type === 'Ambil' && t.metode === r.name && D.tx.some(x => x.id === t.id + '-r' && x.metode === r.name)).map(t => t.id));
+  D.tx.forEach(t => { if (t.type !== 'Sesuai' && !stay.has(t.id.replace(/-r$/, ''))) add(t, rekAmt(t, r.name)); });
+  tkRows().forEach(t => { if (!stay.has(t.id)) add(t, tkAmt(t, r.name)); });
+  return { d, v, i: v.reduce((a, x) => a + x[0], 0), o: v.reduce((a, x) => a + x[1], 0) };
+}
+function flowChart(id, f, name) {
+  const n = f.d.length, mx = Math.max(1, ...f.v.flat()), h = x => x ? Math.max(x / mx * 46, 3) : 0, lab = f.d.map(dayLabel);
+  LC[id] = { v: f.v, lab, p: f.v.map((_, i) => [(i + .5) / n * 100, 50]), tip: f.v.map(([a, b]) => (a ? `<span class="fin">+${fmt(a)}</span>` : '') + (b ? `<span class="fout">−${fmt(b)}</span>` : '') || '<span>tidak ada</span>') };
+  return `<div class="lc flow" data-lc="${id}" data-noswipe tabindex="0" role="slider" aria-label="Uang masuk dan keluar ${esc(name)} per hari" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${n - 1}" aria-valuetext="${lab[n - 1]}"><div class="tktip idle">14 hari · geser untuk lihat tanggal</div>
+    <div class="lcb"><i class="lcv" hidden></i><svg viewBox="0 0 ${n * 24} 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50H${n * 24}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>${f.v.map(([a, b], i) => (a ? `<rect class="fin" x="${i * 24 + 5}" y="${49 - h(a)}" width="14" height="${h(a)}"/>` : '') + (b ? `<rect class="fout" x="${i * 24 + 5}" y="51" width="14" height="${h(b)}"/>` : '')).join('')}</svg></div>
+    <div class="lcx" aria-hidden="true"><span style="left:0">${lab[0]}</span><span style="left:50%;transform:translateX(-50%)">${lab[n >> 1]}</span><span style="left:100%;transform:translateX(-100%)">Hari ini</span></div></div>
+    <p class="flowt"><span class="fin">Masuk ${short(f.i)}</span><span class="fout">Keluar ${short(f.o)}</span></p>`;
+}
+const rekChart = (r, ln) => rekG === 'io' ? flowChart('rek', rekFlow(r), r.name) : ln ? lineChart('rek', ln.v, ln.d.map(dayLabel), [[0, dayLabel(ln.d[0])]].concat(ln.d.length > 9 ? [[ln.d.length >> 1, dayLabel(ln.d[ln.d.length >> 1])]] : [], [[ln.d.length - 1, 'Hari ini']]), rekMove(ln) + ' · geser untuk lihat tanggal', 'Saldo ' + esc(r.name) + ' per hari') : '<p class="hint">Rekening baru sehari, belum ada garisnya.</p>';
+let rekG = 'io'; // grafik di lembar rekening: io = masuk & keluar, sal = saldo
 const rutinList = () => openSheet(`${rutinSection()}<button class="btn block" data-close style="margin-top:14px">Tutup</button>`, '#sheetTitle', '', { k: 'rutin', fn: () => rutinList() });
 function rutinSection() {
   if (!rekNames().length) return '';
-  const l = D.rutin || [], head = sec('Transaksi rutin', '<div class="secr"><button class="link" data-rutin="new">+ Tambah</button></div>', 'Tercatat otomatis saat aplikasi dibuka pada atau setelah tanggalnya. Kalau batal transfer, hapus transaksinya saja.');
+  const l = D.rutin || [], head = sec('Transaksi rutin', '<div class="secr"><button class="link" data-rutin="new">+ Tambah</button></div>', 'Tercatat otomatis saat aplikasi dibuka pada atau setelah tanggalnya, kecuali yang akrual: menunggu konfirmasi cair. Kalau batal transfer, hapus transaksinya saja.');
   if (!l.length) return `<div>${head}<div class="empty"><p>Gaji tiap tanggal gajian, atau jatah bulanan ke rekening ${esc(nameOf('istri'))}. Tercatat sendiri, tanpa input manual.</p><button class="btn" data-rutin="new">Tambah transaksi rutin</button></div></div>`;
   return `<div>${head}<div class="card">${l.map((r, i) => `<button class="rekrow" data-rutin="${i}"><span class="emo" aria-hidden="true">${r.jenis === 'Masuk' ? '💼' : '🔁'}</span>
-    <span class="grow"><b>${esc(r.note)}</b><span>tgl ${r.day} · ${r.jenis === 'Masuk' ? 'masuk ke ' + esc(r.ke) : esc(r.dari) + ' → ' + esc(r.ke)}</span></span><span class="amt${r.jenis === 'Masuk' ? ' in' : ''}">${fmt(r.amount)}</span></button>`).join('')}</div></div>`;
+    <span class="grow"><b>${esc(r.note)}</b><span>tgl ${r.day} · ${r.jenis === 'Masuk' ? 'masuk ke ' + esc(r.ke) + (r.akr ? ' · akrual' : '') : esc(r.dari) + ' → ' + esc(r.ke)}</span></span><span class="amt${r.jenis === 'Masuk' ? ' in' : ''}">${fmt(r.amount)}</span></button>`).join('')}</div></div>`;
 }
 function rutinSheet(i, jenisNew) {
   const pref = rekNames().includes(D.bayar) ? D.bayar : rekNames()[0];
@@ -3420,7 +3347,7 @@ function rutinSheet(i, jenisNew) {
   if (!r) return;
   if (i != null && r.row == null) return toast('Data baru masih disimpan, coba sebentar lagi');
   const masuk = r.jenis === 'Masuk';
-  let dari = r.dari, ke = r.ke;
+  let dari = r.dari, ke = r.ke, akr = !!r.akr;
   const opts = metodeOpts('Pindah'), chips = (attr, now, l) => (l || opts).map(n => `<button type="button" data-${attr}="${esc(n)}" aria-pressed="${n === now}">${esc((D.incs || []).some(c => c[0] === n) ? n : metLbl(n))}</button>`).join('');
   openSheet(`
     <p class="eb">${r.row ? 'Ubah transaksi rutin' : 'Transaksi rutin baru'}</p>
@@ -3431,6 +3358,7 @@ function rutinSheet(i, jenisNew) {
     <label class="field">Tanggal tiap bulan<input id="uD" type="number" inputmode="numeric" min="1" max="31" value="${r.day}"></label>
     <fieldset class="chips"><legend>${masuk ? 'Kategori' : 'Dari'}</legend>${chips('udari', dari, masuk ? (D.incs || []).map(c => c[0]).filter(c => c !== 'Reimburse') : null)}</fieldset>
     <fieldset class="chips"><legend>${masuk ? 'Masuk ke' : 'Ke'}</legend>${chips('uke', ke, masuk ? rekNames() : null)}</fieldset>
+    ${masuk ? `<fieldset class="chips"><legend>Cara catat</legend><button type="button" data-uakr="" aria-pressed="${!akr}">Otomatis di tanggalnya</button><button type="button" data-uakr="1" aria-pressed="${akr}">Akrual sejak awal bulan</button></fieldset><p class="hint" style="margin-top:-4px">Akrual: masuk Laporan sejak awal bulan, saldo rekening baru naik setelah kamu konfirmasi cair.</p>` : ''}
     <p class="hint">Tanggal 29 sampai 31 dicatat di hari terakhir bulan yang lebih pendek.</p>
     <p class="err" id="uErr" role="alert"></p>
     <button class="btn primary block" id="uSave">${r.row ? 'Simpan' : 'Tambah'}</button>
@@ -3438,11 +3366,11 @@ function rutinSheet(i, jenisNew) {
     <button class="btn block" data-close>Batal</button>`, r.row ? '#sheetTitle' : '#uA');
   $('uA').oninput = e => fmtInput(e.target);
   const pick = (attr, fn) => $('sheet').querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { fn(b.dataset[attr]); $('sheet').querySelectorAll(`[data-${attr}]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
-  pick('udari', v => { dari = v; if (masuk && !$('uN').dataset.typed) $('uN').value = v; }); pick('uke', v => { ke = v; });
+  pick('udari', v => { dari = v; if (masuk && !$('uN').dataset.typed) $('uN').value = v; }); pick('uke', v => { ke = v; }); pick('uakr', v => { akr = !!v; });
   $('uN').oninput = () => { $('uN').dataset.typed = '1'; };
   $('sheet').querySelectorAll('[data-rjenis]').forEach(b => b.onclick = () => rutinSheet(null, b.dataset.rjenis));
   $('uSave').onclick = () => {
-    const v = { jenis: masuk ? 'Masuk' : 'Pindah', note: $('uN').value.trim() || (masuk ? dari : 'Jatah bulanan'), amount: parseRp($('uA').value), day: Math.round(+$('uD').value), dari, ke };
+    const v = { jenis: masuk ? 'Masuk' : 'Pindah', note: $('uN').value.trim() || (masuk ? dari : 'Jatah bulanan'), amount: parseRp($('uA').value), day: Math.round(+$('uD').value), dari, ke, ...(masuk ? { akr } : {}) };
     if (!v.amount) return $('uErr').textContent = 'Isi nominal';
     if (!(v.day >= 1 && v.day <= 31)) return $('uErr').textContent = 'Tanggal 1 sampai 31';
     if (!masuk && dari === ke) return $('uErr').textContent = 'Rekening asal dan tujuan harus beda';
@@ -3454,34 +3382,72 @@ function rutinSheet(i, jenisNew) {
   };
   if (r.row) $('uStop').onclick = () => { closeSheet(); instant('rutinsave', { row: r.row, stop: true }, () => { D.rutin = D.rutin.filter(x => x !== r); }, () => { D.rutin.splice(i, 0, r); }, 'Transaksi rutin dihentikan'); };
 }
+function gajiSheet(row, m) {
+  const x = akrAll().find(a => a.r.row === row && a.m === m); if (!x) return toast('Sudah dikonfirmasi');
+  const { r } = x, old = akrAll().find(a => a.r.row === row); if (old.m < m) return gajiSheet(row, old.m); // bulan terlama dulu, urut
+  const own = akrSelf(x), was = r.last; let met = r.ke;
+  const send = (p, t, msg) => { const g = goalPcts(); closeSheet(); instant('gajicair', { row, m, ...p }, () => { r.last = m; if (t) D.tx.push(t); }, () => { r.last = was; if (t) D.tx = D.tx.filter(y => y !== t); }, msg(), true); goalCheck(g); };
+  openSheet(`
+    <p class="eb">Gaji akrual · ${ymLabel(m)}</p>
+    <h3 id="sheetTitle" tabindex="-1">💼 ${esc(r.note)} sudah cair?</h3>
+    ${own.length ? `<div class="card" style="margin-bottom:12px">${own.map(t => txRow(t, true)).join('')}<button class="btn primary block" id="kOwn">Ini gajinya, sudah saya catat</button></div>` : ''}
+    <label class="field">Yang diterima<input id="kA" inputmode="numeric" class="${hideAmt ? 'masked' : ''}" value="${r.amount.toLocaleString('id-ID')}"></label>
+    <p class="hint" id="kD" style="margin:-6px 0 14px" aria-live="polite"></p>
+    <label class="field">Tanggal cair<input id="kT" type="date" max="${D.today}" value="${x.date < D.today ? x.date : D.today}"></label>
+    ${metodeChips(rekNames().includes(met) ? rekNames() : [met, ...rekNames()], met, 'Masuk ke')}
+    <p class="err" id="kErr" role="alert"></p>
+    <button class="btn${own.length ? '' : ' primary'} block" id="kOk">Ya, sudah cair</button>
+    <button class="btn block" id="kNo">Tidak ada gaji bulan ini</button>
+    <button class="btn block" data-close>Belum cair</button>`, '#sheetTitle');
+  const diff = () => { const d = parseRp($('kA').value) - r.amount; $('kD').textContent = !d ? 'Sama dengan akrualnya.' : short(Math.abs(d)) + (d > 0 ? ' lebih besar' : ' lebih kecil') + ' dari akrual ' + short(r.amount) + '.'; };
+  diff(); $('kA').oninput = e => { fmtInput(e.target); diff(); }; wireChips(v => { met = v; });
+  if (own.length) $('kOwn').onclick = () => send({}, null, () => 'Oke, memakai yang sudah dicatat');
+  $('kNo').onclick = () => send({}, null, () => 'Gaji ' + ymLabel(m) + ' dilewati');
+  $('kOk').onclick = () => {
+    const amount = parseRp($('kA').value), date = $('kT').value;
+    if (!amount) return $('kErr').textContent = 'Isi nominal yang diterima';
+    if (!date || date > D.today) return $('kErr').textContent = 'Tanggal cair paling lambat hari ini';
+    const t = { id: 'g' + row + 'm' + m.replace('-', ''), date, type: 'Masuk', cat: r.dari, amount, note: r.note, metode: met, oleh: r.oleh };
+    send({ amount, date, metode: met }, t, () => { const d = amount - r.amount; return 'Gaji cair' + (d ? ', ' + short(Math.abs(d)) + (d > 0 ? ' lebih besar' : ' lebih kecil') + ' dari akrual' : ' sesuai akrual'); });
+  };
+}
 const CEMO = ['🏷️', '💇', '💅', '🐶', '🐱', '🎮', '📱', '💻', '🎁', '✈️', '🏋️', '⚽', '🎨', '📷', '🎵', '👗', '👟', '🧴', '🪴', '🛠️', '⛽', '🅿️', '🙏', '🍰'];
+const IEMO = ['💰', '📈', '🪙', '🏦', '🏠', '💻', '🎁', '🤝', '🏆', '📦', '🧾', '💸', '🚗', '🎨', '🙏'];
 function catApply(o, v) {
+  if (v.t === 'Masuk') {
+    const x = { n: v.n, e: v.e, h: v.h }, l = o.incx = (o.incx || []).slice(), i = l.findIndex(y => y.n.toLowerCase() === v.n.toLowerCase());
+    if (i < 0) l.push(x); else l[i] = x;
+    o.incs = o.incs.filter(c => c[0] !== v.n); if (!v.h) o.incs.push([v.n, v.e]);
+    return;
+  }
   const l = o.catx = (o.catx || []).slice(), i = l.findIndex(x => x.n.toLowerCase() === v.n.toLowerCase()), j = o.cats.findIndex(c => c[0] === v.n);
   if (i < 0) l.push(v); else l[i] = v;
   o.cats = v.h ? o.cats.filter(c => c[0] !== v.n) : j >= 0 ? o.cats.map(c => c[0] === v.n ? [v.n, v.e] : c) : o.cats.concat([[v.n, v.e]]);
   o.groups = o.groups.map(g => [g[0], g[1], g[2].filter(c => c !== v.n).concat(g[0] === v.g ? [v.n] : [])]);
 }
-function catSheet() {
-  const l = D.catx || [];
+function catSheet(inc) {
+  const l = (inc ? D.incx : D.catx) || [];
   openSheet(`
-    <p class="eb">Pengeluaran</p>
     <h3 id="sheetTitle" tabindex="-1">Kategori</h3>
-    <p class="lead">Kategori buatan sendiri muncul di Catat dan Catat cepat untuk berdua. Kategori bawaan tidak bisa diubah.</p>
+    <div class="seg" role="group" aria-label="Jenis kategori" style="grid-template-columns:1fr 1fr;margin:0 0 12px"><button type="button" data-cinc="0" aria-pressed="${!inc}">Pengeluaran</button><button type="button" data-cinc="1" aria-pressed="${!!inc}">Uang masuk</button></div>
+    <p class="lead">Kategori buatan sendiri muncul di Catat untuk berdua. Bawaan tidak bisa diubah${inc ? ': ' + esc((D.incs || []).filter(c => !l.some(x => x.n === c[0])).map(c => c[0]).join(', ')) : ''}.</p>
     ${l.length ? `<div class="card" style="margin-bottom:12px">${l.map((x, i) => `<button class="rekrow" data-catx="${i}"><span class="emo" aria-hidden="true">${esc(x.e)}</span>
-      <span class="grow"><b>${esc(x.n)}</b><span>${x.g ? esc(x.g) : 'Tanpa grup'}${x.h ? ' · disembunyikan' : ''}</span></span><span class="amt">Ubah</span></button>`).join('')}</div>` : ''}
+      <span class="grow"><b>${esc(x.n)}</b><span>${inc ? (x.h ? 'Disembunyikan' : 'Uang masuk') : (x.g ? esc(x.g) : 'Tanpa grup') + (x.h ? ' · disembunyikan' : '')}</span></span><span class="amt">Ubah</span></button>`).join('')}</div>` : ''}
     <button class="btn primary block" data-catx="new">+ Tambah kategori</button>
-    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'catSheet', fn: () => catSheet() });
-  $('sheet').querySelectorAll('[data-catx]').forEach(b => b.onclick = () => catEdit(b.dataset.catx === 'new' ? null : l[+b.dataset.catx]));
+    <button class="btn block" data-close>Tutup</button>`, '#sheetTitle', '', { k: 'catSheet', fn: () => catSheet(inc) });
+  $('sheet').querySelectorAll('[data-cinc]').forEach(b => b.onclick = () => catSheet(b.dataset.cinc === '1'));
+  $('sheet').querySelectorAll('[data-catx]').forEach(b => b.onclick = () => catEdit(b.dataset.catx === 'new' ? null : l[+b.dataset.catx], inc));
 }
-function catEdit(x) {
-  let e = x ? x.e : '🏷️', g = x ? x.g || '' : '', h = x ? !!x.h : false;
+function catEdit(x, inc) {
+  const EM = inc ? IEMO : CEMO;
+  let e = x ? x.e : EM[0], g = x ? x.g || '' : '', h = x ? !!x.h : false;
   openSheet(`
-    <p class="eb">Kategori</p>
+    <p class="eb">Kategori ${inc ? 'uang masuk' : 'pengeluaran'}</p>
     <h3 id="sheetTitle" tabindex="-1">${x ? esc(x.e + ' ' + x.n) : 'Kategori baru'}</h3>
-    ${x ? '<p class="lead">Nama tidak bisa diganti supaya catatan lama tetap cocok.</p>' : `<label class="field">Nama<input id="cN" maxlength="30" autocomplete="off" autocapitalize="sentences" placeholder="Misal: Hewan peliharaan"></label>`}
-    <fieldset class="chips"><legend>Emoji</legend>${CEMO.map(k => `<button type="button" data-cemo="${k}" aria-pressed="${k === e}">${k}</button>`).join('')}</fieldset>
-    <label class="field">Atau ketik emoji sendiri<input id="cE" maxlength="8" autocomplete="off" value="${CEMO.includes(e) ? '' : esc(e)}" placeholder="😀"></label>
-    <fieldset class="chips"><legend>Grup biaya bersama</legend>${[['', 'Tanpa grup']].concat((D.groups || []).map(gr => [gr[0], gr[1] + ' ' + gr[0]])).map(([k, t]) => `<button type="button" data-cgrp="${esc(k)}" aria-pressed="${k === g}">${esc(t)}</button>`).join('')}</fieldset>
+    ${x ? '<p class="lead">Nama tidak bisa diganti supaya catatan lama tetap cocok.</p>' : `<label class="field">Nama<input id="cN" maxlength="30" autocomplete="off" autocapitalize="sentences" placeholder="Misal: ${inc ? 'Sewa rumah' : 'Hewan peliharaan'}"></label>`}
+    <fieldset class="chips"><legend>Emoji</legend>${EM.map(k => `<button type="button" data-cemo="${k}" aria-pressed="${k === e}">${k}</button>`).join('')}</fieldset>
+    <label class="field">Atau ketik emoji sendiri<input id="cE" maxlength="8" autocomplete="off" value="${EM.includes(e) ? '' : esc(e)}" placeholder="😀"></label>
+    ${inc ? '' : `<fieldset class="chips"><legend>Grup biaya bersama</legend>${[['', 'Tanpa grup']].concat((D.groups || []).map(gr => [gr[0], gr[1] + ' ' + gr[0]])).map(([k, t]) => `<button type="button" data-cgrp="${esc(k)}" aria-pressed="${k === g}">${esc(t)}</button>`).join('')}</fieldset>`}
     ${x ? `<fieldset class="chips"><legend>Tampil di pilihan kategori</legend><button type="button" data-chid="0" aria-pressed="${!h}">Tampil</button><button type="button" data-chid="1" aria-pressed="${h}">Sembunyikan</button></fieldset>` : ''}
     <p class="err" id="cErr" role="alert"></p>
     <button class="btn primary block" id="cSave">Simpan</button>
@@ -3491,8 +3457,9 @@ function catEdit(x) {
   $('cSave').onclick = () => {
     const n = x ? x.n : $('cN').value.trim().replace(/\s+/g, ' '), lo = n.toLowerCase(), own = $('cE').value.trim();
     if (!n) return $('cErr').textContent = 'Isi nama kategori';
-    if (!x && (D.cats.some(c => c[0].toLowerCase() === lo) || (D.catx || []).some(c => c.n.toLowerCase() === lo) || (D.groups || []).some(gr => gr[0].toLowerCase() === lo))) return $('cErr').textContent = 'Nama kategori sudah dipakai';
-    const v = { n, e: own || e, g, h }, old = JSON.stringify({ catx: D.catx || [], cats: D.cats, groups: D.groups });
+    if (!x && inc && (D.incs || []).concat((D.incx || []).map(c => [c.n])).some(c => c[0].toLowerCase() === lo)) return $('cErr').textContent = 'Nama kategori sudah dipakai';
+    if (!x && !inc && (D.cats.some(c => c[0].toLowerCase() === lo) || (D.catx || []).some(c => c.n.toLowerCase() === lo) || (D.groups || []).some(gr => gr[0].toLowerCase() === lo))) return $('cErr').textContent = 'Nama kategori sudah dipakai';
+    const v = inc ? { t: 'Masuk', n, e: own || e, h } : { n, e: own || e, g, h }, old = JSON.stringify({ catx: D.catx || [], cats: D.cats, groups: D.groups, incx: D.incx || [], incs: D.incs });
     closeSheet();
     instant('catsave', v, () => catApply(D, v), () => Object.assign(D, JSON.parse(old)), x ? 'Kategori disimpan' : 'Kategori ' + n + ' ditambahkan');
   };
@@ -3559,7 +3526,6 @@ function cardArch(name, arsip) {
   instant('cardarch', { name, arsip }, () => {
     if (arsip) { D.cards = D.cards.filter(x => x !== name); D.cardInfo = D.cardInfo.filter(x => x.name !== name); D.cardsArch = was.arch.concat(name); }
     else { D.cardsArch = was.arch.filter(x => x !== name); D.cards = was.cards.concat(name); D.cardInfo = was.info.concat({ name, cetak: null, tempo: null }); }
-    ci = 0;
   }, () => { D.cards = was.cards; D.cardInfo = was.info; D.cardsArch = was.arch; }, arsip ? 'Kartu diarsipkan' : 'Kartu dipulihkan', !arsip);
 }
 const pjBal = () => { const o = {}; D.tx.filter(t => t.type === 'Pinjaman').forEach(t => { o[t.cat] = (o[t.cat] || 0) + t.amount; }); return o; };
@@ -3568,14 +3534,12 @@ function pjSection() {
   const head = sec('Utang-piutang', `<div class="secr">${eyeBtn()}<button class="link" data-pj="">+ Catat</button></div>`, 'Piutang dan utang ikut dihitung di kekayaan bersih.');
   if (!open.length) return `<div>${head}<div class="empty"><p>Catat uang yang dipinjamkan ke saudara atau teman, atau yang kita pinjam. Saldo rekening ikut bergerak, tapi tidak dihitung pengeluaran.</p><button class="btn" data-pj="">Catat pinjaman</button></div></div>`;
   const piu = open.filter(k => b[k] > 0).reduce((a, k) => a + b[k], 0), ut = open.filter(k => b[k] < 0).reduce((a, k) => a - b[k], 0);
-  const n = open.length, at = DK.pj = wrap(DK.pj, n);
-  const hist = k => D.tx.filter(t => t.type === 'Pinjaman' && t.cat === k).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 2);
-  return `<div>${head}<div class="deck ndeck" id="pjDeck">${open.map((k, j) => { const c = deckCls(j, n, at); return `<button class="card pjcard dcard ${c}" data-pj="${esc(k)}" data-j="${j}" ${c === 'k0' ? '' : 'tabindex="-1" aria-hidden="true"'}>
-      <span class="pjtop"><span>🤝 ${esc(k)}</span><span class="tag ${b[k] > 0 ? 'ok' : 'off'}">${b[k] > 0 ? 'Piutang' : 'Utang'}</span></span>
-      <span class="pjamt${b[k] > 0 ? ' in' : ''}" style="display:block">${fmt(Math.abs(b[k]))}</span>
-      <span class="pjsub" style="display:block">${b[k] > 0 ? 'belum kembali ke kita' : 'kita belum bayar'}</span>
-      <span class="pjh">${hist(k).map(t => `<span>${dayLabel(t.date)} · ${t.amount > 0 ? 'uang keluar' : 'uang masuk'} ${short(Math.abs(t.amount))}${t.note ? ' · ' + esc(t.note) : ''}</span>`).join('')}</span></button>`; }).join('')}</div>
-    <div class="deck-foot">${n > 1 && n <= 6 ? dotsOf('pj', n, at, open) : '<span></span>'}<span>${n > 1 ? 'Piutang ' + short(piu) + ' · Utang ' + short(ut) : 'ketuk untuk catat'}</span></div></div>`;
+  const run = k => { let sal = 0, pokok = 0, back = 0, from = ''; D.tx.map((t, i) => [t, i]).filter(([t]) => t.type === 'Pinjaman' && t.cat === k).sort((x, y) => x[0].date.localeCompare(y[0].date) || x[1] - y[1]).forEach(([t]) => {
+    const was = sal; sal += t.amount;
+    if (!sal) pokok = back = 0; else if (!was || was * sal < 0) { pokok = Math.abs(sal); back = 0; from = t.date; } else if (t.amount * sal > 0) pokok += Math.abs(t.amount); else back += Math.abs(t.amount); }); return { pokok, back, from }; };
+  return `<div>${head}<div class="card rkcard">${open.length > 1 ? `<div class="rktot"><span><small>Piutang</small><b>${short(piu)}</b></span><span style="text-align:right"><small>Utang</small><b>${short(ut)}</b></span></div>` : ''}${open.map(k => { const x = run(k), p = b[k] > 0;
+    return `<div class="rkw"><button class="rkrow" data-pj="${esc(k)}"><span class="emo rkav" aria-hidden="true">${esc(k.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span><span class="grow"><b>${esc(k)}</b><span>${dayLabel(x.from)} · ${x.back ? (p ? 'kembali ' : 'dibayar ') + short(x.back) + ' dari ' + short(x.pokok) : p ? 'belum kembali' : 'belum dibayar'}</span></span>
+      <span class="rkv"><b>${short(Math.abs(b[k]))}</b><span class="${p ? 'in' : 'out'}">${p ? 'piutang' : 'utang'}</span></span></button><span class="pjb${p ? '' : ' ut'}" aria-hidden="true"><i style="width:${x.back / x.pokok * 100}%"></i></span></div>`; }).join('')}</div></div>`;
 }
 function pjSheet(name, ed) {
   const b = pjBal(), names = Object.keys(b), bal = name ? b[name] || 0 : 0, hist = name ? D.tx.filter(t => t.type === 'Pinjaman' && t.cat === name).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 6) : [];
@@ -3857,16 +3821,17 @@ function rekSheet(name) {
   if (!r) return;
   if (name && r.row == null) return toast('Rekening baru masih disimpan, coba sebentar lagi');
   const bal = name ? rekBal(r) : 0, un = name ? unrekOf(r) : 0, ln = name && rekLine(r), mask = hideAmt && name ? ' masked' : '', lock = name && rekLockOf(r, '9999');
-  const lastS = name && D.tx.filter(t => t.type === 'Sesuai' && t.metode === name).sort((a, b) => a.date.localeCompare(b.date)).pop(), since = lock ? D.tx.filter((t, i) => !rekSkip(t, r) && rekNew(t, i, lock) && rekAmt(t, name)) : [], before = name ? D.tx.filter(t => rekAmt(t, name) && !since.includes(t)) : [];
+  const lastS = name && D.tx.filter(t => t.type === 'Sesuai' && t.metode === name).sort((a, b) => a.date.localeCompare(b.date)).pop(), since = lock ? D.tx.filter((t, i) => !rekSkip(t, r) && rekNew(t, i, lock) && rekAmt(t, name)).concat(tkRows().filter((t, j) => t.date >= r.date && tkAmt(t, name) && tkNew(t, j, lock))) : [];
+  const before = name ? D.tx.filter(t => rekAmt(t, name)).concat(tkRows().filter(t => tkAmt(t, name))).filter(t => !since.includes(t)) : [], amtOf = t => D.tx.includes(t) ? rekAmt(t, name) : tkAmt(t, name);
   openSheet(`
     <p class="eb">${name ? (r.jenis === 'e-wallet' ? 'E-wallet' : 'Rekening') : 'Rekening / e-wallet baru'}</p>
     <h3 id="sheetTitle" tabindex="-1">${name ? metIco(r.name) + ' ' + esc(r.name) : 'Tambah rekening'}</h3>
-    ${name ? `<div class="s2p"><div class="card" style="margin-bottom:14px"><div class="crow"><div class="grow"><b>Saldo sekarang</b><span class="multi">${lastS ? 'terakhir dicocokkan ' + dayLabel(lastS.date) : 'belum pernah dicocokkan'}${un ? ' · unrekon ' + short(un) : ''}</span></div><span class="amt">${fmt(bal)}</span></div>${ln ? lineChart('rek', ln.v, ln.d.map(dayLabel), [[0, dayLabel(ln.d[0])]].concat(ln.d.length > 9 ? [[ln.d.length >> 1, dayLabel(ln.d[ln.d.length >> 1])]] : [], [[ln.d.length - 1, 'Hari ini']]), rekMove(ln) + ' · geser untuk lihat tanggal', 'Saldo ' + esc(name) + ' per hari') : ''}</div>
+    ${name ? `<div class="s2p"><div class="card" style="margin-bottom:14px"><div class="crow"><div class="grow"><b>Saldo sekarang</b><span class="multi">${lastS ? 'terakhir dicocokkan ' + dayLabel(lastS.date) : 'belum pernah dicocokkan'}${un ? ' · unrekon ' + short(un) : ''}</span></div><span class="amt">${fmt(bal)}</span></div><div class="seg" role="group" aria-label="Grafik" style="grid-template-columns:1fr 1fr;margin:4px 0 8px"><button type="button" data-rekg="io" aria-pressed="${rekG === 'io'}">Masuk & keluar</button><button type="button" data-rekg="sal" aria-pressed="${rekG === 'sal'}">Saldo</button></div><div id="rekG">${rekChart(r, ln)}</div></div>
     <label class="field">Saldo akhir sebenarnya (lihat di m-banking)<input id="rA" inputmode="numeric" class="amount${hideAmt ? ' masked' : ''}" placeholder="Rp0" autocomplete="off"></label>
     <button class="btn primary block" id="rRek">Cocokkan saldo</button>
     <p class="err" id="rErrA" role="alert"></p><p class="hint" style="margin-bottom:22px">${lastS && !lock ? 'Pencocokan ' + dayLabel(lastS.date) + ' belum terkunci, jadi saldonya masih bisa bergeser. Cocokkan sekali lagi.' : 'Setelah dicocokkan saldo terkunci: catatan sebelumnya boleh diubah atau dihapus. Selisihnya tidak dihitung pengeluaran.'}</p></div>
-    ${lock ? `<h4>Sejak dicocokkan · ${since.length} catatan</h4>${since.length ? `<div class="card">${byNew(since).map(t => accRow(t, rekAmt(t, name))).join('')}</div>` : '<p class="hint">Belum ada, jadi saldonya sama dengan yang kamu isi.</p>'}${accFold('Sebelum dicocokkan', before, t => rekAmt(t, name))}`
-      : `<h4>Transaksi</h4>${before.length ? `<div class="card">${byNew(before).slice(0, 50).map(t => accRow(t, rekAmt(t, name))).join('')}</div>` : '<p class="hint">Belum ada transaksi di rekening ini.</p>'}`}
+    ${lock ? `<h4>Sejak dicocokkan · ${since.length} catatan</h4>${since.length ? `<div class="card">${byNew(since).map(t => accRow(t, amtOf(t))).join('')}</div>` : '<p class="hint">Belum ada, jadi saldonya sama dengan yang kamu isi.</p>'}${accFold('Sebelum dicocokkan', before, amtOf)}`
+      : `<h4>Transaksi</h4>${before.length ? `<div class="card">${byNew(before).slice(0, 50).map(t => accRow(t, amtOf(t))).join('')}</div>` : '<p class="hint">Belum ada transaksi di rekening ini.</p>'}`}
     ${accAll(name)}
     <details class="tkmore rekset"><summary>Atur rekening</summary>` : ''}
     <div class="seg" role="group" aria-label="Jenis" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><button type="button" data-rjen="bank" aria-pressed="${r.jenis !== 'e-wallet'}">🏦 Rekening bank</button><button type="button" data-rjen="e-wallet" aria-pressed="${r.jenis === 'e-wallet'}">📱 E-wallet</button></div>
@@ -3879,6 +3844,7 @@ function rekSheet(name) {
     ${name ? '<button class="btn block" id="rArch">Arsipkan rekening</button></details>' : ''}
     <button class="btn block" data-close>${name ? 'Tutup' : 'Batal'}</button>`, name ? '#sheetTitle' : '#rN', name ? 'two' : '', name ? { k: 'rek' + name, fn: () => rekSheet(name) } : null);
   ['rS', 'rA'].forEach(id => $(id) && ($(id).oninput = e => fmtInput(e.target)));
+  $('sheet').querySelectorAll('[data-rekg]').forEach(b => b.onclick = () => { rekG = b.dataset.rekg; $('rekG').innerHTML = rekChart(r, ln); $('sheet').querySelectorAll('[data-rekg]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   let jenis = r.jenis === 'e-wallet' ? 'e-wallet' : 'bank';
   $('sheet').querySelectorAll('[data-rjen]').forEach(b => b.onclick = () => { jenis = b.dataset.rjen; $('sheet').querySelectorAll('[data-rjen]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   if (name) $('rRek').onclick = () => {
@@ -3886,7 +3852,7 @@ function rekSheet(name) {
     const actual = parseRp($('rA').value), diff = Math.round(actual - rekBal(r)), tb = (up.map(x => x.k).find(k => k.startsWith('tb')) || '').slice(2);
     closeSheet();
     if (tb) tbMark(tb, 'R' + r.row);
-    const t = { id: newId(), date: D.today, type: 'Sesuai', cat: 'Selisih unrekon', amount: diff, note: 'Saldo akhir dicocokkan', metode: r.name, oleh: D.who, saldo: actual };
+    const t = { id: newId(), date: D.today, type: 'Sesuai', cat: 'Selisih unrekon', amount: diff, note: 'Saldo akhir dicocokkan', metode: r.name, oleh: D.who, saldo: actual, tks: tkMark() };
     instant('rekon', { name: r.name, actual, id: t.id }, () => { D.tx.push(t); }, () => { D.tx = D.tx.filter(x => x !== t); }, diff ? 'Saldo dicocokkan dan terkunci' : 'Saldo sudah cocok dan terkunci', true);
   };
   $('rSave').onclick = () => {
@@ -3899,7 +3865,7 @@ function rekSheet(name) {
       const n = { row: null, ...v, arsip: false, old: 0 };
       return instant('reksave', v, () => { D.rek = (D.rek || []).concat(n); }, () => { D.rek = D.rek.filter(x => x !== n); }, 'Rekening ditambah', true);
     }
-    const old = { ...r }, moved = v.name !== r.name ? D.tx.filter(t => t.metode === r.name) : [], to = v.name !== r.name ? D.tx.filter(t => t.type === 'Pindah' && t.cat === r.name) : [];
+    const old = { ...r }, moved = v.name !== r.name ? D.tx.concat(tkRows()).filter(t => t.metode === r.name) : [], to = v.name !== r.name ? D.tx.filter(t => t.type === 'Pindah' && t.cat === r.name) : [];
     const linked = v.name !== r.name && ((D.rutin || []).some(x => x.dari === r.name || x.ke === r.name) || D.bayar === r.name || (D.toko && D.toko.rek === r.name));
     instant('reksave', { row: r.row, ...v }, () => { Object.assign(r, v); moved.forEach(t => { t.metode = v.name; }); to.forEach(t => { t.cat = v.name; }); },
       () => { Object.assign(r, old); moved.forEach(t => { t.metode = old.name; }); to.forEach(t => { t.cat = old.name; }); }, 'Rekening disimpan', !!(moved.length + to.length) || linked);
@@ -3982,7 +3948,7 @@ ${sec('Kapasitas tabungan', eyeBtn())}
       <p class="legend" style="margin-bottom:12px">Pemasukan ${short(cb.inc)} (${cb.incSrc}) dikurangi pengeluaran harian ${short(cb.vari)} (${cb.varSrc}) dan pos tetap yang masih aktif tiap bulan. Bar abu-abu: di bawah kebutuhan setor.</p>
       </details>
     </div>`,
-      uang: box(`      <div class="crow"><div class="grow"><b>Pembayaran</b><span>${esc([...(D.rek || []).filter(r => !r.arsip).map(r => metLbl(r.name)), ...(D.cards || []).map(metLbl)].join(', ') || 'Rekening, e-wallet, kartu kredit')}</span></div><button class="btn small" data-act="paymgr">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bayar default ${esc(nameOf(D.who))}</b><span>${esc(D.bayar || 'Otomatis (Everyday)')} · pilihan awal saat mencatat</span></div><button class="btn small" data-act="bayar">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Kategori</b><span>${(D.catx || []).filter(x => !x.h).length ? (D.catx || []).filter(x => !x.h).map(x => x.e + ' ' + esc(x.n)).join(', ') : 'Tambah kategori pengeluaran sendiri'}</span></div><button class="btn small" data-act="cats">Atur</button></div>`, HIDE.cad ? '' : `      <div class="crow"><div class="grow"><b>Cadangan tahunan</b><span>${(D.cad || []).length ? D.cad.length + ' biaya setahun sekali' : 'PBB, pajak kendaraan, asuransi'}</span></div><button class="btn small" data-act="cad">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Tagihan & langganan</b><span>IPL, listrik, gaji ART, SPP, langganan</span></div><button class="btn small" data-act="bills">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bujet</b><span>Batas per kategori</span></div><button class="btn small" data-act="budget">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Transaksi rutin</b><span>${(D.rutin || []).length ? esc(D.rutin.map(r => r.note).join(', ')) : 'Gaji atau jatah bulanan, tercatat sendiri'}</span></div><button class="btn small" data-act="rutin">Atur</button></div>`, '', HIDE.anak ? '' : `      <div class="crow"><div class="grow"><b>Anak</b><span>${esc((D.kids || []).join(', ') || 'Untuk biaya sekolah dan les per anak')}</span></div><button class="btn small" data-act="kids">Atur</button></div>`, HIDE.proyek ? '' : `      <div class="crow"><div class="grow"><b>Proyek rumah</b><span>${projActive().length ? projActive().length + ' berjalan' : 'Renovasi dengan anggaran & termin tukang'}</span></div><button class="btn small" data-proj="new">Tambah</button></div>`, `      <div class="crow"><div class="grow"><b>Pengingat dokumen & servis</b><span>${(D.ingat || []).length ? D.ingat.length + ' pengingat' : 'STNK, PBB, servis AC, filter air'}</span></div><button class="btn small" data-act="ingat">Atur</button></div>`),
+      uang: box(`      <div class="crow"><div class="grow"><b>Pembayaran</b><span>${esc([...(D.rek || []).filter(r => !r.arsip).map(r => metLbl(r.name)), ...(D.cards || []).map(metLbl)].join(', ') || 'Rekening, e-wallet, kartu kredit')}</span></div><button class="btn small" data-act="paymgr">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bayar default ${esc(nameOf(D.who))}</b><span>${esc(D.bayar || 'Otomatis (Everyday)')} · pilihan awal saat mencatat</span></div><button class="btn small" data-act="bayar">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Kategori</b><span>${(D.catx || []).concat(D.incx || []).filter(x => !x.h).map(x => x.e + ' ' + esc(x.n)).join(', ') || 'Tambah kategori pengeluaran atau uang masuk'}</span></div><button class="btn small" data-act="cats">Atur</button></div>`, HIDE.cad ? '' : `      <div class="crow"><div class="grow"><b>Cadangan tahunan</b><span>${(D.cad || []).length ? D.cad.length + ' biaya setahun sekali' : 'PBB, pajak kendaraan, asuransi'}</span></div><button class="btn small" data-act="cad">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Tagihan & langganan</b><span>IPL, listrik, gaji ART, SPP, langganan</span></div><button class="btn small" data-act="bills">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Bujet</b><span>Batas per kategori</span></div><button class="btn small" data-act="budget">Atur</button></div>`, `      <div class="crow"><div class="grow"><b>Transaksi rutin</b><span>${(D.rutin || []).length ? esc(D.rutin.map(r => r.note).join(', ')) : 'Gaji atau jatah bulanan, tercatat sendiri'}</span></div><button class="btn small" data-act="rutin">Atur</button></div>`, '', HIDE.anak ? '' : `      <div class="crow"><div class="grow"><b>Anak</b><span>${esc((D.kids || []).join(', ') || 'Untuk biaya sekolah dan les per anak')}</span></div><button class="btn small" data-act="kids">Atur</button></div>`, HIDE.proyek ? '' : `      <div class="crow"><div class="grow"><b>Proyek rumah</b><span>${projActive().length ? projActive().length + ' berjalan' : 'Renovasi dengan anggaran & termin tukang'}</span></div><button class="btn small" data-proj="new">Tambah</button></div>`, `      <div class="crow"><div class="grow"><b>Pengingat dokumen & servis</b><span>${(D.ingat || []).length ? D.ingat.length + ' pengingat' : 'STNK, PBB, servis AC, filter air'}</span></div><button class="btn small" data-act="ingat">Atur</button></div>`),
       app: box(`      <div class="crow"><div class="grow"><b>Tema</b><span>Berlaku di HP ini saja</span></div></div>
       <div class="seg" role="group" aria-label="Tema" style="grid-template-columns:repeat(6,1fr);margin:0 0 12px">${[['', 'Kaca'], ['min', 'Minimalis'], ['buku', 'Buku Besar'], ['ceria', 'Ceria'], ['retro', 'Retro 70-an']].map(([k, l], i) => `<button data-skin-set="${k}" style="grid-column:span ${i < 3 ? 2 : 3}" aria-pressed="${SKIN === k}">${l}</button>`).join('')}</div>
       ${SKIN ? `<div class="warna" role="group" aria-label="Warna tema">${(WARNAX[SKIN] || WARNAS).map(([k, l, a, b]) => `<button data-warna-set="${k}" aria-pressed="${WARNA[SKIN] === k}" style="--w:${document.documentElement.dataset.theme === 'dark' ? b : a}"><i aria-hidden="true"></i>${l}</button>`).join('')}</div>` : ''}
@@ -3990,8 +3956,6 @@ ${sec('Kapasitas tabungan', eyeBtn())}
       <div class="seg" role="group" aria-label="Terang atau gelap" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px">${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([k, l]) => `<button data-theme-set="${k}" aria-pressed="${THEME === k}">${l}</button>`).join('')}</div>
       ${THEME === 'auto' ? `<div class="crow"><div class="grow"><b>Gelap otomatis malam</b><span>Jam 18.00 sampai 06.00 tampil gelap, walau browser tidak melaporkan mode gelap HP</span></div></div>
       <div class="seg" role="group" aria-label="Gelap otomatis malam" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${(NIGHT ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
-      <div class="crow"><div class="grow"><b>Catat sebagai lembar</b><span>Mati = halaman penuh seperti dulu</span></div></div>
-      <div class="seg" role="group" aria-label="Catat sebagai lembar" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-lembar="${k}" aria-pressed="${(LB ? '1' : '0') === k}">${l}</button>`).join('')}</div>
       <div class="crow"><div class="grow"><b>Urutan tampilan</b><span>Atur sendiri, sama untuk ${esc(nameOf('suami'))} dan ${esc(nameOf('istri'))}</span></div></div>
       <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Periode laporan</b><span>${PD() > 1 ? 'Mulai tanggal ' + PD() + ' (' + pRange(thisMonth()) + '), dinamai bulan akhirnya' : 'Bulan kalender (tanggal 1 sampai akhir bulan)'}</span></div><button class="btn small" data-act="period">Atur</button></div>
       <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}${D.mail && D.mail.gaji ? ' · pengingat gajian aktif' : ''}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
@@ -4112,7 +4076,7 @@ async function drawReport() {
   const kidTxt = g => isEdu(g) && (D.kids || []).length ? D.kids.map(k => [k, sum(g.tx.filter(t => t.anak === k))]).filter(x => x[1]).map(([k, n]) => k + ' ' + short(n)).join(' · ') : '';
   const gh = gs.length ? 130 + gs.reduce((a, g) => a + (kidTxt(g) ? 140 : 104), 0) + (unpaid.length ? 56 : 0) : 0;
   const pv = stats(addM(cur, -1)), dSp = pv.spent ? Math.round((s.spent - pv.spent) / pv.spent * 100) : null;
-  const inc = D.names && fWho === 'all' ? ['suami', 'istri'].map(w => [nameOf(w), sum(s.tx.filter(t => t.type === 'Masuk' && t.cat !== 'Reimburse' && (t.oleh || 'suami') === w)), w]) : [];
+  const inc = D.names && fWho === 'all' ? ['suami', 'istri'].map(w => [nameOf(w), sum(s.tx.filter(t => t.type === 'Masuk' && t.cat !== 'Reimburse' && (t.oleh || 'suami') === w)) + sum(akrOf(cur).filter(x => x.r.oleh === w)), w]) : [];
   const incT = inc.reduce((a, x) => a + x[1], 0);
   const top3 = s.out.slice().sort((a, b) => b.amount - a.amount).slice(0, 3);
   const extra = [], dd = D.goals.find(g => /darurat/i.test(g.name));
@@ -4141,7 +4105,7 @@ async function drawReport() {
   txt('Total pengeluaran', P + 48, y + 190, '600 28px', '#A9ACBE');
   txt(fmt(s.spent), P + 48, y + 280, '800 92px', '#fff');
   c.fillStyle = '#33374D'; c.fillRect(P + 48, y + 320, W - 2 * P - 96, 2);
-  [[s.planned ? 'Pemasukan (rencana)' : 'Pemasukan', s.income], ['Ditabung', s.saved], ['Sisa', s.free]].forEach(([k, v], i) => {
+  [[s.planned ? 'Pemasukan (rencana)' : s.akr ? 'Masuk + gaji blm cair' : 'Pemasukan', s.income], ['Ditabung', s.saved], ['Sisa', s.free]].forEach(([k, v], i) => {
     const x = P + 48 + i * (W - 2 * P - 96) / 3;
     txt(k, x, y + 372, '600 24px', '#A9ACBE'); txt(short(v), x, y + 418, '800 36px', '#fff');
   });
@@ -4634,13 +4598,13 @@ function goalSheet(i) {
     closeSheet();
     if (!g.row) {
       const ng = { row: null, months: 0, arsip: false, ...v };
-      return instant('goalsave', { row: null, ...v }, () => { D.goals.push(ng); gi = D.goals.length - 1; }, () => { D.goals = D.goals.filter(x => x !== ng); }, 'Tujuan ditambahkan', true);
+      return instant('goalsave', { row: null, ...v }, () => { D.goals.push(ng); }, () => { D.goals = D.goals.filter(x => x !== ng); }, 'Tujuan ditambahkan', true);
     }
     const old = { ...g }, oldName = g.name, moved = D.tx.filter(t => t.type === 'Setor' && t.cat === oldName);
     instant('goalsave', { row: g.row, ...v }, () => { Object.assign(g, v); moved.forEach(t => { t.cat = v.name; }); }, () => { Object.assign(g, old); moved.forEach(t => { t.cat = oldName; }); }, 'Tujuan diperbarui', !!(pct || old.pct));
   };
   if (g.row) $('gArch').onclick = () => {
-    closeSheet(); gi = 0;
+    closeSheet();
     instant('goalarch', { row: g.row, arsip: true }, () => { D.goals = D.goals.filter(x => x !== g); g.arsip = true; D.goalsArch = (D.goalsArch || []).concat(g); }, () => { D.goalsArch = D.goalsArch.filter(x => x !== g); g.arsip = false; D.goals.push(g); }, 'Tujuan diarsipkan');
   };
 }
@@ -4657,13 +4621,13 @@ function wireChips(onPick) {
     document.querySelectorAll('#sheet [data-met]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   });
 }
-const TINT = { bca: [70, 110, 230], mandiri: [214, 170, 80], permata: [25, 170, 140], other: [170, 150, 250], legacy: [180, 170, 150] }, GTINT = [[200, 230, 60], [160, 140, 250], [255, 150, 110]];
+const TINT = { bca: [70, 110, 230], mandiri: [214, 170, 80], permata: [25, 170, 140], other: [170, 150, 250], legacy: [180, 170, 150] }, GTINT = [200, 230, 60];
 function tint() {
   if (!D || !D.tx || quickMode) return;
   const a = document.documentElement.dataset.theme === 'dark' ? .3 : .6, rgba = c => `rgba(${c.join(',')},${a})`, st = document.documentElement.style;
-  const it = cardItems()[ci];
+  const it = cardItems()[0];
   if (it) st.setProperty('--tA', rgba(TINT[it.style] || TINT.other));
-  if (D.goals && D.goals.length) st.setProperty('--tB', rgba(GTINT[gi % 3]));
+  if (D.goals && D.goals.length) st.setProperty('--tB', rgba(GTINT));
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-qtheme]')) return; THEME = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('duit-theme', THEME); } catch (x) {} applyTheme(); });
 const WARNAS = [['hitam', 'Hitam', '#151515', '#EDEDED'], ['hijau', 'Hijau', '#17603D', '#7FD3A3'], ['biru', 'Biru', '#1F4FA3', '#9DBDFF'], ['marun', 'Marun', '#8A2433', '#F2A3AF'], ['ungu', 'Ungu', '#5B3A99', '#C9B3FF']];
@@ -4706,7 +4670,6 @@ document.addEventListener('click', e => {
   if (b.dataset.tab) return pgGo(b.dataset.tab.split(':')[1]);
   if (b.dataset.jari) { if (b.dataset.jari === '1') { if (!(fpRec() && fpRec().who === D.who)) fpOn(); } else if (fpRec()) { fpOff(); render(); toast('Masuk pakai ' + FP_ID + ' dimatikan'); } return; }
   if (b.dataset.idle) { try { localStorage.setItem('duit-idle', b.dataset.idle); } catch (x) {} lastAct = Date.now(); toast('Kunci otomatis ' + b.dataset.idle + ' menit'); return render(); }
-  if (b.dataset.lembar) { LB = b.dataset.lembar === '1'; try { localStorage.setItem('duit-lembar', b.dataset.lembar); } catch (x) {} return render(); }
   if (b.dataset.night) { NIGHT = b.dataset.night === '1'; try { localStorage.setItem('duit-night', b.dataset.night); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.skinSet != null) { SKIN = b.dataset.skinSet; try { localStorage.setItem('duit-skin', SKIN); } catch (x) {} applyTheme(); return render(); }
   if (b.dataset.warnaSet) { WARNA[SKIN] = b.dataset.warnaSet; try { localStorage.setItem('duit-warna', JSON.stringify(WARNA)); } catch (x) {} applyTheme(); return render(); }
@@ -4724,8 +4687,8 @@ document.addEventListener('click', e => {
     return setTimeout(() => { scrollMem[view] = window.scrollY; view = 'home'; tkMode = false; animIn = true; render(); show(); }, 120);
   }
   if (b.dataset.subed) { const x = subsList().find(s => s.k === b.dataset.subed); if (x) addSheet('Keluar', null, { cat: x.cat, note: x.name, amount: x.amount, metode: x.metode }); return; }
-  if (b.dataset.cust) { if (dragged) { dragged = false; return; } return custSheet(b.dataset.cust); }
-  if (b.dataset.tkedit) { if (dragged) { dragged = false; return; } const t = TK().tx.find(x => x.id === b.dataset.tkedit); if (t) tkSheet(null, t); return; }
+  if (b.dataset.cust) { return custSheet(b.dataset.cust); }
+  if (b.dataset.tkedit) { const t = TK().tx.find(x => x.id === b.dataset.tkedit); if (t) tkSheet(null, t); return; }
   if (b.dataset.proj) return projSheet(b.dataset.proj === 'new' ? null : +b.dataset.proj);
   if (b.dataset.termin) return terminPay(b.dataset.termin);
   if (b.dataset.tb) return tbSheet(b.dataset.tb);
@@ -4742,8 +4705,9 @@ document.addEventListener('click', e => {
   if (b.dataset.bellok) { bellAck(b.dataset.bellok.split('\n')); buzz(); render(); return sheetRe(); }
   if (b.dataset.bfdrop) { failDrop(failAll()[+b.dataset.bfdrop]); render(); return sheetRe(); }
   if (b.dataset.oddok) { try { localStorage.setItem('duit-oddok', JSON.stringify(oddOk().concat(b.dataset.oddok).slice(-200))); } catch (x) {} render(); return oddSheet(); }
+  if (b.dataset.akr) { const [r, m] = b.dataset.akr.split('|'); return gajiSheet(+r, m); }
   if (b.dataset.rutin) return rutinSheet(b.dataset.rutin === 'new' ? null : +b.dataset.rutin);
-  if (b.dataset.pj != null) { if (dragged) { dragged = false; return; } return b.classList.contains('dcard') && !b.classList.contains('k0') ? setDeckAt('pj', +b.dataset.j) : pjSheet(b.dataset.pj || null); }
+  if (b.dataset.pj != null) { return pjSheet(b.dataset.pj || null); }
   if (b.dataset.jur) return jurnalEdit(b.dataset.jur);
   if (b.dataset.ingat) return ingatEdit(b.dataset.ingat === 'new' ? null : +b.dataset.ingat);
   if (b.dataset.ingatok) return ingatDone(+b.dataset.ingatok);
@@ -4755,12 +4719,11 @@ document.addEventListener('click', e => {
   if (b.dataset.cair) { const t = D.tx.find(x => x.id === b.dataset.cair); if (!t) return; t.reimb = 'cair'; render(); reimbSheet(); toast('Ditandai sudah cair'); buzz(); return enqueue('reimb', { id: t.id, status: 'cair' }, () => { t.reimb = 'tunggu'; }); }
   if (b.dataset.subnot) { setSub(b.dataset.subnot, 'bukan', 'Bukan langganan'); return subsSheet(); }
   if (b.dataset.subtx) { const t = D.tx.find(x => x.id === b.dataset.subtx); if (!t) return; if (!subKey(t)) return subName(t); setSub(subKey(t), subOf(t) ? 'bukan' : 'ya', subOf(t) ? 'Bukan langganan' : 'Ditandai langganan'); return sheetOn() && txSheet(t.id); }
-  if (b.dataset.dk) return setDeckAt(b.dataset.dk, +b.dataset.i);
-  if (b.dataset.goal) { if (dragged) { dragged = false; return; } if (WIN) return winTap(); return goalSheet(+b.dataset.goal); }
-  if (b.dataset.card != null) { if (dragged) { dragged = false; return; } const it = cardItems()[+b.dataset.card]; return b.classList.contains('k0') && it && it.style !== 'legacy' ? cardSheet(it.name) : setDeckAt('cards', +b.dataset.card); }
+  if (b.id === 'winBox') return winTap();
+  if (b.dataset.goal) { if (WIN) winEnd(); return goalSheet(+b.dataset.goal); }
   if (b.dataset.cardinfo) return cardSheet(b.dataset.cardinfo);
   if (b.dataset.order) return orderSheet(b.dataset.order);
-  if (b.dataset.rek) { if (dragged) { dragged = false; return; } return b.classList.contains('dcard') && !b.classList.contains('k0') ? setDeckAt('rek', +b.dataset.j) : rekSheet(b.dataset.rek); }
+  if (b.dataset.rek) { return rekSheet(b.dataset.rek); }
   if (b.dataset.pmrek) return rekSheet(b.dataset.pmrek);
   if (b.dataset.pmcard) return cardSheet(b.dataset.pmcard);
   if (b.dataset.uncard) return cardArch(b.dataset.uncard, false);
@@ -4771,7 +4734,7 @@ document.addEventListener('click', e => {
   if (b.dataset.edit) return txEdit(D.tx.find(x => x.id === b.dataset.edit));
   if (b.dataset.tx) return txSheet(b.dataset.tx);
   if (b.dataset.day) { const g = b.parentElement, o = g.classList.contains('cl'); DAYO[dayK(b.dataset.day)] = o; g.classList.toggle('cl', !o); b.setAttribute('aria-expanded', String(o)); return; }
-  if (b.dataset.txe) { if (dragged) return; const t = D.tx.find(x => x.id === b.dataset.txe); return t && t.type !== 'Sesuai' && txEdit(t); }
+  if (b.dataset.txe) { const t = D.tx.find(x => x.id === b.dataset.txe); return t && t.type !== 'Sesuai' && txEdit(t); }
   if (b.dataset.ycat) return yCatSheet(b.dataset.ycat);
   if (b.dataset.ycm) { const [m, c] = b.dataset.ycm.split('|'); cur = m; return catTxSheet(c, true); }
   if (b.dataset.ygo) { yOut(b.dataset.ygo); animIn = true; render(); return window.scrollTo(0, 0); }
@@ -4951,7 +4914,7 @@ function demoApi(pin, action, p) {
   else if (action === 'order') (DB.order = DB.order || {})[p.k] = p.list;
   else if (action === 'reksave') {
     const r = p.row && DB.rek.find(x => x.row === p.row);
-    if (r) { DB.tx.forEach(t => { if (t.metode === r.name) t.metode = p.name; if (t.type === 'Pindah' && t.cat === r.name) t.cat = p.name; }); Object.assign(r, { name: p.name, start: p.start, date: p.date, jenis: p.jenis || 'bank' }); }
+    if (r) { DB.toko.tx.forEach(t => { if (t.metode === r.name) t.metode = p.name; }); if (DB.toko.rek === r.name) DB.toko.rek = p.name; DB.tx.forEach(t => { if (t.metode === r.name) t.metode = p.name; if (t.type === 'Pindah' && t.cat === r.name) t.cat = p.name; }); Object.assign(r, { name: p.name, start: p.start, date: p.date, jenis: p.jenis || 'bank' }); }
     else DB.rek.push({ row: Math.max(1, ...DB.rek.map(x => x.row)) + 1, name: p.name, start: p.start, date: p.date, arsip: false, jenis: p.jenis || 'bank' });
   }
   else if (action === 'rekarch') DB.rek.find(r => r.row === p.row).arsip = p.arsip;
@@ -4961,7 +4924,7 @@ function demoApi(pin, action, p) {
   else if (action === 'rekon') {
     const r = DB.rek.find(x => x.name === p.name), bal = rekBal(r);
     const diff = Math.round(p.actual - bal);
-    DB.tx.push({ saldo: p.actual, id: p.id, date: DB.today, type: 'Sesuai', cat: 'Selisih unrekon', amount: diff, note: 'Saldo akhir dicocokkan', metode: r.name, oleh: who });
+    DB.tx.push({ saldo: p.actual, tks: DB.toko.tx.slice(-5).map(t => t.id).join(',') || 'x', id: p.id, date: DB.today, type: 'Sesuai', cat: 'Selisih unrekon', amount: diff, note: 'Saldo akhir dicocokkan', metode: r.name, oleh: who });
     return { ok: true, diff };
   }
   else if (action === 'txmonth' && p.toko) return { toko: DB.toko.tx.filter(t => t.date >= p.from + '-01' && t.date < p.to + '-01') };
@@ -4987,8 +4950,12 @@ function demoApi(pin, action, p) {
   else if (action === 'rutinsave') {
     DB.rutin = DB.rutin || [];
     if (p.stop) DB.rutin = DB.rutin.filter(r => r.row !== p.row);
-    else if (p.row) Object.assign(DB.rutin.find(r => r.row === p.row), { note: p.note, dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, jenis: p.jenis || 'Pindah' });
-    else DB.rutin.push({ row: Math.max(1, ...DB.rutin.map(r => r.row)) + 1, jenis: p.jenis || 'Pindah', note: p.note || 'Jatah bulanan', dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, last: p.last || DB.today.slice(0, 7), oleh: who });
+    else if (p.row) Object.assign(DB.rutin.find(r => r.row === p.row), { note: p.note, dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, jenis: p.jenis || 'Pindah', ...(p.akr != null ? { akr: !!p.akr } : {}) });
+    else DB.rutin.push({ akr: !!p.akr, row: Math.max(1, ...DB.rutin.map(r => r.row)) + 1, jenis: p.jenis || 'Pindah', note: p.note || 'Jatah bulanan', dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, last: p.last || DB.today.slice(0, 7), oleh: who });
+  }
+  else if (action === 'gajicair') {
+    const r = DB.rutin.find(x => x.row === p.row);
+    if (r.last < p.m) { r.last = p.m; if (p.amount) DB.tx.push({ id: 'g' + r.row + 'm' + p.m.replace('-', ''), date: p.date, type: 'Masuk', cat: r.dari, amount: p.amount, note: r.note, metode: p.metode, oleh: r.oleh }); }
   }
   else if (action === 'ingatsave') {
     DB.ingat = DB.ingat || [];
@@ -5006,7 +4973,7 @@ function demoApi(pin, action, p) {
   else if (action === 'tadd') DB.toko.tx.push({ ...p, oleh: who });
   else if (action === 'tedit') Object.assign(DB.toko.tx.find(t => t.id === p.id), p);
   else if (action === 'tdel') { const t = DB.toko.tx.find(x => x.id === p.id); if (t) (DB.trash = DB.trash || []).unshift({ id: t.id, src: 'toko', at: DB.today + ' 12:00', date: t.date, type: t.type, cat: t.cat, amount: t.amount, note: t.note || '', metode: t.metode || '', oleh: t.oleh || '', row: t, pair: DB.tx.find(x => x.id === p.id + '-r') || null }); DB.toko.tx = DB.toko.tx.filter(t => t.id !== p.id); DB.tx = DB.tx.filter(t => t.id !== p.id + '-r'); }
-  else if (action === 'tambil') { DB.toko.tx.push({ id: p.id, date: p.date, type: 'Ambil', cat: 'Gaji pemilik', amount: p.amount, note: '', metode: 'Transfer', oleh: who }); DB.tx.push({ id: p.id + '-r', date: p.date, type: 'Masuk', cat: 'Toko kue', amount: p.amount, note: 'Gaji pemilik toko', metode: p.metode, oleh: who }); }
+  else if (action === 'tambil') { DB.toko.tx.push({ id: p.id, date: p.date, type: 'Ambil', cat: 'Gaji pemilik', amount: p.amount, note: '', metode: DB.toko.rek || 'Transfer', oleh: who }); DB.tx.push({ id: p.id + '-r', date: p.date, type: 'Masuk', cat: 'Toko kue', amount: p.amount, note: 'Gaji pemilik toko', metode: p.metode, oleh: who }); }
   else if (action === 'pset') DB.pstart = Number(p.day);
   else if (action === 'tset') Object.assign(DB.toko, { name: p.name, modal: p.modal, hpp: p.hpp }, p.rek ? { rek: p.rek } : {});
   else if (action === 'tbulk') p.rows.forEach(t => { if (!DB.toko.tx.some(x => x.id === t.id)) DB.toko.tx.push({ ...t, oleh: who }); });
@@ -5064,31 +5031,44 @@ function metodeFrom(w) {
   if (/^(bca|everyday|kf)$/.test(w)) return card('everyday') || card('bca');
   if (/^(mandiri|mdr|signature)$/.test(w)) return card('mandiri');
   if (/^(permata|cashback)$/.test(w)) return card('permata');
-  return null;
+  const c = w.length > 2 ? (D.cards || []).filter(x => x.toLowerCase().split(/\s+/)[0] === w) : [];
+  return c.length === 1 ? c[0] : null;
 }
-function rekFrom(ws) {
+function rekFrom(ws, all, i, inc) {
   let hit = null;
   (QT ? [D.trek || ''] : rekNames()).forEach(name => {
     const k = name.toLowerCase().split(/\s+/); let n = 0;
     while (n < k.length && ws[n] && (ws[n] === k[n] || (n && ws[n].length > 1 && k[n].startsWith(ws[n])))) n++;
     if (n > 1 && (!hit || n > hit[1])) hit = [name, n];
   });
-  return hit;
+  return hit || (all && !QT ? rekOne(all, i, inc) : null);
+}
+const REKUMUM = ['dana', 'bibit', 'jago', 'kas', 'tabungan', 'uang', 'dompet', 'celengan'];
+function rekOne(ws, i, inc) {
+  const w = ws[i], pre = ws[i - 1] || '', num = x => /^(rp\.?)?\d[\d.,]*(rb|ribu|k|jt|juta)?$|^(rp|rb|ribu|jt|juta|kemarin)$/.test(x);
+  if (!w || w.length < 3 || metodeFrom(w)) return null;
+  const key = n => n.toLowerCase().split(/\s+/).filter(x => !/^(bank|rekening|rek)$/.test(x)), l = rekNames().filter(n => key(n)[0] === w);
+  if (l.length !== 1 || /^(isi|up|topup|beli|bayar|kirim|kiriman|uang|pindah|tanam)$/.test(pre) || /^(topup|top)$/.test(ws[i + 1] || '') || (pre === 'ke' && !inc)) return null;
+  const by = /^(pakai|pake|pk|via|dari|ke)$/.test(pre), end = ws.slice(i + 1).every(num) && (inc || ws.slice(0, i).some(x => !num(x)));
+  return by || end || (key(l[0]).length === 1 && !REKUMUM.includes(w)) ? [l[0], 1] : null;
 }
 const AUTOREK = { who: 'suami', rek: /bca chris/i, kata: /\b(flazz?|e[- ]?money|e[- ]?toll?|brizzi|tap ?cash|parkir|go-?pay|ovo|shopee ?pay|link ?aja)\b|\b(isi|top ?up) dana\b/i };
 const autoRek = text => (!QT && D.who === AUTOREK.who && AUTOREK.kata.test(text) && rekNames().find(n => AUTOREK.rek.test(n))) || null;
 const incL = () => (D.incs || (qOv && qOv.D.incs) || [['Lainnya', '💰']]);
 const INCOK = 'saya aku chris claudia suami istri kantor bulan bulanan ini tahun tahunan akhir awal cair masuk dari ke uang gaji gajian bonus thr jan feb mar apr mei jun jul agu sep okt nov des januari februari maret april juni juli agustus september oktober november desember lebaran natal'.split(' ');
+const PLUS = /(^|\s)\+\s*(?=(rp\.?\s*)?\d)/gi;
 function incText(text) {
   if (QT) return false;
+  if (text.search(PLUS) >= 0) return true;
   const s = text.toLowerCase().trim(), ws = s.split(/\s+/), num = w => /^(rp\.?)?\d[\d.,]*(rb|ribu|k|jt|juta)?$|^(rp|rb|ribu|jt|juta|kemarin)$/.test(w);
   if (/\b(uang|dana|duit)\s+masuk\b/.test(s)) return true;
   if (/\b(art|mbak|pembantu|asisten|sus|suster|supir|sopir|tukang|karyawan|satpam|guru|bibi|bayar|kasih|beli)\b/.test(s)) return false;
+  if (/\b(dividen|deviden|dividend)\b/.test(s) && !/\bpajak\b/.test(s)) return true;
   if (/\bgajian\b|\b(transfer|tf|trf|transferan|kiriman)\s+(masuk|dari)\b|\bbunga\s+(bank|deposito|tabungan)\b|^(terima|diterima|dapat|dapet|pemasukan)\b/.test(s)) return true;
   const i = ws.indexOf('masuk'), rest = ws.slice(i + 1).filter(w => w !== 'ke');
-  if (i >= 0 && ws.slice(0, i).every(num) && (!rest.length || num(rest[0]) || rest[0] === 'dari' || rekFrom(rest))) return true;
+  if (i >= 0 && ws.slice(0, i).every(num) && (!rest.length || num(rest[0]) || rest[0] === 'dari' || rekFrom(rest, ws, ws.length - rest.length, true))) return true;
   if (!ws.some(w => /^(gaji|bonus|thr)$/.test(w))) return false;
-  for (let k = 0; k < ws.length; k++) { const rk = rekFrom(ws.slice(k)); if (rk) { k += rk[1] - 1; continue; } if (!num(ws[k]) && !metodeFrom(ws[k]) && !INCOK.includes(ws[k]) && !/^20\d\d$/.test(ws[k])) return false; }
+  for (let k = 0; k < ws.length; k++) { const rk = rekFrom(ws.slice(k), ws, k, true); if (rk) { k += rk[1] - 1; continue; } if (!num(ws[k]) && !metodeFrom(ws[k]) && !INCOK.includes(ws[k]) && !/^20\d\d$/.test(ws[k])) return false; }
   return true;
 }
 const incMets = () => ['Tunai', ...rekNames()];
@@ -5099,16 +5079,18 @@ function incMet(mw) {
 }
 function incState(r, cat, met) {
   const s = ' ' + r.raw + ' ', has = c => incL().some(x => x[0] === c), l = incMets();
-  const g = r.reimb ? 'Reimburse' : /\sgaji(an)?\s/.test(s) ? 'Gaji' : /\sbonus\s/.test(s) ? 'Bonus' : /\sthr\s/.test(s) ? 'THR' : /\sbunga\s/.test(s) ? 'Bunga' : /\s(toko|kue)\s/.test(s) ? 'Toko kue' : 'Lainnya';
-  const ws = r.note.split(' ').filter(w => !/^(uang|dana|duit|masuk|terima|diterima|dapat|dapet|pemasukan|ke)$/.test(w)), note = ws.length === 1 && /^(gaji|gajian|bonus|thr|bunga)$/.test(ws[0]) ? '' : ws.join(' ');
+  const own = incL().find(x => !/^(lainnya|toko kue)$/i.test(x[0]) && s.includes(' ' + x[0].toLowerCase() + ' '));
+  const g = r.reimb ? 'Reimburse' : own ? own[0] : /\s(dividen|deviden|dividend)\s/.test(s) ? 'Dividen' : /\sgaji(an)?\s/.test(s) ? 'Gaji' : /\sbonus\s/.test(s) ? 'Bonus' : /\sthr\s/.test(s) ? 'THR' : /\sbunga\s/.test(s) ? 'Bunga' : /\s(toko|kue)\s/.test(s) ? 'Toko kue' : 'Lainnya';
+  const ws = r.note.split(' ').filter(w => !/^(uang|dana|duit|masuk|terima|diterima|dapat|dapet|pemasukan|ke)$/.test(w)), note = ws.length === 1 && (/^(gaji|gajian|bonus|thr|bunga|dividen|deviden|dividend)$/.test(ws[0]) || own && own[0].toLowerCase() === ws[0]) ? '' : ws.join(' ');
   return { ...r, inc: true, reimb: false, note, cat: has(cat) ? cat : has(g) ? g : 'Lainnya', metode: [met, r.metode].find(x => l.includes(x)) || incMet(r.mw) };
 }
 function parseLine(text) {
   const out = { amount: 0, cat: null, metode: null, date: todayNow(), note: [], raw: text.toLowerCase().trim(), inc: incText(text) };
+  if (!QT) { text = text.replace(PLUS, '$1'); out.raw = text.toLowerCase().trim(); }
   let learned = null, skip = 0;
   text.toLowerCase().split(/\s+/).filter(Boolean).forEach((w, i, ws) => {
     if (skip) { skip--; return; }
-    const rk = rekFrom(ws.slice(i)); if (rk) { out.metode = rk[0]; out.viaMet = false; skip = rk[1] - 1; return; }
+    const rk = rekFrom(ws.slice(i), ws, i, out.inc); if (rk) { if (/^(pakai|pake|pk|via)$/.test(ws[i - 1])) out.note.pop(); out.metode = rk[0]; out.viaMet = false; skip = rk[1] - 1; return; }
     if (!QT && w === 'rp') return;
     const m = (QT ? w : w.replace(/^rp\.?(?=\d)/, '')).match(/^(\d+(?:[.,]\d+)*)(rb|ribu|k|jt|juta)?$/);
     if (m && !out.amount) {
@@ -5390,9 +5372,9 @@ function qCatTop() {
 }
 function qCatHtml(r, mu) {
   if (r.inc && !mu) return `<span class="qinc"><b>💰 Uang masuk</b><button type="button" data-qinc="0">Ini pengeluaran</button></span>` + incL().map(c => `<button type="button" data-qcat="${esc(c[0])}" aria-pressed="${c[0] === r.cat}">${c[1]} ${esc(c[0])}${c[0] === r.cat ? ' ✓' : ''}</button>`).join('');
-  const all = qCatAll(), top = qCatTop(), on = all.find(c => c[0] === r.cat), l = on && !top.includes(on) ? [on, ...top] : top;
+  const all = qCatAll(), top = qCatTop(), on = all.find(c => c[0] === r.cat), l = on && !top.some(c => c[0] === on[0]) ? [on, ...top] : top; // per nama: daftar dari server selalu objek baru
   return (qPick.inc === false && !mu && !QT && incText($('qIn').value) ? '<span class="qinc"><button type="button" data-qinc="1">Ini uang masuk</button></span>' : '') + (r.amount && !r.cat && !mu ? '<span class="qpil">Pilih kategori</span>' : '')
-    + l.map(c => `<button type="button" data-qcat="${esc(c[0])}" aria-pressed="${c === on}">${c[1]} ${esc(c[0])}${c === on ? ' ✓' : ''}</button>`).join('')
+    + l.map(c => `<button type="button" data-qcat="${esc(c[0])}" aria-pressed="${c[0] === r.cat}">${c[1]} ${esc(c[0])}${c[0] === r.cat ? ' ✓' : ''}</button>`).join('')
     + (all.length > top.length ? '<button type="button" data-qcatall>Lainnya</button>' : '');
 }
 function qCatSheet() {
@@ -5516,6 +5498,7 @@ async function startQuick() {
   try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
   const ready = r => {
     D = Object.assign({ tx: [] }, r, { today: r.today || localToday() });
+    if (qOv && !QT) { if (qOv.D.rek) D.rek = qOv.D.rek.filter(x => !x.arsip); if (qOv.D.cards) D.cards = qOv.D.cards; if (qOv.D.cats) D.cats = qOv.D.cats; if (qOv.D.incs) D.incs = qOv.D.incs; }
     $('qWho').textContent = (QT ? 'Toko · ' : 'Catat cepat · ') + D.name;
     if (QT) {
       $('qType').hidden = false; 
@@ -5524,7 +5507,7 @@ async function startQuick() {
     } else {
       $('qType').hidden = true; 
      
-      $('qHint').innerHTML = 'Tanpa nama kartu = <b>' + esc(defMetode()) + '</b> · tulis <b>kemarin</b> untuk tanggal kemarin · angka kecil dibaca ribu (35 = 35rb) · uang masuk: <b>gajian 6jt bca chris</b>';
+      $('qHint').innerHTML = 'Tanpa nama kartu = <b>' + esc(defMetode()) + '</b> · tulis <b>kemarin</b> untuk tanggal kemarin · angka kecil dibaca ribu (35 = 35rb) · uang masuk: beri <b>+</b> di depan angka, misalnya <b>+100k bca chris</b>';
     }
     if (qOv && QT) { if (!D.prod) D.prod = qOv.D.prod; if (!D.buyers) D.buyers = [...new Set(((qOv.D.toko || {}).tx || []).filter(t => t.pembeli).sort((a, b) => b.date.localeCompare(a.date)).map(t => t.pembeli))]; }
     qTokoCls(); favRender();
@@ -5715,11 +5698,10 @@ function qStart(toko) {
   $('qMore').innerHTML = (toko ? [['bulk', '🧾', 'Catat sekaligus'], ['ambil', '👛', 'Ambil gaji']] : [['Masuk', '💰', 'Pemasukan'], ['Setor', '🎯', 'Tabung'], ['Pindah', '🔁', 'Pindah'], ['form', '📝', 'Lengkap']]).map(x => `<button type="button" data-qgo="${x[0]}"><span aria-hidden="true">${x[1]}</span>${x[2]}</button>`).join('');
   QK = qKeyOf(toko); QT = tkMode = toko; startQuick(); flushQ(); dueDraw(); qTop();
 }
-let LB = true; try { LB = localStorage.getItem('duit-lembar') !== '0'; } catch (e) {}
 let qLb = false, qOffT = 0, qKeep = [];
 const QS = twoStage($('quick'), {
   max: .84, // layar kecil: kategori dan pilihan tidak boleh tertutup Simpan
-  want: () => $('qForm').getBoundingClientRect().bottom - $('quick').getBoundingClientRect().top + $('quick').scrollTop + $('nav').offsetHeight + 8,
+  want: () => $('qForm').getBoundingClientRect().bottom - $('quick').getBoundingClientRect().top + $('quick').scrollTop + $('nav').offsetHeight + 26,
   dim: (k, a) => { $('qDim').classList.toggle('s2a', a); $('qDim').style.opacity = .45 * k; },
   close: () => closeQuick(false)
 });
@@ -5736,14 +5718,14 @@ function openQuick(toko) {
   if (qOffT) qOff();
   toko = !!toko && !!D.tokoUrl;
   if (!qkOf(toko ? D.tokoUrl : D.quickUrl)) return toko ? tkSheet('Jual') : addSheet();
-  qLb = LB; qOv = { D, y: window.scrollY, dr: qLb ? qKeep : [] }; qKeep = [];
+  qLb = true; qOv = { D, y: window.scrollY, dr: qKeep }; qKeep = [];
   qSwap();
   dueAll = false; dueDone = []; dueSeen = new Set(); $('qOpen').hidden = true; $('qMore').hidden = false; $('qSw').hidden = !(D.tokoUrl && D.quickUrl);
-  { const h = document.querySelector('.qwrap header'); if (qLb) h.insertBefore($('qSw'), h.querySelector('.head-r')); else h.after($('qSw')); }
-  document.body.classList.add('qov'); if (qLb) { document.body.classList.remove('mini'); document.body.classList.add('qsh', 'qlock'); $('app').inert = true; $('qDim').hidden = false; } else $('app').hidden = true;
+  { const h = document.querySelector('.qwrap header'); h.insertBefore($('qSw'), h.querySelector('.head-r')); }
+  document.body.classList.remove('mini'); document.body.classList.add('qov', 'qsh', 'qlock'); $('app').inert = true; $('qDim').hidden = false;
   H.push({ v: view, q: 1 }); navMark();
   qStart(toko);
-  if (qLb) QS.open(toko ? 'full' : 'half');
+  QS.open(toko ? 'full' : 'half');
 }
 function qGather(o) {
   qDone.filter(t => t.job && !t.fail).forEach(({ job, k, ...t }) => { const l = QT ? o.D.toko && o.D.toko.tx : o.D.tx; if (l && !l.some(x => x.id === t.id)) l.push(QT ? { oleh: 'istri', ...t } : { type: 'Keluar', oleh: o.D.who, ...t, reimb: t.reimb ? 'tunggu' : '' }); });
@@ -5753,7 +5735,7 @@ function qSwitch(toko) {
   if (!qOv || toko === QT) return;
   qHold();
   qGather(qOv); Q.forEach(j => { j.at = Math.min(j.at, Date.now()); }); qSwap();
-  qStart(toko); buzz(); if (qLb && toko) QS.go('full');
+  qStart(toko); buzz(); if (toko) QS.go('full');
 }
 async function closeQuick(fromBack, to) {
   if (!qOv) return;
@@ -5761,14 +5743,14 @@ async function closeQuick(fromBack, to) {
   if (sheetOn()) closeSheet(false, true);
   if (!fromBack && !to) { hSkip++; history.back(); }
   Q.forEach(j => { j.at = Math.min(j.at, Date.now()); });
-  if (qLb) { qHold(); qKeep = qOv.dr.map(x => x && { ...x, d: null }); }
+  qHold(); qKeep = qOv.dr.map(x => x && { ...x, d: null });
   const o = qOv; qGather(o); qSwap(); qOv = null;
   quickMode = false; QK = ''; QT = false; qCart = []; D = o.D;
   mergeWait(D);
   if (to) { view = to; H.replace({ v: to }); hView = to; if (to === 'alloc' && A) loadAssets(); } else if (PAIR[view]) tkMode = isTk(view);
   cur = nowM();
   document.body.classList.remove('kb', 'qlock');
-  if (qLb) { $('app').inert = false; QS.go('closed'); qOffT = setTimeout(qOff, calm() ? 0 : 420); } else { qOff(); $('app').hidden = false; if (to || o.y < 40) homeT0 = performance.now(); }
+  $('app').inert = false; QS.go('closed'); qOffT = setTimeout(qOff, calm() ? 0 : 420);
   restoreQ(); render(); window.scrollTo(0, to ? 0 : o.y);
   needSync = true; showSaving(); flushQ().then(silentSync);
 }
@@ -5837,7 +5819,7 @@ demoSeed = function () {
     groups: [['Operasional rumah', '🏡', ['Makan di rumah', 'Groceries', 'IPL', 'Listrik', 'Air', 'Internet', 'Gas', 'Gaji ART', 'Tagihan lain']], ['Sekolah anak', '🎓', ['Sekolah', 'Les']]],
     kids: ['Luna'], rutin: [{ row: 2, jenis: 'Pindah', note: 'Jatah bulanan', dari: BC, ke: MC, amount: 3000000, day: 2, last: m0, oleh: C }], ingat: [{ row: 2, name: 'Servis AC', date: addD(today, 9), every: 3, unit: 'bulan' }], cad: [], bonus: { tujuan: 50, cadangan: 30, bebas: 20 },
     toko: { name: '', modal: 0, old: 0, hpp: 40, cats: { Jual: [], Beli: [] }, tx: [] }, mail: { suami: '', istri: '', on: false },
-    cards: [K1, K2], incs: [['Gaji', '💼'], ['Bonus', '🎁'], ['THR', '🧧'], ['Reimburse', '🏢'], ['Bunga', '🏦'], ['Lainnya', '💰']],
+    cards: [K1, K2], incs: [['Gaji', '💼'], ['Bonus', '🎁'], ['THR', '🧧'], ['Reimburse', '🏢'], ['Bunga', '🏦'], ['Dividen', '📈'], ['Lainnya', '💰']],
     rek: [{ row: 2, name: BC, start: 9500000, date: first + '-01', arsip: false }, { row: 3, name: MC, start: 6200000, date: first + '-01', arsip: false }, { row: 4, name: GO, start: 400000, date: first + '-01', arsip: false, jenis: 'e-wallet' }],
     budgets: { 'Makan di luar': 1000000, Transport: 1300000, 'Belanja barang': 1500000, 'G:Operasional rumah': 8000000, 'G:Sekolah anak': 2500000 }, bayar: { suami: K1, istri: MC },
     subs: {}, cardInfo: [{ name: K1, cetak: 5, tempo: 20 }, { name: K2, cetak: 10, tempo: 25 }], checks: []
