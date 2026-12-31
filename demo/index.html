@@ -266,6 +266,7 @@ putSkin();
   .legend i { display: inline-block; width: 12px; height: 8px; background: var(--ink); border-radius: 3px; margin-right: 4px; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .big2 { margin: 4px 0 0; font-size: clamp(20px, 6vw, 26px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+  .hero .split { grid-template-columns: auto minmax(0, 1fr); } .hero .split .big2 { font-size: clamp(17px, 5.4vw, 25px); white-space: nowrap; min-height: 44px; display: flex; align-items: center; }
   .big2.pos { color: #8FE3B0; } .big2.neg { color: #FF9C85; }
   .grow span.multi { white-space: normal; }
   .rt { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
@@ -896,6 +897,8 @@ putSkin();
   html:root[data-skin="retro"] body::before { display: block; position: absolute; inset: 0 0 auto auto; width: 210px; height: 112px; animation: none; background: linear-gradient(115deg, transparent 0 48%, var(--s1) 48% 57%, var(--s2) 57% 66%, var(--s3) 66% 75%, color-mix(in srgb, var(--s3) 60%, #2A0F06) 75% 84%, transparent 84%); }
   html:root[data-skin="retro"] :is(.link, .chips button.cmore) { color: color-mix(in srgb, var(--c) 78%, var(--ink)); }
   html:root[data-skin="retro"] .sheet .card { border-color: var(--line); }
+  html:root:is([data-skin="ceria"], [data-skin="retro"]) .hero { border: 2px solid var(--ol); color: var(--ink); } html:root[data-skin="ceria"] .hero { border-radius: 16px; box-shadow: 3px 3px 0 var(--hs); } html:root[data-skin="retro"] .hero { border-width: 1.5px; border-radius: 22px; }
+  html:root:is([data-skin="ceria"], [data-skin="retro"]) .hero :is(p, .sub, .eyebrow) { color: var(--muted); } html:root:is([data-skin="ceria"], [data-skin="retro"]) .hero p b { color: var(--ink); } html:root:is([data-skin="ceria"], [data-skin="retro"], [data-skin="min"]) .hero .big2.pos { color: var(--good); } html:root:is([data-skin="ceria"], [data-skin="retro"], [data-skin="min"]) .hero .big2.neg { color: var(--bad); }
   .warna { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 14px; } .warna button { display: grid; justify-items: center; gap: 6px; min-height: 64px; padding: 6px 0; border: 0; background: none; color: var(--ink); font-size: 12px; font-weight: 600; }
   .warna i { width: 34px; height: 34px; border-radius: 50%; background: var(--w); border: 1px solid var(--line); } .warna i { display: grid; place-items: center; font: 800 16px/1 sans-serif; color: var(--on); } .warna button[aria-pressed="true"] { font-weight: 800; } .warna button[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink); } .warna button[aria-pressed="true"] i::before { content: "\2713"; }
 #dm[hidden], #dmt[hidden] { display: none; }
