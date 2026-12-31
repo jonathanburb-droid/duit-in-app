@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '038d4edf';
+window.BOOT_V = 'cc43c945';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -349,6 +349,8 @@ putSkin();
   .sheet.two .shead { padding-top: 30px; user-select: none; -webkit-user-select: none; } .sheet.two .sheetx button { top: 6px; right: 0; } .sheet.two .lead { margin-top: 2px; } .sheet.two h4 { margin: 16px 0 8px; font-size: 16px; font-weight: 800; }
   /* Catat sebagai lembar di atas halaman terakhir. Menu bawah tetap di atasnya. */
   body.qlock { overflow: hidden; } body.qsh #app { isolation: isolate; }
+  /* Panel dibuat lebih pelan (31 Des, permintaan Jo). Catat (#qDim) tetap cepat karena dipakai untuk input. */
+  #sheet.s2a, #sheet.s2a .s2foot { transition-duration: .64s; transition-timing-function: cubic-bezier(.33,.6,.15,1); } .backdrop.out #sheet.s2a, .backdrop.out #sheet.s2a .s2foot { transition-duration: .46s; }
   #qDim { position: fixed; inset: 0; z-index: 8; background: rgb(20,22,32); opacity: 0; } #qDim.s2a { transition: opacity .42s var(--s2ease); }
   body.qsh #quick { position: fixed; left: 0; right: 0; bottom: var(--kbh, 0px); z-index: 9; max-width: 480px; margin: 0 auto; height: min(92vh, calc(var(--vvh, 100vh) - 10px)); overflow-x: hidden; background: var(--s2bg); --s2x: 16px; border-radius: 28px 28px 0 0; box-shadow: 0 80px 0 var(--s2bg); }
   body.qsh .qwrap { padding-top: 0; } body.qsh .qwrap header { position: sticky; top: 0; z-index: 4; margin: 0 calc(-1 * var(--s2x)) 6px; padding: 28px var(--s2x) 8px; background: var(--s2bg); user-select: none; -webkit-user-select: none; }
@@ -837,7 +839,7 @@ putSkin();
   /* Pie pengeluaran di Laporan */
   :root { --p0: #257de0; --p1: #f47230; --p2: #00b894; --p3: #f2a600; --p4: #ee7fac; --p5: #008a17; --p6: #6a4ce2; --p7: #A9ADB8; }
   :root[data-theme="dark"] { --p0: #338ced; --p1: #e76624; --p2: #00a888; --p3: #d28e05; --p4: #e24d8b; --p5: #0aac23; --p6: #9887ef; --p7: #6E7280; }
-  .pcard { margin-top: 14px; padding: 18px 16px 6px; } .pie { position: relative; width: min(240px, 72vw); margin: 0 auto 14px; } .pie svg { display: block; width: 100%; } .pie path { cursor: pointer; outline: none; transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .25s; } .pie svg { overflow: visible; } .pie path:focus-visible { stroke: var(--ink); stroke-width: 2; } .pie path.sel { transform: translate(var(--dx), var(--dy)); } .pie.on path:not(.sel) { opacity: .4; } @media (prefers-reduced-motion: reduce) { .pie path { transition: none; } }
+  .pcard { margin-top: 14px; padding: 18px 16px 6px; } .pie { position: relative; width: min(240px, 72vw); margin: 0 auto 14px; } .pie svg { display: block; width: 100%; } .pie path { cursor: pointer; outline: none; transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .35s; } .pie svg { overflow: visible; } .pie path:focus-visible { stroke: var(--ink); stroke-width: 2; } .pie path.sel { transform: translate(var(--dx), var(--dy)); } .pie.on path:not(.sel) { opacity: .4; } @media (prefers-reduced-motion: reduce) { .pie path { transition: none; } }
   .pcmid { position: absolute; inset: 21%; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; white-space: nowrap; }
   .pcmid span { font-size: 12px; color: var(--muted); } .pcmid b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
   .pdl { font-style: normal; font-weight: 700; font-size: 12px; color: var(--muted); } .pdl.up, .late { color: var(--bad); } .pdl.dn { color: var(--good); }
@@ -4647,7 +4649,7 @@ function twoStage(el, o) {
 }
 const S2 = twoStage($('sheet'), {
   want: () => { const p = $('sheet').querySelector('.s2p'); return p ? p.getBoundingClientRect().bottom - $('sheet').getBoundingClientRect().top + $('sheet').scrollTop + 62 : innerHeight * .62; },
-  dim: (k, a) => { const w = $('sheetWrap').style; if (!$('sheetWrap').classList.contains('two')) { w.background = w.transition = ''; return; } w.transition = a ? 'background-color .42s cubic-bezier(.32,.72,0,1)' : 'none'; w.background = `rgba(20,22,32,${.45 * k})`; },
+  dim: (k, a) => { const w = $('sheetWrap').style; if (!$('sheetWrap').classList.contains('two')) { w.background = w.transition = ''; return; } w.transition = a ? `background-color ${k ? .64 : .46}s cubic-bezier(.33,.6,.15,1)` : 'none'; w.background = `rgba(20,22,32,${.45 * k})`; },
   close: () => closeSheet(false, true)
 });
 // Kepala lembar dua tahap; bagian .s2p sesudahnya = isi yang terlihat di tahap setengah.
@@ -4705,7 +4707,7 @@ function closeSheet(fromBack, all) {
   if ($('sheetWrap').hidden) return;
   const two = S2.at() !== 'closed'; if (two) S2.go('closed');
   $('sheetWrap').classList.add('out');
-  sheetT = setTimeout(() => { $('sheetWrap').hidden = true; $('sheetWrap').classList.remove('out', 'two'); $('sheet').innerHTML = ''; S2.off(); }, two && !calm() ? 380 : 200);
+  sheetT = setTimeout(() => { $('sheetWrap').hidden = true; $('sheetWrap').classList.remove('out', 'two'); $('sheet').innerHTML = ''; S2.off(); }, two && !calm() ? 470 : 200);
 }
 $('sheetWrap').addEventListener('click', e => { if (e.target === $('sheetWrap')) closeSheet(false, true); });
 // Lembar .kbfit berdiri di atas keyboard: tingginya mengikuti bagian layar yang benar-benar terlihat.
@@ -5038,7 +5040,7 @@ document.addEventListener('click', e => {
   if (swBlock) { e.preventDefault(); return; }
   const b = e.target.closest('button, .pie path'); if (!b) return;
   // Irisan pie memisahkan diri dulu, baru lembarnya naik.
-  if (b.matches('.pie path') && !pcGo && !calm()) { const k = b.dataset.k; pcSync(k); setTimeout(() => { const p = [...document.querySelectorAll('#view .pie path')].find(x => x.dataset.k === k); if (!p) return; pcGo = true; try { p.dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { pcGo = false; } }, 220); return; }
+  if (b.matches('.pie path') && !pcGo && !calm()) { const k = b.dataset.k; pcSync(k); setTimeout(() => { const p = [...document.querySelectorAll('#view .pie path')].find(x => x.dataset.k === k); if (!p) return; pcGo = true; try { p.dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { pcGo = false; } }, 320); return; }
   if (b.hasAttribute('data-close')) return closeSheet();
   // Tombol di halaman Catat (tagihan, jenis lain) bekerja dengan data aplikasi, bukan data Catat.
   if (qOv && !apQ && b.closest('#qDue, #qMore')) apStart();
