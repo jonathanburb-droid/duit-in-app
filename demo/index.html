@@ -5,6 +5,7 @@
 <script>
 for (const k of ['localStorage', 'sessionStorage']) { const m = new Map(), api = { getItem: x => m.has(String(x)) ? m.get(String(x)) : null, setItem: (x, v) => { m.set(String(x), String(v)); }, removeItem: x => { m.delete(String(x)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null };
   Object.defineProperty(window, k, { configurable: true, value: new Proxy(api, { get: (t, p) => p === 'length' ? m.size : t[p], ownKeys: () => [...m.keys()], getOwnPropertyDescriptor: (t, p) => m.has(p) ? { configurable: true, enumerable: true, value: m.get(p) } : undefined }) }); }
+localStorage.setItem('duit-skin', 'buku'); localStorage.setItem('duit-warna', '{"buku":"hijau"}');
 </script>
 <meta charset="utf-8"><title>Duit In Demo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -869,15 +870,15 @@ putSkin();
   .warna { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 14px; } .warna button { display: grid; justify-items: center; gap: 6px; min-height: 64px; padding: 6px 0; border: 0; background: none; color: var(--ink); font-size: 12px; font-weight: 600; }
   .warna i { width: 34px; height: 34px; border-radius: 50%; background: var(--w); border: 1px solid var(--line); } .warna i { display: grid; place-items: center; font: 800 16px/1 sans-serif; color: var(--on); } .warna button[aria-pressed="true"] { font-weight: 800; } .warna button[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--ink); } .warna button[aria-pressed="true"] i::before { content: "\2713"; }
 #dm[hidden], #dmt[hidden] { display: none; }
-#dm { position: fixed; inset: 0; z-index: 90; overflow: auto; display: grid; place-items: center; padding: 24px 20px; background: #EEF0FA; color: #1C1E2B; }
-.dmc { width: 100%; max-width: 360px; text-align: center; } .dmc img { border-radius: 20px; } .dmc h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin: 14px 0 6px; } .dmc p { font-size: 15px; line-height: 1.55; color: #565A70; margin: 0; }
-.dmc .dml { margin: 28px 0 10px; font-weight: 700; color: #1C1E2B; } .dmw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dmw button { display: grid; justify-items: center; gap: 10px; padding: 18px 10px; border: 1px solid #D9DCEC; border-radius: 18px; background: #fff; color: #1C1E2B; font: 700 16px "Plus Jakarta Sans", system-ui, sans-serif; } .dmw button:active { background: #F3F4FC; } .dmw button:disabled { opacity: .6; }
+#dm { position: fixed; inset: 0; z-index: 90; overflow: auto; display: grid; place-items: center; padding: 24px 20px; background: var(--bg); color: var(--ink); }
+.dmc { width: 100%; max-width: 360px; text-align: center; } .dmc img { border-radius: 20px; } .dmc h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin: 14px 0 6px; } .dmc p { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0; }
+.dmc .dml { margin: 28px 0 10px; font-weight: 700; color: var(--ink); } .dmw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dmw button { display: grid; justify-items: center; gap: 10px; padding: 18px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); font: 700 16px "Plus Jakarta Sans", system-ui, sans-serif; } .dmw button:active { opacity: .8; } .dmw button:disabled { opacity: .6; }
 .dmw i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #3E5BD8; color: #fff; font: 800 20px "Plus Jakarta Sans", system-ui, sans-serif; } .dmw button + button i { background: #C73A7E; } .dmc .dms { margin-top: 22px; font-size: 13px; }
-#dmt { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(130px + env(safe-area-inset-bottom)); max-width: 456px; margin: 0 auto; padding: 14px 16px 10px; border-radius: 18px; background: #1C1E2B; color: #fff; box-shadow: 0 14px 40px rgba(20,22,32,.35); animation: up .35s both; }
-body.dmtop #dmt { bottom: auto; top: calc(12px + env(safe-area-inset-top)); } #dmt b { font-size: 16px; } #dmt p { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; color: #D6D8E6; } #dmt div { display: flex; align-items: center; gap: 6px; } #dmt span { flex: 1; font-size: 13px; color: #A9ADC2; }
-#dmt button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: #D6D8E6; font: 700 14px "Plus Jakarta Sans", system-ui, sans-serif; } #dmt .dmn { background: #fff; color: #1C1E2B; }
+#dmt { position: fixed; z-index: 80; left: 12px; right: 12px; bottom: calc(130px + env(safe-area-inset-bottom)); max-width: 456px; margin: 0 auto; padding: 14px 16px 10px; border-radius: 18px; background: var(--hero); color: #fff; box-shadow: 0 14px 40px rgba(20,22,32,.35); animation: up .35s both; }
+body.dmtop #dmt { bottom: auto; top: calc(12px + env(safe-area-inset-top)); } #dmt b { font-size: 16px; } #dmt p { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; color: color-mix(in srgb, var(--hero) 20%, #fff); } #dmt div { display: flex; align-items: center; gap: 6px; } #dmt span { flex: 1; font-size: 13px; color: color-mix(in srgb, var(--hero) 35%, #fff); }
+#dmt button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: color-mix(in srgb, var(--hero) 20%, #fff); font: 700 14px "Plus Jakarta Sans", system-ui, sans-serif; } #dmt .dmn { background: #fff; color: #1C1E2B; }
 #app #lockTop.icon-btn { display: grid; padding: 0; font: 800 11px "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.02em; color: var(--ink); } @media (max-width: 350px) { #app #eyeTop { display: none; } }
-.note.demo, #qLock { display: none !important; }
+.note.demo, #qLock, #lock { display: none !important; }
 </style>
 </head>
 <body>
