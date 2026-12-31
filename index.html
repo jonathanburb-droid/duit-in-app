@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'cc43c945';
+window.BOOT_V = '06db5aac';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -599,6 +599,7 @@ putSkin();
   #app header { min-height: 46px; margin-bottom: 10px; } #app header .head-r { margin-left: auto; } #app header .brand[hidden], .mrow[hidden] { display: none; }
   #app .mrow { margin-top: -56px; pointer-events: none; } #app .mrow .month { pointer-events: auto; }
   @media (max-width: 419px) { .month button { width: 38px; } .month #mLabel { min-width: 84px; } }
+  #tp-s > .card:first-child { margin-top: 14px; }
   @media (max-width: 380px) { .qmore button { font-size: 11px; } .month button { width: 36px; } .month #mLabel { min-width: 76px; } .whoseg button { font-size: 13px; } }
   .tktip .link { position: relative; min-height: 0; padding: 4px; color: inherit; text-decoration: underline; text-underline-offset: 3px; } .tktip .link::after { content: ""; position: absolute; inset: -9px -8px; }
   @media (max-width: 350px) { .ambar { gap: 6px; } .ambar button { padding: 0 10px; font-size: 13px; white-space: nowrap; } }
@@ -615,9 +616,13 @@ putSkin();
   .qopen { display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); margin-top: 18px; }
 
   /* Dua pengguna: pilihan Semua/Suami/Istri dan inisial pencatat di ikon transaksi. */
-  .whoseg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 12px 0 0; border-radius: 16px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid var(--glass-edge); }
+  .whoseg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; margin: 12px 0 0; border-radius: 16px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border: 1px solid var(--glass-edge); }
   .whoseg button { min-height: 44px; border: 0; background: none; border-radius: 12px; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background .25s, color .25s; }
-  .whoseg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(70,70,140,.12); }
+  .whoseg button[aria-pressed="true"] { color: var(--ink); } .whoseg button { position: relative; z-index: 1; } .whoseg.fit { grid-auto-columns: auto; }
+  /* Penanda chip aktif: ikut jari saat halaman digeser, lalu meluncur ke tempatnya. */
+  .whoseg .pill { position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(70,70,140,.12); }
+  #view { position: relative; touch-action: pan-y pinch-zoom; } #view .pgn { position: absolute; left: 0; right: 0; } #view.pg { user-select: none; -webkit-user-select: none; } #view.pg > :not(.whoseg) { will-change: transform; }
+  #view.pgs > :not(.whoseg), #view.pgs .whoseg .pill { transition: transform .4s cubic-bezier(.22,.8,.2,1), width .4s cubic-bezier(.22,.8,.2,1); }
   .emo { position: relative; }
   .av { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 10px/1 "Plus Jakarta Sans", sans-serif; font-style: normal; color: #fff; border: 2px solid #fff; }
   .av.suami, .whoseg .av.suami { background: #3E5BD8; } .av.istri, .whoseg .av.istri { background: #D9468A; }
@@ -662,7 +667,7 @@ putSkin();
   :root[data-theme="dark"] .week .num { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); box-shadow: none; }
   :root[data-theme="dark"] .week [aria-pressed="true"] .num { background: var(--accent); border-color: transparent; box-shadow: 0 10px 22px rgba(210,62,31,.4); }
   :root[data-theme="dark"] .week .today:not([aria-pressed="true"]) .num { box-shadow: inset 0 0 0 2px var(--accent); }
-  :root[data-theme="dark"] .whoseg button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
+  :root[data-theme="dark"] .whoseg button[aria-pressed="true"] { color: #fff; } :root[data-theme="dark"] .whoseg .pill { background: rgba(255,255,255,.14); box-shadow: none; }
   :root[data-theme="dark"] .sheet { background: #1A1D30; }
   :root[data-theme="dark"] :is(.field input, .seg, .qin, .qchips button, .chips button) { background: rgba(255,255,255,.06); }
   :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: rgba(255,255,255,.14); }
@@ -747,22 +752,6 @@ putSkin();
   .sheetx { position: sticky; top: 0; height: 0; z-index: 5; }
   .sheetx button { position: absolute; right: -4px; top: -6px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
   .sheet > .eb, .sheet > h3 { padding-right: 48px; }
-  .htabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 22px -16px -6px; padding: 8px 16px 20px; position: sticky; top: calc(54px + env(safe-area-inset-top)); z-index: 6; }
-  .htabs.stuck button { box-shadow: 0 6px 18px rgba(28,30,43,.16); }
-  .htabs.stuck .tbpill { box-shadow: 0 0 0 1.5px rgba(255,255,255,.85), 0 6px 18px rgba(28,30,43,.3); } :root[data-theme="dark"] .htabs.stuck .tbpill { box-shadow: 0 0 0 1.5px rgba(20,23,42,.6), 0 6px 18px rgba(0,0,0,.4); }
-  :root[data-theme="dark"] .htabs.stuck button:not([aria-pressed="true"]) { background: #2A2F4D; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
-  .htabs.tight { margin-top: 4px; }
-  .htabs::-webkit-scrollbar { display: none; }
-  .htabs.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-  .htabs button { flex: none; white-space: nowrap; border-radius: 999px; position: relative; z-index: 1; transition: color .3s var(--ease), transform .15s var(--ease), box-shadow .25s; }
-  .htabs .tbpill { position: absolute; left: 0; top: 8px; bottom: 20px; width: 0; border-radius: 999px; background: var(--ink); opacity: 0; pointer-events: none;
-    transition: transform .38s var(--ease), width .38s var(--ease), box-shadow .25s; box-shadow: 0 6px 16px rgba(28,30,43,.18); }
-  .htabs .tbpill.on { opacity: 1; }
-  .htabs:has(.tbpill.on) button[aria-pressed="true"], :root[data-theme="dark"] .htabs:has(.tbpill.on) button[aria-pressed="true"] { background: transparent; border-color: transparent; }
-  :root[data-theme="dark"] .htabs .tbpill { background: #ECEEF8; }
-  .hpane.in-r { animation: tbin .34s var(--ease) both; --tx: 32px; } .hpane.in-l { animation: tbin .34s var(--ease) both; --tx: -32px; }
-  .hpane:is(.in-l, .in-r) :is(.meter i, .bbar i, .bar i, .abar i, .proj .pb i) { animation: grow .5s var(--ease) .1s both; }
-  @keyframes tbin { from { opacity: 0; transform: translateX(var(--tx)); } }
   .wkc .crow b { font-size: 22px; }
   button.dtx { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; padding-left: 0; padding-right: 0; cursor: pointer; }
   button.dtx:active { opacity: .6; }
@@ -798,13 +787,6 @@ putSkin();
   .wktx { padding: 10px 0; border-top: 1px solid var(--line); } .wktx:first-child { border-top: 0; } .wktx .grow span { display: block; font-size: 13px; color: var(--muted); }
   .wkv { text-align: right; font-weight: 700; font-size: 14px; } .wkv small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
   .txwrap { position: relative; }
-  .txwrap[data-sw="del"], .txwrap[data-sw="edit"] { border-radius: 14px; overflow: hidden; }
-  .txwrap[data-sw="del"] { background: rgba(200,60,40,.14); } .txwrap[data-sw="edit"] { background: rgba(70,110,230,.14); }
-  .txwrap.swgo[data-sw="del"] { background: rgba(200,60,40,.3); } .txwrap.swgo[data-sw="edit"] { background: rgba(70,110,230,.3); }
-  .txwrap[data-sw="del"]::before, .txwrap[data-sw="edit"]::before { position: absolute; top: 50%; transform: translateY(-50%); font-weight: 700; font-size: 14px; }
-  .txwrap[data-sw="del"]::before { content: '🗑️ Hapus'; right: 14px; color: var(--bad); } .txwrap[data-sw="edit"]::before { content: '✏️ Ubah'; left: 14px; }
-  .txrow { touch-action: pan-y; position: relative; z-index: 1; }
-  .txwrap[data-sw="del"] .txrow, .txwrap[data-sw="edit"] .txrow { background: var(--card); }
   .tfsum .link { margin-left: 4px; }
   .rekrow .chev { color: var(--muted); font-size: 22px; line-height: 1; }
   .plab { font-size: 13px; font-weight: 700; color: var(--muted); margin: 18px 0 8px; letter-spacing: .02em; }
@@ -887,7 +869,6 @@ putSkin();
   @media (max-width: 360px) {
     body.qsh #quick { --s2x: 12px; }
     .wrap { padding-left: 12px; padding-right: 12px; }
-    .htabs { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
     .bsort { gap: 4px; } .bsort button { font-size: 12px; padding: 0 6px; }
     .trio dd { font-size: 14px; }
     .stat .v { font-size: 18px; }
@@ -915,7 +896,7 @@ putSkin();
   html:root[data-skin] .sheet, html:root[data-skin] .sheet.kbfit, html:root[data-skin] .backdrop .sheet.two { background: var(--sheet); border-color: transparent; } html:root[data-skin] .backdrop .sheet.two { box-shadow: 0 80px 0 var(--sheet); }
   html:root[data-skin] :is(.field input, .field textarea, .field select, .qin, .bkrow input, .bkrow select, .tmrow input, .cicn, #pin) { background: var(--card); border-color: var(--edge); color: var(--ink); }
   html:root[data-skin] :is(.chips button, .qchips button, .qcgrid button, .bsort button) { background: var(--card); border-color: var(--line); color: var(--ink); }
-  html:root[data-skin] :is(.chips, .qchips, .bsort, .tkf) button[aria-pressed="true"], html:root[data-skin] :is(.btn.small, .btn.primary, #nav .add, .pinpad .go, #upd .btn, .tfbtn.on, .qcgrid button[aria-pressed="true"], .htabs .tbpill) { background: var(--c); border-color: var(--c); color: var(--on); box-shadow: none; }
+  html:root[data-skin] :is(.chips, .qchips, .bsort, .tkf) button[aria-pressed="true"], html:root[data-skin] :is(.btn.small, .btn.primary, #nav .add, .pinpad .go, #upd .btn, .tfbtn.on, .qcgrid button[aria-pressed="true"]) { background: var(--c); border-color: var(--c); color: var(--on); box-shadow: none; }
   html:root[data-skin] #tp-s .crow .btn.small, html:root[data-skin] .chips button.cmore { background: none; border-color: transparent; color: var(--c); }
   html:root[data-skin] .seg { background: var(--soft); } html:root[data-skin] .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--edge); }
   /* Hijau: tautan memakai warna tulisan supaya tidak terbaca sebagai pemasukan. */
@@ -926,14 +907,13 @@ putSkin();
   html:root[data-skin] .goal { color: var(--ink); } html:root[data-skin] .goal .bar { background: var(--line); } html:root[data-skin] .goal .bar i { background: var(--c); }
   html:root[data-skin] .note, html:root[data-skin] :is(.note.warn, .note.demo) { background: var(--card); } html:root[data-skin] .note span, html:root[data-skin] :is(.note.warn, .note.demo) span { color: var(--muted); } html:root[data-skin] .note.warn { border-left: 4px solid var(--bad); }
   html:root[data-skin] nav button[aria-current="page"]:not(.add) { background: var(--soft); color: var(--ink); } html:root[data-skin] #nav .add[aria-current="page"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); }
-  html:root[data-skin] .whoseg button[aria-pressed="true"] { background: var(--c); color: var(--on); box-shadow: none; }
+  html:root[data-skin] .whoseg button[aria-pressed="true"] { color: var(--on); } html:root[data-skin] .whoseg .pill { background: var(--c); box-shadow: none; }
   html:root[data-skin] :is(#toast:not(.bad), #upd, #saving) { background: var(--ink); color: var(--bg); border: 0; box-shadow: none; } html:root[data-skin] .ccard { box-shadow: none; }
   html:root[data-skin] .bubble { background: var(--card); color: var(--ink); box-shadow: none; }
   html:root[data-skin] { --edge: color-mix(in srgb, var(--ink) 48%, var(--card)); --barc: var(--c); } html:root[data-skin]:is([data-warna="marun"], [data-warna="hijau"]) { --barc: color-mix(in srgb, var(--ink) 72%, var(--card)); }
   html:root[data-skin] .tktip:not(.idle) { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--edge); }
   html:root[data-skin] { --d0: var(--c); --d1: color-mix(in srgb, var(--c) 18%, #8A8A8A); --d2: color-mix(in srgb, var(--c) 40%, var(--card)); --d3: color-mix(in srgb, var(--c) 70%, var(--card)); }
   html:root[data-skin] .chip { background: var(--soft); color: var(--ink); } html:root[data-skin] :is(.tkgrid div, .sheetx button) { background: var(--soft); box-shadow: none; } html:root[data-skin] .sheetx button { border-color: transparent; }
-  html:root[data-skin] .htabs.stuck :is(button, .tbpill) { box-shadow: 0 0 0 3px var(--bg); } html:root[data-skin] .htabs .tbpill { box-shadow: none; } html:root[data-skin] .htabs.stuck button:not([aria-pressed="true"]) { background: var(--card); }
   /* Tumpukan kartu: kartu di belakang cukup terlihat tepinya, lurus. */
   html:root[data-skin] .deck .k1 { transform: translateY(-8px) scale(.96); } html:root[data-skin] .deck .k2 { transform: translateY(-16px) scale(.92); }
   /* Minimalis: tanpa kotak, dipisah garis tipis dan ruang kosong; tulisan ikut warna tema, maskot disembunyikan. */
@@ -945,13 +925,16 @@ putSkin();
   html:root[data-skin="min"] #view :is(.card, .empty):not(.deck *) { padding-left: 0; padding-right: 0; border-width: 0; border-radius: 0; }
   html:root[data-skin="min"] :is(.month, .icon-btn) { border-color: transparent; } html:root[data-skin="min"] .month button { background: none; }
   html:root[data-skin="min"] body.mini :is(.month, .icon-btn) { border-color: var(--line); }
-  html:root[data-skin="min"] .whoseg { padding: 0; border-width: 0 0 1px; border-radius: 0; } html:root[data-skin="min"] .whoseg button { border-radius: 0; } html:root[data-skin="min"] .whoseg button[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--c); }
+  html:root[data-skin="min"] .whoseg { padding: 0; border-width: 0 0 1px; border-radius: 0; } html:root[data-skin="min"] .whoseg button[aria-pressed="true"] { color: var(--ink); } html:root[data-skin="min"] .whoseg .pill { top: auto; bottom: 0; height: 2px; min-height: 0; padding: 0; border: 0; border-radius: 0; }
+  /* Saat digeser penanda melewati dua tulisan sekaligus: warnanya dilembutkan supaya keduanya terbaca. */
+  html:root[data-skin="buku"] .whoseg .pill { transition: background .2s; } html:root[data-skin="buku"] #view.pg:not(.pgs) .whoseg .pill { background: color-mix(in srgb, var(--c) 24%, var(--card)); } html:root[data-skin="buku"] #view.pg:not(.pgs) .whoseg button { color: var(--ink); }
+  html:root[data-skin="buku"] #view.pgs .whoseg .pill { transition: transform .4s cubic-bezier(.22,.8,.2,1), width .4s cubic-bezier(.22,.8,.2,1), background .25s; }
   html:root[data-skin="min"] :is(.tfsearch, .tfbtn:not(.on)) { background: var(--soft); border-color: transparent; }
   html:root[data-skin="min"] nav { padding: 0; } html:root[data-skin="min"] nav .bar-in { max-width: none; border-width: 1px 0 0; border-radius: 0; padding: 6px max(12px, calc(50vw - 228px)) calc(8px + var(--lift) + env(safe-area-inset-bottom)); } html:root[data-skin="min"] body.mini nav .bar-in { transform: none; }
   html:root[data-skin="min"] nav button[aria-current="page"]:not(.add) { background: none; font-weight: 800; }
   /* Buku Besar: kertas akuntansi berwarna, garis margin ganda, sudut siku, angka sejajar. */
-  html:root[data-skin="buku"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .hero, .goal, .cbill) { border-radius: 6px; } html:root[data-skin="buku"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .qin, .field input, .whoseg button, nav button, .emo, .bday, .tkf button, .qmore button, .pinpad button) { border-radius: 4px; }
-  html:root[data-skin="buku"] :is(.tkgrid div, .sheetx button, #pin, .filebox, .htabs button, .htabs .tbpill, .stat .ic, .qrow, .dl, .chip, .av, .goal.dcard, .dcard:not(.ccard), .tksum, .qci, .month button, .tktip, .field textarea, .field select, .pinpad button, #toast, #upd) { border-radius: 4px; }
+  html:root[data-skin="buku"] :is(.card, .stat, .month, .icon-btn, .note, .empty, nav .bar-in, .whoseg, .tfsearch, .tfbtn, .hero, .goal, .cbill) { border-radius: 6px; } html:root[data-skin="buku"] :is(.btn, .seg, .seg button, .chips button, .qchips button, .qcgrid button, .qin, .field input, .whoseg button, .whoseg .pill, nav button, .emo, .bday, .tkf button, .qmore button, .pinpad button) { border-radius: 4px; }
+  html:root[data-skin="buku"] :is(.tkgrid div, .sheetx button, #pin, .filebox, .stat .ic, .qrow, .dl, .chip, .av, .goal.dcard, .dcard:not(.ccard), .tksum, .qci, .month button, .tktip, .field textarea, .field select, .pinpad button, #toast, #upd) { border-radius: 4px; }
   html:root[data-skin="buku"] :is(.sheet, .backdrop .sheet.two), html:root[data-skin="buku"] body.qsh #quick { border-radius: 10px 10px 0 0; }
   html:root[data-skin="buku"] .hero { background: var(--hero); border-color: transparent; color: #fff; } html:root[data-skin="buku"][data-theme="dark"] .hero { border-color: var(--line); } html:root[data-skin="buku"] .hero :is(p, .sub, .lbl) { color: color-mix(in srgb, var(--hero) 25%, #fff); } html:root[data-skin="buku"] .hero p b { color: #fff; } html:root[data-skin="buku"] .hero b.lowr { color: #FFC2B5; }
   html:root[data-skin="buku"] :is(.meter, .meter i, .gbar, .gbar i, .bar, .bar i) { border-radius: 0; } html:root[data-skin="buku"] .meter { background: rgba(0,0,0,.35); } html:root[data-skin="buku"] .meter i { background: color-mix(in srgb, var(--c) 35%, #fff); } html:root[data-skin="buku"] .meter.over i { background: #FF9C86; }
@@ -1477,7 +1460,7 @@ let fWho = 'all';
 const txs = () => fWho === 'all' ? D.tx : D.tx.filter(t => (t.oleh || 'suami') === fWho);
 const nameOf = w => (D.names || {})[w] || (w === 'istri' ? 'Istri' : 'Suami');
 const av = t => D.names ? `<i class="av ${t.oleh || 'suami'}">${esc(nameOf(t.oleh || 'suami').charAt(0))}</i>` : '';
-const whoSeg = () => `<div class="whoseg" role="group" aria-label="Tampilkan">${['all', 'suami', 'istri'].map(w => `<button data-who="${w}" aria-pressed="${!tkMode && fWho === w}">${w === 'all' ? 'Semua' : esc(nameOf(w))}</button>`).join('')}<button data-tkm="1" aria-pressed="${tkMode}">Toko</button></div>`;
+const whoSeg = () => `<div class="whoseg" role="group" aria-label="Tampilkan"><i class="pill" aria-hidden="true"></i>${['all', 'suami', 'istri'].map(w => `<button data-who="${w}" aria-pressed="${!tkMode && fWho === w}">${w === 'all' ? 'Semua' : esc(nameOf(w))}</button>`).join('')}<button data-tkm="1" aria-pressed="${tkMode}">Toko</button></div>`;
 function stats(m) {
   const tx = txs().filter(t => inP(t.date, m));
   // Reimburse kantor tidak dihitung pengeluaran pribadi (tetap masuk tagihan kartu).
@@ -1730,8 +1713,10 @@ function navMark() {
   const on = qOv ? 'add' : isTk(view) ? PAIR[view] : view;
   document.querySelectorAll('#nav button').forEach(b => { if ((b.dataset.v || b.dataset.act) === on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
+const pageHtml = () => ({ home: vHome, tx: vTx, ttx: vTtx, alloc: vAssets, month: vMonth, toko: vToko })[view]();
 function render() {
   if (qOv) return; // halaman Catat sedang terbuka; digambar saat ditutup
+  { const p = pgClean(); if (p && p.k) pgPick(p.k); } // data baru datang di tengah geseran
   // Toko kue memakai bulan kalender, bagian lain memakai periode laporan: label bulan disesuaikan saat pindah halaman.
   if (D && PD() > 1 && lastV !== view && lastV !== null) { if (isTk(view) && !isTk(lastV) && cur === thisMonth()) cur = calMonth(); else if (!isTk(view) && isTk(lastV) && cur === calMonth()) cur = thisMonth(); }
   if (yr && view !== 'home' && view !== 'toko') yOut();
@@ -1747,8 +1732,7 @@ function render() {
   // Daftar tagihan dari lonceng ikut berubah begitu tagihannya dibayar.
   if (sheetSelf && sheetSelf.k === 'bdue' && sheetOn() && !sheetPend && !upGoing) queueMicrotask(() => { if (sheetSelf && sheetSelf.k === 'bdue' && sheetOn() && !sheetPend) sheetRe(); });
   const v = $('view');
-  v.querySelectorAll('.htabs[id^="tb-"]').forEach(c => { TBX[c.id.slice(3)] = c.scrollLeft; });
-  v.innerHTML = ({ home: vHome, tx: vTx, ttx: vTtx, alloc: vAssets, month: vMonth, toko: vToko })[view](); pcSync();
+  v.innerHTML = pageHtml(); pcSync(); pgPut();
   const homeIn = performance.now() - homeT0 < 700;
   v.classList.toggle('anim', animIn && !homeIn);
   if (homeIn) playHome(v);
@@ -1758,7 +1742,7 @@ function render() {
   if (animIn || animCount) countUp(v);
   animIn = animCount = false;
   if (yr) yLoad(); else loadOlder(addM(cur, -5));
-  bindDeck('deck', 'goals'); bindDeck('cdeck', 'cards'); ['rek', 'pj'].forEach(dk => bindDeck(dk + 'Deck', dk)); tint(); tabsAfter();
+  bindDeck('deck', 'goals'); bindDeck('cdeck', 'cards'); ['rek', 'pj'].forEach(dk => bindDeck(dk + 'Deck', dk)); tint();
   v.querySelectorAll('.bsort [aria-pressed="true"]').forEach(a => { const c = a.parentNode; if (a.offsetLeft + a.offsetWidth > c.clientWidth) c.scrollLeft = a.offsetLeft + a.offsetWidth - c.clientWidth + 8; });
 }
 
@@ -1900,75 +1884,103 @@ function pcHead(a, lim, was, m) {
     <div class="pcf"><span>${!lim ? '' : (a > lim ? `<b class="late">Lewat ${short(a - lim)}</b>` : `Sisa <b>${short(lim - a)}</b>`) + ' · ' + Math.round(a / lim * 100) + '%'}</span><span>${was ? pcDelta(a, was) + ` vs ${prevLbl(m)} <b>${short(was)}</b>` : 'Belum ada di ' + prevLbl(m)}</span></div>`;
 }
 
-// Chip kelompok (Setting, Aset): penanda meluncur ke chip baru, isi bergeser sesuai arah, deretan chip menempel
-// di atas saat digulir, geser kiri/kanan di isi untuk pindah chip. Pilihan chip diingat di HP ini.
+// Chip kelompok (Setting, Aset): bentuk dan geserannya sama dengan chip Semua/Suami/Istri/Toko. Pilihan diingat di HP ini.
 const TB = { s: { cur: 'uang', key: 'duit-stab', on: [] }, a: { cur: 'kaya', key: 'duit-atab', on: [] } };
 for (const g in TB) try { TB[g].cur = localStorage.getItem(TB[g].key) || TB[g].cur; } catch (e) {}
-let tbDir = '', tbPill = null;
-const TBX = {};
 function chipTabs(g, tabs, panes, label, cls) {
   const t = TB[g], has = tabs.filter(([k]) => panes[k] && panes[k].trim());
   if (!has.length) return '';
   if (!has.some(([k]) => k === t.cur)) t.cur = has[0][0];
   t.on = has.map(x => x[0]);
-  return `<div class="chips htabs${cls ? ' ' + cls : ''}" id="tb-${g}" role="tablist" aria-label="${label}"><i class="tbpill" aria-hidden="true"></i>${has.map(([k, l]) => `<button type="button" role="tab" data-tab="${g}:${k}" aria-selected="${k === t.cur}" aria-pressed="${k === t.cur}">${l}</button>`).join('')}</div>
-    <div class="hpane${tbDir ? ' in-' + tbDir : ''}" role="tabpanel" id="tp-${g}">${panes[t.cur]}</div>`;
+  return `<div class="whoseg${cls ? ' ' + cls : ''}" id="tb-${g}" role="tablist" aria-label="${label}"><i class="pill" aria-hidden="true"></i>${has.map(([k, l]) => `<button type="button" role="tab" data-tab="${g}:${k}" aria-selected="${k === t.cur}" aria-pressed="${k === t.cur}">${l}</button>`).join('')}</div>
+    <div class="hpane" role="tabpanel" id="tp-${g}">${panes[t.cur]}</div>`;
 }
-function setTab(g, k) {
-  const t = TB[g], c = $('tb-' + g), p = c && c.querySelector('.tbpill'), cur = c && c.querySelector('[aria-pressed="true"]');
-  if (k === t.cur || !t.on.includes(k)) return;
-  tbDir = t.on.indexOf(k) > t.on.indexOf(t.cur) ? 'r' : 'l';
-  // Posisi awal penanda = chip aktif lama (offsetLeft penanda sendiri selalu 0 karena digeser lewat transform).
-  tbPill = p && cur && p.classList.contains('on') ? { g, l: cur.offsetLeft, w: cur.offsetWidth } : null;
-  t.cur = k; try { localStorage.setItem(t.key, k); } catch (e) {}
-  render(); buzz();
-  // Deretan chip menempel di atas: isi baru dimulai tepat di bawahnya, bukan di tengah isi lama.
-  const n = $('tb-' + g), pane = $('tp-' + g); if (!n || !pane) return;
-  const gap = pane.getBoundingClientRect().top - n.getBoundingClientRect().bottom;
-  if (n.getBoundingClientRect().top <= parseFloat(getComputedStyle(n).top) + 1 && gap < 0) window.scrollTo(0, window.scrollY + gap);
+// Geser halaman untuk pindah chip: isi ikut jari, isi chip sebelahnya sudah tampil di samping, penanda chip ikut bergerak.
+// Ketuk chip memakai gerak yang sama. Tidak berlaku di atas tumpukan kartu, grafik garis, kolom isian, dan deretan yang bisa digulir.
+const PGW = ['all', 'suami', 'istri', 'tk'];
+const pgG = () => view === 'alloc' ? 'a' : view === 'month' ? 's' : 'w', pgOn = () => { const g = pgG(); return g === 'w' ? PGW : TB[g].on; }, pgCur = () => { const g = pgG(); return g === 'w' ? (tkMode ? 'tk' : fWho) : TB[g].cur; };
+function pgSet(k) { const g = pgG(); if (g !== 'w') { TB[g].cur = k; return; } if (k !== 'tk') fWho = k; tkMode = k === 'tk'; view = forMode(view); TF.q = ''; }
+let pg = null, pgT = 0;
+// Penanda di posisi i (boleh pecahan, di antara dua chip).
+function pgPill(i) {
+  const c = document.querySelector('#view > .whoseg'), p = c && c.querySelector('.pill'); if (!p) return;
+  const b = [...c.querySelectorAll('button')], n = b.length - 1, a = b[Math.max(0, Math.min(n, Math.floor(i)))], z = b[Math.max(0, Math.min(n, Math.ceil(i)))], f = i - Math.floor(i), mix = (x, y) => x + (y - x) * f;
+  p.style.width = mix(a.offsetWidth, z.offsetWidth) + 'px'; p.style.transform = `translateX(${mix(a.offsetLeft, z.offsetLeft)}px)`;
+  b.forEach((x, j) => { const on = j === Math.round(i); x.setAttribute('aria-pressed', on); if (x.hasAttribute('aria-selected')) x.setAttribute('aria-selected', on); });
 }
-// Dipanggil tiap render: posisi gulir deretan chip dipertahankan, chip aktif digeser masuk layar, penanda meluncur.
-function tabsAfter() {
-  const red = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.htabs[id^="tb-"]').forEach(c => {
-    const g = c.id.slice(3), a = c.querySelector('[aria-pressed="true"]'), p = c.querySelector('.tbpill');
-    if (TBX[g] != null) c.scrollLeft = TBX[g];
-    const more = () => c.classList.toggle('more', c.scrollWidth - c.clientWidth - c.scrollLeft > 6);
-    c.onscroll = () => { TBX[g] = c.scrollLeft; more(); }; more();
-    if (!a || !p) return;
-    const put = () => { p.style.transform = `translateX(${a.offsetLeft}px)`; p.style.width = a.offsetWidth + 'px'; };
-    if (tbPill && tbPill.g === g && !red) {
-      p.style.transition = 'none'; p.style.transform = `translateX(${tbPill.l}px)`; p.style.width = tbPill.w + 'px';
-      void p.offsetWidth; p.style.transition = ''; put();
-    } else { p.style.transition = 'none'; put(); p.classList.add('on'); void p.offsetWidth; p.style.transition = ''; }
-    p.classList.add('on');
-    const L = a.offsetLeft - 16, R = a.offsetLeft + a.offsetWidth + 16 - c.clientWidth;
-    if (c.scrollLeft > L || c.scrollLeft < R) c.scrollTo({ left: Math.max(0, a.offsetLeft - (c.clientWidth - a.offsetWidth) / 2), behavior: tbPill && !red ? 'smooth' : 'auto' });
-    if (tbDir) { const pane = $('tp-' + g); if (pane) countUp(pane); }
-  });
-  tbDir = ''; tbPill = null; tbStuck();
+const pgPut = () => pgPill(Math.max(0, pgOn().indexOf(pgCur())));
+function pgBegin() {
+  const v = $('view'), seg = v.querySelector(':scope > .whoseg'); if (!seg) return null;
+  v.classList.remove('anim'); v.classList.add('pg'); if (fxLite) v.classList.add('noglass');
+  const on = pgOn(), top = seg.getBoundingClientRect().bottom, head = document.querySelector('.mrow').getBoundingClientRect().bottom;
+  // Halaman sedang tergulir: isi baru dimulai tepat di bawah baris atas, bukan di tengah.
+  return pg = { v, on, i: on.indexOf(pgCur()), W: innerWidth, els: [...v.children].filter(x => x !== seg), nb: {}, top: seg.offsetTop + seg.offsetHeight, sh: Math.max(0, Math.round(head - top)), x: 0 };
 }
-// Saat deretan chip menempel di atas, tiap chip diberi bayangan supaya tetap terbaca di atas isi yang lewat.
-const tbStuck = () => document.querySelectorAll('.htabs[id^="tb-"]').forEach(c => c.classList.toggle('stuck', c.getBoundingClientRect().top <= parseFloat(getComputedStyle(c).top) + 1));
-window.addEventListener('scroll', tbStuck, { passive: true });
-// Geser isi ke kiri/kanan untuk pindah chip. Tidak berlaku di atas tumpukan kartu atau elemen yang bisa digulir menyamping.
-let tbT = null;
-document.addEventListener('touchstart', e => {
-  const p = e.target.closest && e.target.closest('.hpane[id^="tp-"]'); tbT = null;
-  if (!p || e.touches.length > 1) return;
-  for (let el = e.target; el && el !== p; el = el.parentElement) {
-    if (el.matches('.deck, input, textarea, select, [data-noswipe]')) return;
-    if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return;
-  }
-  tbT = { g: p.id.slice(3), x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
-}, { passive: true });
-document.addEventListener('touchend', e => {
-  if (!tbT) return;
-  const s = tbT, c = e.changedTouches[0], dx = c.clientX - s.x, dy = c.clientY - s.y; tbT = null;
-  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - s.t > 700) return;
-  const t = TB[s.g], i = t.on.indexOf(t.cur) + (dx < 0 ? 1 : -1);
-  if (i >= 0 && i < t.on.length) setTab(s.g, t.on[i]);
-}, { passive: true });
+// Isi chip lain digambar dengan pilihan itu, lalu semua pilihan dikembalikan.
+function pgSide(d, k) {
+  const q = pg.nb[d]; if (q || !k) return q;
+  const old = [fWho, tkMode, view, TF.q, cur], g = pgG(), tc = g !== 'w' && TB[g].cur; let html = '';
+  try {
+    pgSet(k); if (PD() > 1 && view !== old[2]) { if (isTk(view) && cur === thisMonth()) cur = calMonth(); else if (!isTk(view) && cur === calMonth()) cur = thisMonth(); }
+    html = pageHtml();
+  } finally { [fWho, tkMode, view, TF.q, cur] = old; if (g !== 'w') TB[g].cur = tc; }
+  const el = document.createElement('div'); el.className = 'pgn'; el.setAttribute('aria-hidden', 'true'); el.inert = true; el.innerHTML = html;
+  const c = el.querySelector(':scope > .whoseg'); if (c) c.remove();
+  el.style.top = pg.top + pg.sh + 'px'; pg.v.appendChild(el); return pg.nb[d] = el;
+}
+function pgMove(x) {
+  pg.x = x; pg.els.forEach(e => { e.style.transform = `translateX(${x}px)`; });
+  for (const d in pg.nb) pg.nb[d].style.transform = `translateX(${x + d * pg.W}px)`;
+}
+// d = arah (1 kanan, -1 kiri, 0 kembali), k = chip tujuan.
+function pgEnd(d, k) {
+  const p = pg; p.k = d ? k : null; void p.v.offsetWidth; p.v.classList.add('pgs');
+  pgMove(d ? -d * p.W : 0); pgPill(d ? p.on.indexOf(k) : p.i);
+  clearTimeout(pgT); pgT = setTimeout(pgDone, 410);
+}
+function pgClean() {
+  const p = pg; if (!p) return null; pg = null; clearTimeout(pgT);
+  p.v.classList.remove('pg', 'pgs', 'noglass'); Object.values(p.nb).forEach(e => e.remove()); p.els.forEach(e => { e.style.transform = ''; }); return p;
+}
+function pgDone() {
+  const p = pgClean(); if (!p) return; if (!p.k) return pgPut();
+  const y = window.scrollY - p.sh; pgPick(p.k); render();
+  if (y > 0) { window.scrollTo(0, y); window.scrollTo({ top: 0, behavior: 'smooth' }); } else window.scrollTo(0, 0);
+}
+function pgPick(k) {
+  pgSet(k); const g = pgG(); if (g !== 'w') try { localStorage.setItem(TB[g].key, k); } catch (e) {}
+  // Rumah atau Toko: halaman yang sama diganti isinya, tidak menambah langkah tombol Back.
+  if (view !== hView) { H.replace({ v: view }); hView = view; }
+}
+function pgGo(k) {
+  if (pg) pgDone(); if (k === pgCur()) return; buzz();
+  if (calm() || !pgBegin()) { pgClean(); pgPick(k); render(); return window.scrollTo(0, 0); }
+  const d = pg.on.indexOf(k) > pg.i ? 1 : -1; pgSide(d, k); pgMove(0); pgEnd(d, k);
+}
+{
+  let g = null;
+  document.addEventListener('touchstart', e => {
+    g = null; const t = e.target; if (!D || qOv || sheetOn() || e.touches.length > 1 || !t.closest || !t.closest('#view')) { if (pg && !pg.k) { pgEnd(0); } return; }
+    if (pg) pgDone(); if (!document.querySelector('#view > .whoseg')) return;
+    for (let el = t; el && el.id !== 'view'; el = el.parentElement) { if (el.matches('.deck, .lc, input, textarea, select, [data-noswipe]')) return; if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return; }
+    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, l: e.touches[0].clientX, t: performance.now(), v: 0 };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!g) return; const x = e.touches[0].clientX, dx = x - g.x, dy = e.touches[0].clientY - g.y, now = performance.now();
+    if (!g.on) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return; if (Math.abs(dx) < Math.abs(dy) * 1.2 || !pgBegin()) { g = null; return; } g.on = true; g.x = x; g.l = x; g.t = now; return; }
+    if (!pg) { g = null; return; } // halaman digambar ulang di tengah geseran
+    g.v = .7 * (x - g.l) / Math.max(1, now - g.t) + .3 * g.v; g.l = x; g.t = now;
+    const d = dx < 0 ? 1 : -1, k = dx && pg.on[pg.i + d], m = k ? Math.max(-pg.W, Math.min(pg.W, dx)) : dx * .22;
+    if (k) pgSide(d, k); pgMove(m); pgPill(k ? pg.i - m / pg.W : pg.i);
+  }, { passive: true });
+  const end = cancel => {
+    const q = g; g = null; if (!q || !q.on || !pg) return;
+    const d = pg.x < 0 ? 1 : -1, k = pg.x && pg.on[pg.i + d], v = performance.now() - q.t > 90 ? 0 : q.v;
+    const go = !cancel && k && (v * -d > .3 ? Math.abs(pg.x) > 16 : Math.abs(pg.x) > pg.W * .32 && v * d < .3); if (go) buzz(); pgEnd(go ? d : 0, k);
+  };
+  document.addEventListener('touchend', () => end(false), { passive: true }); document.addEventListener('touchcancel', () => end(true), { passive: true });
+}
+addEventListener('resize', () => { if (!pg) pgPut(); }); if (document.fonts) document.fonts.ready.then(() => { if (!pg && D) pgPut(); });
 
 const wrap = (i, n) => ((i % n) + n) % n;
 // Posisi di tumpukan: k0 depan, k1 dan k2 mengintip di belakang, sisanya tersembunyi.
@@ -2015,7 +2027,8 @@ function failRetry() { const l = failAll(); l.forEach(failDrop); l.forEach(x => 
 const custLate = () => { const ok = bellOk(); return Object.values(tkCustData().by).map(x => { const d = x.l[x.l.length - 1].date; return { ...x, d, days: dayDiff(d, D.today), k: 'c:' + x.n + '|' + d }; }).filter(x => x.l.length >= 2 && x.days > 30 && x.days <= 90 && !ok.includes(x.k)).sort((a, b) => b.amt - a.amt); };
 // Kabar versi: muncul paling atas di lonceng tiap orang sampai ketuk Mengerti; sesudahnya tetap bisa dibuka dari bawah Setting.
 // Versi berikutnya: ganti v dan isinya, lonceng memberi tahu lagi dengan sendirinya.
-const APP = { v: '2.3', sub: 'Laporan Toko baru, plus semua yang baru sejak 2.0', list: [
+const APP = { v: '2.4', sub: 'Geser untuk pindah chip, plus semua yang baru sejak 2.0', list: [
+  ['👆', 'Geser untuk pindah chip', 'Di Transaksi, Laporan, dan Aset, geser halaman ke kiri atau kanan. Ubah dan hapus catatan: ketuk catatannya.'],
   ['🧁', 'Laporan Toko baru', 'Pie per jenis kue. Ketuk irisan untuk varian dan pembelinya, geser untuk pindah kue. Laba dan Pelanggan tinggal diketuk.'],
   ['🥧', 'Pie pengeluaran', 'Di Laporan, ketuk irisan untuk lihat aktual, bujet, dan naik turunnya. Geser untuk pindah kategori. Sisa pemasukan ada di tengah pie.'],
   ['📈', 'Grafik saldo', 'Di Aset, tiap rekening punya garis saldo 30 hari. Ketuk kartunya, lalu geser jari di grafik untuk lihat saldo per tanggal.'],
@@ -3577,7 +3590,7 @@ function vAssets() {
       porto = head + (aTab === 'aset' ? assetList(when) : allocView(when));
     }
   }
-  return chipTabs('a', ATABS, { kaya: nwSection() + goalSection() + (HIDE.cad ? '' : cadCard()) + projCard(), rek: rekSection() + cardDeck(), pj: pjSection(), inv: rdSection() + porto, jur: HIDE.jurnal ? '' : jurnalSection() }, 'Kelompok Aset', 'tight');
+  return chipTabs('a', ATABS, { kaya: nwSection() + goalSection() + (HIDE.cad ? '' : cadCard()) + projCard(), rek: rekSection() + cardDeck(), pj: pjSection(), inv: rdSection() + porto, jur: HIDE.jurnal ? '' : jurnalSection() }, 'Kelompok Aset');
 }
 
 // Saldo rekening = saldo awal + pemasukan − pengeluaran/bayar kartu/setor + selisih unrekon, sejak tanggal saldo awal.
@@ -4276,7 +4289,7 @@ ${sec('Kapasitas tabungan', eyeBtn())}
       ${fpOk ? `<div class="crow"><div class="grow"><b>Masuk pakai ${FP_ID}</b><span>PIN tetap jadi cadangan. Berlaku di HP ini saja</span></div></div>
       <div class="seg" role="group" aria-label="Masuk pakai ${FP_ID}" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-jari="${k}" aria-pressed="${((fpRec() || {}).who === D.who ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
       <div class="crow"><div class="grow"><b>Catat cepat tanpa PIN</b><span class="multi">Link khusus ${esc(nameOf(D.who))}. Buka, lalu Tambahkan ke layar utama</span></div><a class="btn small qlink" href="${esc(D.quickUrl || '?m=catat')}" target="_top">Buka</a></div>`, `      ${(D.trash || []).length ? `<div class="crow"><div class="grow"><b>🗑️ Baru dihapus</b><span>${D.trash.length} catatan, disimpan 30 hari</span></div><button class="btn small" data-act="trash">Lihat</button></div>` : ''}`, `      <div class="crow"><div class="grow"><b>Impor transaksi</b><span>File CSV, transaksi yang sudah ada dilewati</span></div><button class="btn small" data-act="import">Impor</button></div>`, `      ${D.who === 'suami' && D.istriPinDefault ? `<div class="crow"><div class="grow"><b>Akses ${esc(nameOf('istri'))}</b><span class="multi">Buka link aplikasi yang sama dengan akun Google-nya, PIN awal 2468</span></div></div>` : ''}`, `      <div class="crow"><div class="grow"><b>PIN</b><span>4 sampai 8 angka</span></div><button class="btn small" data-act="pin">Ganti</button></div>`, `      ${(D.rek || []).filter(r => r.arsip).map(r => `<div class="crow"><div class="grow"><b>🏦 ${esc(r.name)}</b><span>Rekening diarsipkan</span></div><button class="btn small" data-unrek="${r.row}">Pulihkan</button></div>`).join('')}`, `      ${(D.goalsArch || []).map(g => `<div class="crow"><div class="grow"><b>${esc(g.icon)} ${esc(g.name)}</b><span>Tujuan diarsipkan</span></div><button class="btn small" data-unarch="${g.row}">Pulihkan</button></div>`).join('')}`),
-    }, 'Kelompok Setting', 'tight')}
+    }, 'Kelompok Setting', 'fit')}
     <p class="verline"><button class="link" data-act="news">Duit In versi ${APP.v} · lihat yang baru</button></p>`;
 }
 
@@ -5013,31 +5026,7 @@ function txDel(t) {
   const job = enqueue('del', { id: t.id }, put, 5000);
   toast('Transaksi dihapus', false, { label: 'Batalkan', fn: () => { if (cancelJob(job.id)) { put(); render(); toast('Hapus dibatalkan'); } } });
 }
-// Geser baris transaksi: kiri = hapus (bisa dibatalkan), kanan = ubah. Gulir atas-bawah tetap jalan (touch-action: pan-y).
-let swEl = null, swAt = null, swMoved = false, swBlock = false;
-document.addEventListener('pointerdown', e => { const r = e.target.closest('#txList .txrow'); if (!r || (e.pointerType === 'mouse' && e.button)) return; swEl = r; swAt = [e.clientX, e.clientY]; swMoved = false; });
-document.addEventListener('pointermove', e => {
-  if (!swEl) return;
-  const dx = e.clientX - swAt[0], dy = e.clientY - swAt[1];
-  if (!swMoved) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { swEl = null; return; } if (Math.abs(dx) < 12) return; swMoved = true; }
-  const t = D.tx.find(x => x.id === swEl.dataset.tx), can = dx > 0 ? t && t.type !== 'Sesuai' : true;
-  swEl.style.transform = `translateX(${can ? Math.max(-130, Math.min(130, dx)) : 0}px)`; swEl.parentElement.dataset.sw = !can ? '' : dx < 0 ? 'del' : 'edit';
-  swEl.parentElement.classList.toggle('swgo', can && Math.abs(dx) >= 90);
-});
-const swEnd = (e, cancel) => {
-  if (!swEl) return;
-  const r = swEl, w = r.parentElement, dx = e.clientX - swAt[0], moved = swMoved; swEl = null;
-  r.style.transform = ''; w.dataset.sw = ''; w.classList.remove('swgo');
-  if (!moved) return;
-  swBlock = true; setTimeout(() => { swBlock = false; }, 350);
-  const t = D.tx.find(x => x.id === r.dataset.tx);
-  if (cancel || !t || Math.abs(dx) < 90) return;
-  if (dx < 0) txDel(t); else if (t.type !== 'Sesuai') txEdit(t);
-};
-document.addEventListener('pointerup', e => swEnd(e));
-document.addEventListener('pointercancel', e => swEnd(e, true));
 document.addEventListener('click', e => {
-  if (swBlock) { e.preventDefault(); return; }
   const b = e.target.closest('button, .pie path'); if (!b) return;
   // Irisan pie memisahkan diri dulu, baru lembarnya naik.
   if (b.matches('.pie path') && !pcGo && !calm()) { const k = b.dataset.k; pcSync(k); setTimeout(() => { const p = [...document.querySelectorAll('#view .pie path')].find(x => x.dataset.k === k); if (!p) return; pcGo = true; try { p.dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { pcGo = false; } }, 320); return; }
@@ -5048,14 +5037,11 @@ document.addEventListener('click', e => {
     const to = forMode(b.dataset.v); if (qOv) return closeQuick(false, to);
     if (to === view) return window.scrollTo({ top: 0, behavior: 'smooth' });
     scrollMem[view] = window.scrollY; view = to; animIn = true; if (view === 'alloc' && A) loadAssets(); render(); window.scrollTo(0, scrollMem[view] || 0); return; }
-  // Rumah atau Toko: halaman yang sama diganti isinya, tidak menambah langkah tombol Back.
-  if (b.dataset.who || b.dataset.tkm) {
-    if (b.dataset.who) fWho = b.dataset.who; tkMode = !!b.dataset.tkm; view = forMode(view); if (view !== hView) { H.replace({ v: view }); hView = view; }
-    animIn = true; TF.q = ''; render(); return window.scrollTo(0, 0); }
+  if (b.dataset.who || b.dataset.tkm) return pgGo(b.dataset.who || 'tk');
   if (b.dataset.am) { TF.am = b.dataset.am; $('txList').innerHTML = txListHtml(); return; }
   if (b.dataset.tkf != null) { tkF = b.dataset.tkf; return render(); }
   if (b.dataset.atab) { aTab = b.dataset.atab; return render(); }
-  if (b.dataset.tab) { const [g, k] = b.dataset.tab.split(':'); return setTab(g, k); }
+  if (b.dataset.tab) return pgGo(b.dataset.tab.split(':')[1]);
   if (b.dataset.jari) { if (b.dataset.jari === '1') { if (!(fpRec() && fpRec().who === D.who)) fpOn(); } else if (fpRec()) { fpOff(); render(); toast('Masuk pakai ' + FP_ID + ' dimatikan'); } return; }
   if (b.dataset.idle) { try { localStorage.setItem('duit-idle', b.dataset.idle); } catch (x) {} lastAct = Date.now(); toast('Kunci otomatis ' + b.dataset.idle + ' menit'); return render(); }
   if (b.dataset.lembar) { LB = b.dataset.lembar === '1'; try { localStorage.setItem('duit-lembar', b.dataset.lembar); } catch (x) {} return render(); }
