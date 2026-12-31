@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '9dfa2712';
+window.BOOT_V = 'af90a9ed';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -438,12 +438,12 @@ putSkin();
   #upd .btn { min-height: 44px; background: var(--accent); color: #fff; border: 0; text-decoration: none; display: inline-grid; place-items: center; padding: 0 16px; }
   body.kb #upd { display: none; }
   :root[data-theme="dark"] #upd { background: #ECEEF8; color: #14172A; }
-  #saving { position: fixed; bottom: calc(152px + var(--lift) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 35; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 12px; box-shadow: var(--shadow); }
+  #saving { position: fixed; bottom: calc(152px + var(--lift) + env(safe-area-inset-bottom)); left: 12px; right: 12px; width: fit-content; margin: 0 auto; z-index: 35; display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 12px; box-shadow: var(--shadow); }
   #saving i { width: 8px; height: 8px; border-radius: 50%; background: var(--g0); animation: pulse 1s ease-in-out infinite; }
   #saving.off { background: #7A5A00; }
   :root[data-theme="dark"] #saving { background: #2B3052; color: #fff; border: 1px solid rgba(255,255,255,.18); }
   :root[data-theme="dark"] #saving.off { background: #7A5A00; }
-  #saving.off i { background: #FFD25C; animation: none; }
+  #saving.off i { flex: none; background: #FFD25C; animation: none; } #saving button { min-height: 44px; margin: -6px -12px -6px 0; padding: 0 12px; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   #toast .tact { margin-left: 6px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(255,255,255,.18); color: inherit; font-weight: 800; }
   #busy { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); z-index: 40; animation: pulse 1s ease-in-out infinite; }
 
@@ -1143,7 +1143,7 @@ const cacheGet = () => { try { const c = JSON.parse(localStorage.getItem(CACHE) 
 const localDay = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 // Simpan cepat: layar berubah duluan, kiriman ke Sheet antre di belakang dan ikut disimpan di HP.
 // Tanpa sinyal: tetap di antrean dan dicoba lagi otomatis. Ditolak server: perubahan di layar dibatalkan.
-let Q = [], qBusy = false, offline = false, backoff = 0, retryT = null;
+let Q = [], qBusy = false, offline = false, backoff = 0, retryT = null, sendWhy = '', sendTry = false;
 const undos = new Map();
 const qKey = () => 'duit-oq-' + (quickMode ? 'q-' + QK : (D && D.who) || 'x');
 const persistQ = () => { Q = Q.filter(j => !sentIds.has(j.id)); try { localStorage.setItem(qKey(), JSON.stringify(Q.map(({ id, action, p, at }) => ({ id, action, p, at })))); } catch (e) {} };
@@ -1188,7 +1188,7 @@ async function drain() {
     catch (e) {
       if (ep !== qEp) return;
       if (isNet(e)) {
-        offline = true; showSaving(); qBusy = false;
+        offline = true; sendWhy = whyNot(e); sendTry = false; showSaving(); qBusy = false;
         backoff = Math.min((backoff || 2500) * 2, 60000); clearTimeout(retryT); retryT = setTimeout(kick, backoff);
         return;
       }
@@ -1225,7 +1225,7 @@ async function fqRun() {
       if (w > 0) { await sleep(Math.min(w, 5000)); continue; }
       try { await sendJob(key, j); sent++; fqB = 0; fqOff = false; }
       catch (e) {
-        if (isNet(e)) { fqOff = true; fqB = Math.min((fqB || 2500) * 2, 60000); fqT = setTimeout(flushQ, fqB); return; }
+        if (isNet(e)) { fqOff = true; sendWhy = whyNot(e); sendTry = false; fqB = Math.min((fqB || 2500) * 2, 60000); fqT = setTimeout(flushQ, fqB); return; }
         if (isPin(e)) break;
         qWrite(key, qRead(key).map(x => x.id === j.id ? { ...x, bad: 1 } : x));
         toast('Satu catatan ditolak: ' + errMsg(e) + '. Lihat di lonceng.', true); if (!qOv && D && !quickMode) render();
@@ -1241,6 +1241,10 @@ function mergeWait(d) {
   qRead(WK + qkOf(d.quickUrl)).forEach(j => { if (j.action === 'qadd') { const { k, job, ganti, ...t } = j.p; if (ganti) d.tx = d.tx.filter(x => x.id !== ganti); add(d.tx, { type: 'Keluar', oleh: d.who, ...t, reimb: t.reimb ? 'tunggu' : '' }); } });
   if (d.toko) qRead(WK + qkOf(d.tokoUrl)).forEach(j => { if (j.action === 'qtadd') { const { k, job, ...t } = j.p; add(d.toko.tx, { oleh: 'istri', ...t }); } });
 }
+// Alasan kiriman tertahan, supaya gangguan server tidak disebut sinyal.
+const whyNot = e => navigator.onLine === false ? 'Tidak ada sinyal' : /timed? ?out/i.test(String(e && e.message || e)) ? 'Server belum menjawab' : 'Server tidak terhubung';
+const sendNow = () => { sendTry = true; backoff = fqB = 0; clearTimeout(retryT); clearTimeout(fqT); kick(); flushQ(); showSaving(); };
+$('saving').addEventListener('click', e => { if (e.target.closest('button')) sendNow(); });
 window.addEventListener('online', () => { backoff = fqB = 0; kick(); flushQ(); });
 // Antrean dari sesi sebelumnya (tutup aplikasi saat belum terkirim): tampilkan lagi lalu kirim.
 function restoreQ() {
@@ -1261,11 +1265,12 @@ const idle = () => new Promise(r => { const t = () => Q.length && !offline ? set
 function showSaving() {
   // Di layar kunci: beri tahu catatan yang masih di HP.
   const wait = quickMode ? [] : oqKeys().filter(k => k.startsWith(WK)).flatMap(qRead), mine = $('lock').hidden ? 0 : oqKeys().filter(k => !k.startsWith(WK)).flatMap(qRead).length;
-  $('lockWait').textContent = $('lock').hidden ? '' : [wait.length ? wait.length + ' catatan menunggu sinyal, terkirim otomatis' : '', mine ? mine + ' perubahan terkirim setelah PIN dimasukkan' : ''].filter(Boolean).join(' · ');
-  const el = $('saving'), all = Q.concat($('lock').hidden ? wait : []), n = all.filter(j => j.at <= Date.now() + 100).length || all.length, off = offline || (fqOff && wait.length);
+  $('lockWait').textContent = $('lock').hidden ? '' : [wait.length ? wait.length + ' catatan belum terkirim, dicoba lagi otomatis' : '', mine ? mine + ' perubahan terkirim setelah PIN dimasukkan' : ''].filter(Boolean).join(' · ');
+  const el = $('saving'), all = Q.concat($('lock').hidden ? wait : []), n = all.filter(j => j.at <= Date.now() + 100).length || all.length, off = !sendTry && (offline || (fqOff && wait.length));
+  if (!all.length) sendTry = false;
   el.hidden = !all.length;
   el.classList.toggle('off', !!off);
-  el.innerHTML = '<i></i>' + (off ? 'Menunggu sinyal · ' + n + ' tersimpan di HP' : 'Menyimpan ' + n + '…');
+  el.innerHTML = '<i></i>' + (off ? '<span>' + sendWhy + ' · ' + n + ' tersimpan di HP</span><button type="button">Kirim sekarang</button>' : 'Menyimpan ' + n + '…');
 }
 // Ubah layar duluan, kirim di belakang. sync: muat ulang diam-diam setelah antrean kosong (mis. tujuan baru butuh nomor baris).
 let needSync = false;
