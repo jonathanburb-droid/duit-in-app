@@ -1887,7 +1887,8 @@ const failAll = () => failGet().concat(oqKeys().filter(k => k.startsWith(WK) || 
 function failDrop(x) { if (x.key) { qWrite(x.key, qRead(x.key).filter(j => j.id !== x.id)); D.tx = D.tx.filter(t => t.id !== x.p.id); TK().tx = TK().tx.filter(t => t.id !== x.p.id); } else failSet(failGet().filter(j => j.id !== x.id)); }
 function failRetry() { const l = failAll(); l.forEach(failDrop); l.forEach(x => { enqueue(x.action, x.p); }); needSync = true; toast('Mencoba lagi ' + l.length + ' catatan'); }
 const custLate = () => { const ok = bellOk(); return Object.values(tkCustData().by).map(x => { const d = x.l[x.l.length - 1].date; return { ...x, d, days: dayDiff(d, D.today), k: 'c:' + x.n + '|' + d }; }).filter(x => x.l.length >= 2 && x.days > 30 && x.days <= 90 && !ok.includes(x.k)).sort((a, b) => b.amt - a.amt); };
-const APP = { v: '2.6', sub: 'Dua tema baru: Ceria dan Retro 70-an, plus semua yang baru sejak 2.0', list: [
+const APP = { v: '2.7', sub: 'Duplikat transaksi, dua tema baru, dan semua yang baru sejak 2.0', list: [
+  ['⧉', 'Duplikat transaksi', 'Ketuk catatan, lalu Duplikat. Isinya sama dengan tanggal hari ini, tinggal cek dan simpan. Di Toko juga ada.'],
   ['🎨', 'Tema baru: Ceria dan Retro 70-an', 'Setting → Tampilan. Sekarang ada Kaca, Minimalis, Buku Besar, Ceria, dan Retro 70-an, selain Kaca punya 5 warna. Berlaku di HP masing-masing.'],
   ['⏰', 'Bujet dan tagihan', 'Lonceng memberi tahu saat bujet sudah 50%, 80%, atau terlampaui. Tagihan diingatkan 3 hari sebelumnya ke yang biasa membayarnya.'],
   ['📝', 'Catatan di atas', 'Di Transaksi, catatan jadi judul. Kategori dan cara bayar ada di bawahnya.'],
@@ -2971,7 +2972,7 @@ function tkSheet(type, t, keep) {
   const fCat = `<fieldset class="chips"><legend>${type === 'Jual' ? 'Jenis' : 'Kategori'}</legend>${TK().cats[type].map(c => `<button type="button" data-tkc="${esc(c[0])}" aria-pressed="${c[0] === cat}">${c[1]} ${esc(c[0])}</button>`).join('')}</fieldset>`;
   openSheet(`
     <div class="shead"><p class="eb">${esc(TK().name)}</p>
-    <h3 id="sheetTitle" tabindex="-1">${t ? (type === 'Jual' ? 'Ubah penjualan' : 'Ubah biaya') : type === 'Jual' ? 'Catat penjualan' : 'Catat biaya'}</h3></div>
+    <h3 id="sheetTitle" tabindex="-1">${t ? (type === 'Jual' ? 'Ubah penjualan' : 'Ubah biaya') : (keep && keep.dup ? 'Duplikat ' : 'Catat ') + (type === 'Jual' ? 'penjualan' : 'biaya')}</h3></div>
     ${t ? '' : `<div class="seg" style="margin-bottom:12px"><button data-tkt="Jual" aria-pressed="${type === 'Jual'}">Penjualan</button><button data-tkt="Beli" aria-pressed="${type === 'Beli'}">Biaya</button></div>`}
     ${type === 'Jual' ? `<label class="field">Pembeli${hasProd ? '' : ' (opsional)'}<input id="tP" maxlength="40" autocomplete="off" autocapitalize="words" value="${esc(keep ? keep.p || '' : t ? t.pembeli || '' : '')}" placeholder="${hasProd ? 'Nama pembeli, boleh dikosongkan' : 'Nama pembeli'}"></label><div class="chips" id="tPh" role="group" aria-label="Pembeli yang pernah dicatat" style="margin-top:-6px"></div>` : ''}
     ${hasProd ? '<div id="tFav" style="margin-bottom:12px"></div>' : ''}
@@ -2984,10 +2985,10 @@ function tkSheet(type, t, keep) {
     <p class="err" id="tErr" role="alert"></p>
     <div class="stickyact"><button class="btn primary block" id="tSave">${t ? 'Simpan perubahan' : 'Simpan'}</button></div>
     <button class="btn block" data-close>Batal</button>
-    ${t ? '<button class="btn danger block" id="tDel">Hapus</button>' : ''}`, keep || t ? '#sheetTitle' : type === 'Jual' && hasProd ? '#tP' : '#tA', 'kbfit');
+    ${t ? '<button class="btn block" id="tDup">⧉ Duplikat</button><button class="btn danger block" id="tDel">Hapus</button>' : ''}`, keep || t ? '#sheetTitle' : type === 'Jual' && hasProd ? '#tP' : '#tA', 'kbfit');
   let drawFav = () => {};
   $('tA').oninput = e => fmtInput(e.target);
-  const capture = () => ({ a: $('tA').value, n: $('tN').value, p: $('tP') ? $('tP').value : '', d: $('tD').value, c: cat, m: met, q: $('tQ') ? $('tQ').value : '' });
+  const capture = () => ({ a: $('tA').value, n: $('tN').value, p: $('tP') ? $('tP').value : '', d: $('tD').value, c: cat, m: met, q: $('tQ') ? $('tQ').value : '', dup: keep && keep.dup });
   if (hasProd) {
     drawFav = () => { $('tFav').innerHTML = favHtml($('tP').value, 'tk'); };
     const drawP = () => { $('tProd').innerHTML = prodBlock($('tQ').value, 'tk'); };
@@ -3030,11 +3031,11 @@ function tkSheet(type, t, keep) {
       return;
     }
     closeSheet(); qCart = [];
-    if (!t) { const n = { id: newId(), ...v, oleh: D.who }; return instant('tadd', n, () => { TK().tx.push(n); }, () => { TK().tx = TK().tx.filter(x => x !== n); }, 'Tersimpan'); }
+    if (!t) { const n = { id: newId(), ...v, oleh: D.who }; return instant('tadd', n, () => { TK().tx.push(n); if (keep && keep.dup) dupOk(n); }, () => { TK().tx = TK().tx.filter(x => x !== n); }, 'Tersimpan'); }
     const old = { ...t };
     instant('tedit', { id: t.id, ...v }, () => { Object.assign(t, v); }, () => { Object.assign(t, old); }, 'Disimpan');
   };
-  if (t) $('tDel').onclick = () => tkDel(t);
+  if (t) { $('tDel').onclick = () => tkDel(t); $('tDup').onclick = () => tkSheet(type, null, { ...capture(), s: qCartSum(), d: todayNow(), dup: 1 }); }
 }
 function tkDel(t) {
   closeSheet();
@@ -3184,6 +3185,7 @@ function txSheet(id) {
     <p class="txamt${isIn(t) ? ' in' : ''}">${fmt(txAmt(t))}</p>
     <div class="card" style="margin-bottom:12px"><dl class="sched">${row('Catatan', t.note)}${row(t.type === 'Masuk' ? 'Masuk ke' : t.type === 'Keluar' ? 'Bayar pakai' : 'Rekening', t.metode || (t.type === 'Keluar' ? 'belum dipilih' : ''))}${row('Reimburse', t.reimb ? (t.reimb === 'cair' ? 'sudah cair' : 'menunggu cair') : '')}${row('Anak', t.anak)}${row('Pihak', t.pihak ? nameOf(t.pihak) : '')}${row('Proyek', t.proyek)}${row('Dicatat', nameOf(t.oleh || 'suami'))}</dl></div>
     <div class="row2">${t.type === 'Sesuai' ? '' : `<button class="btn primary" data-edit="${esc(t.id)}">Ubah</button>`}<button class="btn" data-del="${esc(t.id)}" style="color:var(--bad)">Hapus</button></div>
+    ${['Keluar', 'Masuk', 'Setor', 'Pindah'].includes(t.type) ? `<button class="btn block" data-dup="${esc(t.id)}">⧉ Duplikat</button>` : ''}
     ${t.type === 'Keluar' && (t.note || !t.id.startsWith('T-')) ? `<button class="btn block" data-subtx="${esc(t.id)}">🔁 ${subOf(t) ? 'Bukan langganan' : 'Tandai langganan'}</button>` : ''}</div>
     ${like.length ? `<h4>${k ? 'Catatan serupa' : esc(txKind(t)) + ' sebelumnya'}</h4><div class="card">${like.map(x => txRow(x, true)).join('')}</div>` : ''}`, '#sheetTitle', 'two', { k: 'tx' + id, fn: () => txSheet(id) });
 }
@@ -4499,22 +4501,22 @@ const rmbTxt = on => on ? '🏢 Reimburse kantor: ya ✓' : '🏢 Reimburse kant
 function addSheet(type, ed, draft) {
   type = type || (ed ? ed.type : 'Keluar');
   draft = draft || (ed ? { amount: ed.amount, date: ed.date, note: ed.note } : {});
-  const same = ed && ed.type === type;
+  const src = ed || draft.dup, same = src && src.type === type;
   const opts = type === 'Pindah' ? metodeOpts('Pindah').map(n => [n, metLbl(n)]) : type === 'Keluar' ? D.cats.map(c => [c[0], c[1] + ' ' + c[0]]) : type === 'Masuk' ? (D.incs || []).map(c => [c[0], c[1] + ' ' + c[0]]) : D.goals.map(g => [g.name, g.icon + ' ' + g.name]);
-  let sel = same ? ed.cat : draft.cat && type === 'Keluar' ? draft.cat : type === 'Keluar' ? lastCat : (opts[0] || [''])[0];
-  let reimb = same ? !!ed.reimb : false, anak = same ? ed.anak || '' : '', pihak = same && ed.pihak ? ed.pihak : D.who, proyek = draft.proyek || (same ? ed.proyek || '' : '');
+  let sel = same ? src.cat : draft.cat && type === 'Keluar' ? draft.cat : type === 'Keluar' ? lastCat : (opts[0] || [''])[0];
+  let reimb = same ? !!src.reimb : false, anak = same ? src.anak || '' : '', pihak = same && src.pihak ? src.pihak : D.who, proyek = draft.proyek || (same ? src.proyek || '' : '');
   const pjs = projActive().map(p => p.name); if (proyek && !pjs.includes(proyek)) pjs.push(proyek);
   const pjCat = c => ['Renovasi', 'Tukang'].includes(c);
   const eduCat = c => ((D.groups || []).find(g => g[2].includes('Sekolah')) || [0, 0, []])[2].includes(c);
   const mOpts = metodeOpts(type);
-  if (draft.cad || (same && ed.metode === CADG)) mOpts.unshift(CADG);
+  if (draft.cad || (same && src.metode === CADG)) mOpts.unshift(CADG);
   const pref = mOpts.includes(D.bayar) ? D.bayar : null;
-  let met = draft.cad ? CADG : same && ed.metode ? ed.metode : draft.metode || pref || (type === 'Keluar' ? ((D.cards || []).find(c => /everyday/i.test(c)) || mOpts[0]) : mOpts[0]);
+  let met = draft.cad ? CADG : same && src.metode ? src.metode : draft.metode || pref || (type === 'Keluar' ? ((D.cards || []).find(c => /everyday/i.test(c)) || mOpts[0]) : mOpts[0]);
   if (met && !mOpts.includes(met)) mOpts.push(met);
   if (type === 'Pindah' && !same) sel = (opts.find(o => o[0] !== met) || [''])[0];
-  const date = draft.date || (cur === thisMonth() ? todayNow() : cur + '-01'), hide = ed && hideAmt;
+  const date = draft.date || (cur === thisMonth() ? todayNow() : cur + '-01'), hide = src && hideAmt;
   openSheet(`
-    <h3 id="sheetTitle" tabindex="-1">${ed ? 'Ubah transaksi' : 'Catat'}</h3>
+    <h3 id="sheetTitle" tabindex="-1">${ed ? 'Ubah transaksi' : src ? 'Duplikat transaksi' : 'Catat'}</h3>
     <div class="seg seg4" style="grid-template-columns:1fr 1fr 1fr 1.5fr"><button data-type="Keluar" aria-pressed="${type === 'Keluar'}">Keluar</button><button data-type="Masuk" aria-pressed="${type === 'Masuk'}">Masuk</button><button data-type="Setor" aria-pressed="${type === 'Setor'}">Tabung</button><button data-type="Pindah" aria-pressed="${type === 'Pindah'}">Pindah dana</button></div>
     <label class="field">Nominal<input id="fAmt" class="amount${hide ? ' masked' : ''}" inputmode="numeric" placeholder="Rp0" autocomplete="off" value="${draft.amount ? draft.amount.toLocaleString('id-ID') : ''}"></label>
     ${type === 'Pindah' ? (rekNames().length ? metodeChips(mOpts, met, 'Dari') : '<p class="hint">Belum ada rekening. Tambahkan di menu Aset dulu supaya bisa pindah dana.</p>') : ''}
@@ -4533,12 +4535,12 @@ function addSheet(type, ed, draft) {
     <p class="err" id="fErr" role="alert"></p>
     <div class="stickyact"><button class="btn primary block" id="fSave">${ed ? 'Simpan perubahan' : 'Simpan'}</button></div>
     ${ed ? '<button class="btn block" id="fDel" style="color:var(--bad)">Hapus</button>' : ''}
-    <button class="btn block" data-close>Batal</button>`, ed ? '#sheetTitle' : '#fAmt');
+    <button class="btn block" data-close>Batal</button>`, src ? '#sheetTitle' : '#fAmt');
   if (ed) $('fDel').onclick = () => { closeSheet(); txDel(ed); };
   $('fAmt').oninput = e => fmtInput(e.target);
-  let metOwn = !!(ed || draft.metode || draft.cad);
+  let metOwn = !!(src || draft.metode || draft.cad);
   $('fNote').oninput = () => { const a = type === 'Keluar' && !metOwn && autoRek($('fNote').value); if (a && a !== met) { const b = [...$('sheet').querySelectorAll('[data-met]')].find(x => x.dataset.met === a); if (b) { b.click(); metOwn = false; } } const n = $('fNote').value.length; $('fCnt').hidden = n < 60; $('fCnt').textContent = n + '/80'; };
-  $('sheet').querySelectorAll('[data-type]').forEach(b => b.onclick = () => addSheet(b.dataset.type, ed, { amount: parseRp($('fAmt').value), date: $('fDate').value, note: $('fNote').value, proyek, termin: draft.termin }));
+  $('sheet').querySelectorAll('[data-type]').forEach(b => b.onclick = () => addSheet(b.dataset.type, ed, { amount: parseRp($('fAmt').value), date: $('fDate').value, note: $('fNote').value, proyek, termin: draft.termin, dup: draft.dup }));
   $('sheet').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
     sel = b.dataset.cat; $('sheet').querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === sel)));
     if ($('fCatH')) { $('fCatH').hidden = !CAT_HINT[sel]; $('fCatH').textContent = CAT_HINT[sel] || ''; }
@@ -4582,7 +4584,7 @@ function addSheet(type, ed, draft) {
       closeSheet(); render(); toast('Cicilan ' + ts.length + '× tersimpan'); buzz(); return;
     }
     const t = { id: newId(), ...v, oleh: D.who }, was = goalPcts();
-    D.tx.push(t); closeSheet(); render(); toast('Tersimpan' + rekHeld(t)); buzz(); goalCheck(was);
+    D.tx.push(t); if (draft.dup) dupOk(t); closeSheet(); render(); toast('Tersimpan' + rekHeld(t)); buzz(); goalCheck(was);
     enqueue('add', t, () => { D.tx = D.tx.filter(x => x !== t); });
     const tm = draft.termin && (D.proyek || []).find(x => x.row === draft.termin.row);
     if (tm && tm.termin[draft.termin.i] && type === 'Keluar') {
@@ -4679,6 +4681,8 @@ function applyTheme() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (THEME === 'auto') applyTheme(); });
 setInterval(() => { if (THEME === 'auto' && NIGHT && (document.documentElement.dataset.theme === 'dark') !== wantDark()) applyTheme(); }, 60000);
 applyTheme();
+const txDup = t => t && addSheet(t.type, null, { dup: t, amount: t.amount, note: t.note, date: todayNow() });
+const dupOk = t => { const k = dupGroups().filter(x => x.l.includes(t)).map(x => x.k); if (k.length) bellAck(k); };
 function txEdit(t) { if (t) t.type === 'Bayar' ? paySheet(t.cat, t) : t.type === 'Pinjaman' ? pjSheet(t.cat, t) : addSheet(t.type, t); }
 function txDel(t) {
   if (!t) return;
@@ -4763,6 +4767,7 @@ document.addEventListener('click', e => {
   if (b.dataset.unrek) { const r = (D.rek || []).find(x => x.row === +b.dataset.unrek); if (!r) return; return instant('rekarch', { row: r.row, arsip: false }, () => { r.arsip = false; }, () => { r.arsip = true; }, 'Rekening dipulihkan'); }
   if (b.dataset.pay) return paySheet(b.dataset.pay);
   if (b.dataset.unarch) { const g = (D.goalsArch || []).find(x => x.row === +b.dataset.unarch); if (!g) return; return instant('goalarch', { row: g.row, arsip: false }, () => { D.goalsArch = D.goalsArch.filter(x => x !== g); g.arsip = false; D.goals.push(g); }, () => { D.goals = D.goals.filter(x => x !== g); g.arsip = true; D.goalsArch.push(g); }, 'Tujuan dipulihkan'); }
+  if (b.dataset.dup) return txDup(D.tx.find(x => x.id === b.dataset.dup));
   if (b.dataset.edit) return txEdit(D.tx.find(x => x.id === b.dataset.edit));
   if (b.dataset.tx) return txSheet(b.dataset.tx);
   if (b.dataset.day) { const g = b.parentElement, o = g.classList.contains('cl'); DAYO[dayK(b.dataset.day)] = o; g.classList.toggle('cl', !o); b.setAttribute('aria-expanded', String(o)); return; }
