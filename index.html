@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = 'dccb544f';
+window.BOOT_V = 'c049478c';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -5494,7 +5494,7 @@ function demoSeed() {
   return {
     pin: '1234', pinIstri: '2468', names: { suami: 'Suami', istri: 'Istri' }, income: 63000000, saveTarget: 10, variable: 26500000, pinDefault: true, today: n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'),
     cats: [['Makan di luar', '🍜'], ['Makan di rumah', '🍱'], ['Groceries', '🛒'], ['Transport', '🚗'], ['Tagihan lain', '💡'], ['Cicilan', '🏠'], ['Pendidikan', '🎓'], ['Anak', '🧒'], ['Belanja barang', '🛍️'], ['Keluarga', '👨‍👩‍👧'], ['Sosial', '🤝'], ['Gaya hidup', '🎉'], ['Kesehatan', '💊'], ['Kecantikan', '💇'],
-      ['IPL', '🏢'], ['Listrik', '⚡'], ['Air', '🚿'], ['Air mineral', '💧'], ['Internet', '📶'], ['Gas', '🔥'], ['Gaji ART', '🧹'], ['Tukang', '🧰'], ['Renovasi', '🔨'], ['Biaya tidak tercatat', '🧾'], ['Sekolah', '🏫'], ['Les', '📚'], ['Orang tua', '💝']],
+      ['IPL', '🏢'], ['Listrik', '⚡'], ['Air', '🚿'], ['Air mineral', '💧'], ['Internet', '📶'], ['Gas', '🔥'], ['Gaji ART', '🧹'], ['Tukang', '🧰'], ['Renovasi', '🔨'], ['Biaya tidak tercatat', '🧾'], ['Sekolah', '🏫'], ['Les', '📚'], ['Orang tua', '💝'], ['Liburan', '🏖️']],
     tx,
     goals: [{ row: 2, name: 'Dana darurat', icon: '🛟', target: 350000000, start: 115000000, date: addM(m, 11), months: 6 },
       { row: 3, name: 'Pendidikan', icon: '🎓', target: 0, start: 0, date: addM(m, 61), months: 0 },
@@ -5558,7 +5558,8 @@ const KATA = {
   'Belanja barang': 'belanja shopee tokopedia tokped lazada baju sepatu online',
   Keluarga: 'keluarga ortu mama papa ibu bapak mertua',
   Sosial: 'sosial kondangan sumbangan arisan zakat sedekah kado donasi',
-  'Gaya hidup': 'nonton bioskop netflix spotify langganan game hobi liburan hotel',
+  'Gaya hidup': 'nonton bioskop netflix spotify langganan game hobi',
+  Liburan: 'liburan hotel villa penginapan homestay staycation wisata pesawat traveloka agoda airbnb',
   Kesehatan: 'kesehatan obat dokter apotek vitamin klinik rs',
   Kecantikan: 'kecantikan salon potong gunting rambut cukur pangkas barber barbershop creambath facial skincare makeup kosmetik spa nail manicure pedicure',
 };

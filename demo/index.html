@@ -5071,7 +5071,8 @@ const KATA = {
   'Belanja barang': 'belanja shopee tokopedia tokped lazada baju sepatu online',
   Keluarga: 'keluarga ortu mama papa ibu bapak mertua',
   Sosial: 'sosial kondangan sumbangan arisan zakat sedekah kado donasi',
-  'Gaya hidup': 'nonton bioskop netflix spotify langganan game hobi liburan hotel',
+  'Gaya hidup': 'nonton bioskop netflix spotify langganan game hobi',
+  Liburan: 'liburan hotel villa penginapan homestay staycation wisata pesawat traveloka agoda airbnb',
   Kesehatan: 'kesehatan obat dokter apotek vitamin klinik rs',
   Kecantikan: 'kecantikan salon potong gunting rambut cukur pangkas barber barbershop creambath facial skincare makeup kosmetik spa nail manicure pedicure',
 };
@@ -5870,7 +5871,7 @@ demoSeed = function () {
   const net = Math.min(days(m0), now.getDate() + 3);
   return {
     pin: '1234', pinIstri: '2468', names: { suami: 'Chris', istri: 'Claudia' }, income: 38300000, saveTarget: 15, variable: 11000000, pinDefault: false, today, tx,
-    cats: [['Makan di luar', '🍜'], ['Makan di rumah', '🍱'], ['Groceries', '🛒'], ['Transport', '🚗'], ['Cicilan', '🏠'], ['Anak', '🧒'], ['Belanja barang', '🛍️'], ['Gaya hidup', '🎉'], ['Kesehatan', '💊'], ['Sosial', '🤝'], ['Keluarga', '👨‍👩‍👧'], ['IPL', '🏢'], ['Listrik', '⚡'], ['Air', '🚿'], ['Internet', '📶'], ['Gas', '🔥'], ['Gaji ART', '🧹'], ['Tagihan lain', '💡'], ['Biaya tidak tercatat', '🧾'], ['Sekolah', '🏫'], ['Les', '📚']],
+    cats: [['Makan di luar', '🍜'], ['Makan di rumah', '🍱'], ['Groceries', '🛒'], ['Transport', '🚗'], ['Cicilan', '🏠'], ['Anak', '🧒'], ['Belanja barang', '🛍️'], ['Gaya hidup', '🎉'], ['Kesehatan', '💊'], ['Sosial', '🤝'], ['Keluarga', '👨‍👩‍👧'], ['IPL', '🏢'], ['Listrik', '⚡'], ['Air', '🚿'], ['Internet', '📶'], ['Gas', '🔥'], ['Gaji ART', '🧹'], ['Tagihan lain', '💡'], ['Biaya tidak tercatat', '🧾'], ['Sekolah', '🏫'], ['Les', '📚'], ['Liburan', '🏖️']],
     goals: [{ row: 2, name: 'Dana darurat', icon: '🛟', target: 90000000, start: 28000000, date: addM(m0, 9), months: 6 }, { row: 3, name: 'Liburan ke Bali', icon: '🏝️', target: 15000000, start: 2000000, date: addM(m0, 4), months: 0 }, { row: 4, name: 'Kuliah Luna', icon: '🎓', target: 250000000, start: 20000000, date: addM(m0, 120), months: 0 }],
     fixed: TETAP.map(([row, name, cat, amount, due]) => ({ row, name, cat, amount, from: first, every: 1, to: '', due: due || net })),
     groups: [['Operasional rumah', '🏡', ['Makan di rumah', 'Groceries', 'IPL', 'Listrik', 'Air', 'Internet', 'Gas', 'Gaji ART', 'Tagihan lain']], ['Sekolah anak', '🎓', ['Sekolah', 'Les']]],
