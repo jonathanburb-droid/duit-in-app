@@ -268,7 +268,7 @@ putSkin();
   .hint { font-size: 12px; color: var(--muted); margin: 10px 2px 0; }
   .field { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .field input { display: block; width: 100%; margin-top: 6px; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; background: var(--bg); font-size: 16px; color: var(--ink); font-weight: 500; }
-  .field input.masked:not(:focus) { -webkit-text-security: disc; }
+  html.amt0 .field input.mk:not(:focus) { -webkit-text-security: disc; }
   .dwrap { position: relative; display: block; }
   .tmrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: center; }
   .tmrow:last-child { border-bottom: 0; }
@@ -642,6 +642,8 @@ putSkin();
   .sheetx { position: sticky; top: 0; height: 0; z-index: 5; }
   .sheetx button { position: absolute; right: -4px; top: -6px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
   .sheet > .eb, .sheet > h3 { padding-right: 48px; }
+  .sheet .sheetx .xeye { right: 42px; display: grid; place-items: center; padding: 0; } .sheet.two .sheetx .xeye, .sheet.kbfit .sheetx .xeye { right: 46px; } .sheetx .xeye[hidden] { display: none; } .xeye svg { width: 19px; height: 19px; }
+  .sheet:has(.xeye:not([hidden])) > :is(.eb, h3) { padding-right: 94px; } .sheet:has(.xeye:not([hidden])) .shead:not(:has(#qpFind)) { padding-right: 110px; }
   .wkc .crow b { font-size: 22px; }
   button.dtx { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; padding-left: 0; padding-right: 0; cursor: pointer; }
   button.dtx:active { opacity: .6; }
@@ -1406,14 +1408,32 @@ const empty = (msg, btn) => `<div class="empty">${coin('calm', 56)}<p>${msg}</p>
 const EYE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 const eyeBtn = () => '';
-const eyeBtnNote = () => `<button class="eyein" data-act="eye" aria-pressed="${!hideAmt}" aria-label="${hideAmt ? 'Tampilkan angka' : 'Sembunyikan angka'}">${hideAmt ? EYE_OFF : EYE_ON}</button>`;
-const toggleEye = () => { hideAmt = !hideAmt; animCount = !hideAmt; render(); };
+const eyeCls = () => document.documentElement.classList.toggle('amt0', hideAmt);
+const toggleEye = () => { hideAmt = !hideAmt; animCount = !hideAmt; eyeCls(); render(); sheetEyeRe(); };
+let sheetEye = null;
+function sheetEyeRe() {
+  if (!sheetOn() || sheetPend || !$('sheet').firstChild) return;
+  const me = document.activeElement && document.activeElement.matches('.xeye'), f = sheetEye, all = () => [...$('sheet').querySelectorAll('input, select, textarea')], k = (x, i) => x.id || i;
+  if (f) f();
+  else if (sheetSelf) {
+    const was = new Map(all().map((x, i) => [k(x, i), x.value])), open = [...$('sheet').querySelectorAll('details')].map(d => d.open);
+    sheetSelf.fn(); all().forEach((x, i) => { if (was.has(k(x, i))) x.value = was.get(k(x, i)); });
+    $('sheet').querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
+  }
+  eyeSheet(); if (me && !$('sheet').querySelector('.xeye').hidden) $('sheet').querySelector('.xeye').focus({ preventScroll: true });
+}
+function eyeSheet() {
+  const b = $('sheet').querySelector('.xeye'); if (!b) return;
+  b.hidden = !$('sheet').querySelector('.mk, #rep') && !/Rp[\d•]/.test($('sheet').textContent);
+  b.innerHTML = hideAmt ? EYE_OFF : EYE_ON; b.setAttribute('aria-pressed', !hideAmt); b.setAttribute('aria-label', hideAmt ? 'Tampilkan angka' : 'Sembunyikan angka');
+}
+eyeCls();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { if (hiddenAt && Date.now() - hiddenAt > 6e5) qDay = null; if (quickMode && D && !apQ) qRender(); setTimeout(() => { kick(); flushQ(); }, 0); if (D && !quickMode && hiddenAt && Date.now() - hiddenAt > SESS_MS()) { lockNow(); } hiddenAt = 0; return; }
   if (!D) return;
   sessTouch(); hiddenAt = Date.now();
   if (document.activeElement) document.activeElement.blur();
-  if (!hideAmt) { hideAmt = true; render(); }
+  if (!hideAmt) { hideAmt = true; eyeCls(); render(); sheetEyeRe(); }
 });
 let animIn = false, animCount = false;
 const infOn = new Set();
@@ -1844,6 +1864,7 @@ const APP = { v: '2.8', sub: 'Uang masuk cukup pakai tanda +, dan semua yang bar
   ['💰', 'Uang masuk pakai tanda +', 'Di Catat, ketik "+100k bca chris" atau "+2jt dividen". Kategori uang masuk bisa ditambah di Setting → Keuangan → Kategori.'],
   ['🏦', 'Rekening baru langsung dikenal', 'Setelah menambah rekening, ketik kata pertamanya di Catat: "kopi 20rb dana".'],
   ['⧉', 'Duplikat transaksi', 'Ketuk catatan, lalu Duplikat. Isinya sama dengan tanggal hari ini, tinggal cek dan simpan. Di Toko juga ada.'],
+  ['👁', 'Mata di dalam panel', 'Di panel yang berisi angka, tombol mata ada di sebelah ✕. Tidak perlu keluar dulu.'],
   ['🎨', 'Tema baru: Ceria dan Retro 70-an', 'Setting → Tampilan. Sekarang ada Kaca, Minimalis, Buku Besar, Ceria, dan Retro 70-an, selain Kaca punya 5 warna. Berlaku di HP masing-masing.'],
   ['⏰', 'Bujet dan tagihan', 'Lonceng memberi tahu saat bujet sudah 50%, 80%, atau terlampaui. Tagihan diingatkan 3 hari sebelumnya ke yang biasa membayarnya.'],
   ['📝', 'Catatan di atas', 'Di Transaksi, catatan jadi judul. Kategori dan cara bayar ada di bawahnya.'],
@@ -1982,12 +2003,12 @@ function paySheet(name, ed) {
   const pOpts = metodeOpts('Bayar');
   let src = ed ? ed.metode : pOpts[0];
   if (src && !pOpts.includes(src)) pOpts.push(src);
-  const amt = ed ? ed.amount : b.left, hide = hideAmt;
+  const amt = ed ? ed.amount : b.left;
   openSheet(`
     <p class="eb">Bayar tagihan</p>
     <h3 id="sheetTitle" tabindex="-1">${esc(name)}</h3>
     <p class="lead">Tidak dihitung sebagai pengeluaran, karena belanjanya sudah tercatat saat memakai kartu.</p>
-    <label class="field">Nominal<input id="yAmt" class="amount${hide ? ' masked' : ''}" inputmode="numeric" placeholder="Rp0" autocomplete="off" value="${amt ? amt.toLocaleString('id-ID') : ''}"></label>
+    <label class="field">Nominal<input id="yAmt" class="amount mk" inputmode="numeric" placeholder="Rp0" autocomplete="off" value="${amt ? amt.toLocaleString('id-ID') : ''}"></label>
     <div id="yDiff" aria-live="polite"></div>
     <fieldset class="chips"><legend>Dibayar dari</legend>${pOpts.map(m => `<button type="button" data-met="${esc(m)}" aria-pressed="${m === src}">${esc(metLbl(m))}</button>`).join('')}</fieldset>
     <label class="field">Tanggal<input id="yDate" type="date" value="${ed ? ed.date : D.today}"></label>
@@ -2386,7 +2407,7 @@ function billEdit(row) {
     <h3 id="sheetTitle" tabindex="-1">${row != null ? esc(f.name) : 'Tambah tagihan'}</h3>
     <label class="field">Nama<input id="bN" maxlength="40" autocomplete="off" value="${esc(f.name)}" placeholder="Misal: IPL, Gaji ART, SPP Kakak"></label>
     <fieldset class="chips"><legend>Kategori</legend>${catChips(cat, 'bcat', true)}</fieldset>
-    <label class="field">Nominal<input id="bA" inputmode="numeric" class="${hideAmt && row != null ? 'masked' : ''}" value="${f.amount ? f.amount.toLocaleString('id-ID') : ''}" placeholder="Kosongkan kalau berubah tiap bulan"></label>
+    <label class="field">Nominal<input id="bA" inputmode="numeric" class="${row != null ? 'mk' : ''}" value="${f.amount ? f.amount.toLocaleString('id-ID') : ''}" placeholder="Kosongkan kalau berubah tiap bulan"></label>
     <label class="field">Tanggal jatuh tempo<input id="bD" inputmode="numeric" maxlength="2" value="${f.due || ''}" placeholder="1 sampai 31, boleh kosong"></label>
     <fieldset class="chips"><legend>Tiap</legend>${[[1, 'Bulan'], [2, '2 bulan'], [3, '3 bulan'], [6, '6 bulan'], [12, 'Tahun']].map(([n, l]) => `<button type="button" data-bev="${n}" aria-pressed="${n === every}">${l}</button>`).join('')}</fieldset>
     <p class="err" id="bErr" role="alert"></p>
@@ -2489,7 +2510,7 @@ function cadEdit(row) {
     <p class="eb">${row != null ? 'Ubah biaya tahunan' : 'Biaya tahunan baru'}</p>
     <h3 id="sheetTitle" tabindex="-1">${row != null ? esc(c.name) : 'Tambah biaya tahunan'}</h3>
     <label class="field">Nama<input id="cN" maxlength="40" autocomplete="off" value="${esc(c.name)}" placeholder="Misal: PBB, Pajak mobil, Asuransi"></label>
-    <label class="field">Nominal per tahun<input id="cA" inputmode="numeric" class="${hideAmt && row != null ? 'masked' : ''}" value="${c.amount ? c.amount.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
+    <label class="field">Nominal per tahun<input id="cA" inputmode="numeric" class="${row != null ? 'mk' : ''}" value="${c.amount ? c.amount.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
     <fieldset class="chips"><legend>Bulan jatuh tempo</legend>${BLN.map((b, i) => `<button type="button" data-cmon="${i + 1}" aria-pressed="${i + 1 === month}">${b}</button>`).join('')}</fieldset>
     <fieldset class="chips"><legend>Kategori saat dibayar</legend>${catChips(cat, 'ccat', true)}</fieldset>
     <p class="err" id="cErr" role="alert"></p>
@@ -2558,7 +2579,7 @@ function bonusSheet(t) {
         <button class="btn block" id="bpSave">Simpan persentase</button></details>
       <p class="err" id="bpErr" role="alert"></p>
       <button class="btn primary block" id="bpGo">Sisihkan sekarang</button>
-      <button class="btn block" data-close>Nanti saja</button>`, '#sheetTitle');
+      <button class="btn block" data-close>Nanti saja</button>`, '#sheetTitle'); sheetEye = draw;
     $('sheet').querySelectorAll('[data-bgoal]').forEach(b => b.onclick = () => { goal = b.dataset.bgoal; draw(); });
     $('bpSave').onclick = () => {
       const v = Object.fromEntries(['tujuan', 'cadangan', 'bebas'].map(k => [k, Math.round(Number($('sheet').querySelector(`[data-bpc=${k}]`).value) || 0)]));
@@ -2842,7 +2863,7 @@ function tkSheet(type, t, keep) {
     openSheet(`<p class="eb">Gaji pemilik</p><h3 id="sheetTitle" tabindex="-1">${fmt(t.amount)}</h3>
       <p class="lead">Diambil ${dayLabel(t.date)} dan tercatat sebagai pemasukan rumah (Toko kue). Kalau salah, hapus lalu catat ulang.</p>
       <button class="btn block" id="tDel">Hapus</button><button class="btn block" data-close>Tutup</button>`, '#sheetTitle');
-    $('tDel').onclick = () => tkDel(t);
+    $('tDel').onclick = () => tkDel(t); sheetEye = () => tkSheet(type, t, keep);
     return;
   }
   type = t ? t.type : type;
@@ -2959,11 +2980,10 @@ function tkAmbil() {
     $('gCan').innerHTML = `<p class="hint" style="margin:0">Bisa diambil</p><p class="gcan">${v(c.can)}</p>
       <dl class="sched">${row('Laba terkumpul', v(c.laba))}${row('Sudah diambil', v(c.ambil))}</dl>
       <p class="hint" style="margin:8px 0 0">${c.can || !see ? 'Laba dihitung dengan HPP ' + hppPct() + '%, jadi ini perkiraan.' : c.laba <= 0 ? 'Belum ada laba yang terkumpul.' : 'Laba yang terkumpul sudah diambil semua.'}</p>
-      ${see ? (c.can ? '<button type="button" class="btn small" id="gAll" style="margin-top:10px">Ambil semua</button>' : '') : '<button type="button" class="btn small" id="gSee" style="margin-top:10px">👁 Lihat angkanya</button>'}`;
-    if ($('gSee')) $('gSee').onclick = () => { see = true; draw(); over(); };
+      ${see ? (c.can ? '<button type="button" class="btn small" id="gAll" style="margin-top:10px">Ambil semua</button>' : '') : ''}`;
     if ($('gAll')) $('gAll').onclick = () => { $('gA').value = c.can.toLocaleString('id-ID'); over(); }; };
   const to = () => { $('gTo').textContent = 'Tercatat sebagai pemasukan rumah. ' + (!tr ? '' : rek === tr ? 'Saldo ' + tr + ' tetap, karena uangnya sudah di sana.' : 'Saldo ' + tr + ' berkurang' + (rek === 'Tunai' ? '.' : ', ' + rek + ' bertambah.')); };
-  draw(); to();
+  draw(); to(); sheetEye = () => { see = !hideAmt; draw(); over(); };
   $('gA').oninput = e => { fmtInput(e.target); over(); };
   $('sheet').querySelectorAll('[data-gm]').forEach(b => b.onclick = () => { rek = b.dataset.gm; to(); $('sheet').querySelectorAll('[data-gm]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   $('gSave').onclick = () => {
@@ -2982,7 +3002,7 @@ function tkSet() {
     <p class="eb">Toko kue</p>
     <h3 id="sheetTitle" tabindex="-1">Atur toko</h3>
     <label class="field">Nama toko<input id="sN" maxlength="40" autocomplete="off" value="${esc(k.name)}"></label>
-    <label class="field">Kas awal toko<input id="sM" inputmode="numeric" class="${hideAmt ? 'masked' : ''}" value="${k.modal ? k.modal.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
+    <label class="field">Kas awal toko<input id="sM" inputmode="numeric" class="mk" value="${k.modal ? k.modal.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
     <p class="hint">Uang toko saat mulai dicatat di Duit In. Kas toko = kas awal + penjualan − semua belanja − gaji pemilik.</p>
     <label class="field">HPP (% dari penjualan)<input id="sH" inputmode="numeric" maxlength="3" value="${hppPct()}"></label>
     <p class="hint">Perkiraan modal bahan + kemasan. Laba = penjualan − HPP − biaya lain (ongkir, promosi, peralatan, operasional).</p>
@@ -3020,14 +3040,15 @@ function budgetSheet() {
     <p class="lead">Kosongkan kalau kategori itu tidak perlu dibatasi.</p>
     ${Object.keys(budgetSuggest()).length ? '<button class="btn block" id="bSug" style="margin-bottom:12px">📊 Isi dengan saran (rata-rata 3 bulan)</button>' : ''}
     ${Object.keys(now).length > 1 ? '<button class="btn block" data-order="bud" style="margin-bottom:12px">⇅ Ubah urutan bujet</button>' : ''}
-    ${(D.groups || []).map(g => `<label class="field budf"><span>${g[1]} Total ${esc(g[0])}</span><input inputmode="numeric" data-bud="G:${esc(g[0])}" class="${hideAmt ? 'masked' : ''}" placeholder="Tanpa batas" value="${now['G:' + g[0]] ? now['G:' + g[0]].toLocaleString('id-ID') : ''}"></label>`).join('')}
-    ${D.cats.map(c => `<label class="field budf"><span>${c[1]} ${esc(c[0])}</span><input inputmode="numeric" data-bud="${esc(c[0])}" class="${hideAmt ? 'masked' : ''}" placeholder="Tanpa batas" value="${now[c[0]] ? now[c[0]].toLocaleString('id-ID') : ''}"></label>`).join('')}
+    ${(D.groups || []).map(g => `<label class="field budf"><span>${g[1]} Total ${esc(g[0])}</span><input inputmode="numeric" data-bud="G:${esc(g[0])}" class="mk" placeholder="Tanpa batas" value="${now['G:' + g[0]] ? now['G:' + g[0]].toLocaleString('id-ID') : ''}"></label>`).join('')}
+    ${D.cats.map(c => `<label class="field budf"><span>${c[1]} ${esc(c[0])}</span><input inputmode="numeric" data-bud="${esc(c[0])}" class="mk" placeholder="Tanpa batas" value="${now[c[0]] ? now[c[0]].toLocaleString('id-ID') : ''}"></label>`).join('')}
     <p class="err" id="bErr" role="alert"></p>
     <button class="btn primary block" id="bSave">Simpan bujet</button>
     <button class="btn block" data-close>Batal</button>`, '#sheetTitle');
   $('sheet').querySelectorAll('[data-bud]').forEach(i => i.oninput = e => fmtInput(e.target));
   const sug = budgetSuggest();
-  $('sheet').querySelectorAll('[data-bud]').forEach(i => { if (sug[i.dataset.bud]) { const h = document.createElement('small'); h.className = 'bsug'; h.textContent = 'saran ' + short(sug[i.dataset.bud]); i.parentNode.querySelector('span').appendChild(h); } });
+  sheetEye = () => $('sheet').querySelectorAll('[data-bud]').forEach(i => { if (sug[i.dataset.bud]) { const l = i.parentNode.querySelector('span'), h = l.querySelector('.bsug') || document.createElement('small'); h.className = 'bsug'; h.textContent = 'saran ' + short(sug[i.dataset.bud]); l.appendChild(h); } });
+  sheetEye();
   if ($('bSug')) $('bSug').onclick = () => { $('sheet').querySelectorAll('[data-bud]').forEach(i => { if (sug[i.dataset.bud]) i.value = sug[i.dataset.bud].toLocaleString('id-ID'); }); toast('Saran diisi, cek lalu Simpan'); };
   $('bSave').onclick = async () => {
     const p = {}; $('sheet').querySelectorAll('[data-bud]').forEach(i => { const v = parseRp(i.value); if (v) p[i.dataset.bud] = v; });
@@ -3354,7 +3375,7 @@ function rutinSheet(i, jenisNew) {
     <h3 id="sheetTitle" tabindex="-1">${r.row ? (masuk ? '💼 ' : '🔁 ') + esc(r.note) : masuk ? 'Pemasukan tiap bulan' : 'Pindah tiap bulan'}</h3>
     ${r.row ? '' : `<div class="seg" style="margin-bottom:12px"><button data-rjenis="Masuk" aria-pressed="${masuk}">Pemasukan</button><button data-rjenis="Pindah" aria-pressed="${!masuk}">Pindah rekening</button></div>`}
     <label class="field">Nama<input id="uN" maxlength="40" autocomplete="off" value="${esc(r.note)}" placeholder="${masuk ? 'Misal: Gaji' : 'Misal: Jatah bulanan'}"></label>
-    <label class="field">Nominal<input id="uA" inputmode="numeric" class="${hideAmt && r.row ? 'masked' : ''}" value="${r.amount ? r.amount.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
+    <label class="field">Nominal<input id="uA" inputmode="numeric" class="${r.row ? 'mk' : ''}" value="${r.amount ? r.amount.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
     <label class="field">Tanggal tiap bulan<input id="uD" type="number" inputmode="numeric" min="1" max="31" value="${r.day}"></label>
     <fieldset class="chips"><legend>${masuk ? 'Kategori' : 'Dari'}</legend>${chips('udari', dari, masuk ? (D.incs || []).map(c => c[0]).filter(c => c !== 'Reimburse') : null)}</fieldset>
     <fieldset class="chips"><legend>${masuk ? 'Masuk ke' : 'Ke'}</legend>${chips('uke', ke, masuk ? rekNames() : null)}</fieldset>
@@ -3391,7 +3412,7 @@ function gajiSheet(row, m) {
     <p class="eb">Gaji akrual · ${ymLabel(m)}</p>
     <h3 id="sheetTitle" tabindex="-1">💼 ${esc(r.note)} sudah cair?</h3>
     ${own.length ? `<div class="card" style="margin-bottom:12px">${own.map(t => txRow(t, true)).join('')}<button class="btn primary block" id="kOwn">Ini gajinya, sudah saya catat</button></div>` : ''}
-    <label class="field">Yang diterima<input id="kA" inputmode="numeric" class="${hideAmt ? 'masked' : ''}" value="${r.amount.toLocaleString('id-ID')}"></label>
+    <label class="field">Yang diterima<input id="kA" inputmode="numeric" class="mk" value="${r.amount.toLocaleString('id-ID')}"></label>
     <p class="hint" id="kD" style="margin:-6px 0 14px" aria-live="polite"></p>
     <label class="field">Tanggal cair<input id="kT" type="date" max="${D.today}" value="${x.date < D.today ? x.date : D.today}"></label>
     ${metodeChips(rekNames().includes(met) ? rekNames() : [met, ...rekNames()], met, 'Masuk ke')}
@@ -3400,7 +3421,7 @@ function gajiSheet(row, m) {
     <button class="btn block" id="kNo">Tidak ada gaji bulan ini</button>
     <button class="btn block" data-close>Belum cair</button>`, '#sheetTitle');
   const diff = () => { const d = parseRp($('kA').value) - r.amount; $('kD').textContent = !d ? 'Sama dengan akrualnya.' : short(Math.abs(d)) + (d > 0 ? ' lebih besar' : ' lebih kecil') + ' dari akrual ' + short(r.amount) + '.'; };
-  diff(); $('kA').oninput = e => { fmtInput(e.target); diff(); }; wireChips(v => { met = v; });
+  diff(); sheetEye = diff; $('kA').oninput = e => { fmtInput(e.target); diff(); }; wireChips(v => { met = v; });
   if (own.length) $('kOwn').onclick = () => send({}, null, () => 'Oke, memakai yang sudah dicatat');
   $('kNo').onclick = () => send({}, null, () => 'Gaji ' + ymLabel(m) + ' dilewati');
   $('kOk').onclick = () => {
@@ -3553,7 +3574,7 @@ function pjSheet(name, ed) {
       ${name ? '' : `<label class="field">Nama orang<input id="pN" maxlength="30" autocomplete="off" list="pjNames" placeholder="Misal: Om Budi"></label><datalist id="pjNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`}
       <div class="seg" style="grid-template-columns:1fr 1fr"><button data-pjdir="out" aria-pressed="${dir === 'out'}">Uang keluar</button><button data-pjdir="in" aria-pressed="${dir === 'in'}">Uang masuk</button></div>
       <p class="hint" style="margin-top:-4px">${dir === 'out' ? 'Kita meminjamkan, atau membayar utang kita.' : 'Pinjaman kita dibayar kembali, atau kita meminjam.'}</p>
-      <label class="field">Nominal<input id="pA" inputmode="numeric" class="amount${ed && hideAmt ? ' masked' : ''}" placeholder="Rp0" autocomplete="off" value="${ed ? Math.abs(ed.amount).toLocaleString('id-ID') : ''}"></label>
+      <label class="field">Nominal<input id="pA" inputmode="numeric" class="amount${ed ? ' mk' : ''}" placeholder="Rp0" autocomplete="off" value="${ed ? Math.abs(ed.amount).toLocaleString('id-ID') : ''}"></label>
       ${!ed && name && bal && (dir === 'in') === (bal > 0) ? `<button type="button" class="btn small" id="pAll" style="margin:-4px 0 10px">Lunasi: isi ${fmt(Math.abs(bal))}</button>` : ''}
       ${metodeChips(mOpts, met, dir === 'out' ? 'Dari' : 'Masuk ke')}
       <label class="field">Tanggal<input id="pD" type="date" value="${ed ? ed.date : D.today}"></label>
@@ -3564,7 +3585,8 @@ function pjSheet(name, ed) {
     $('pA').oninput = e => fmtInput(e.target);
     if ($('pAll')) $('pAll').onclick = () => { $('pA').value = Math.abs(bal).toLocaleString('id-ID'); $('pT').focus(); };
     wireChips(v => met = v);
-    $('sheet').querySelectorAll('[data-pjdir]').forEach(x => x.onclick = () => { const keep = { a: $('pA').value, d: $('pD').value, t: $('pT').value, n: $('pN') && $('pN').value }; dir = x.dataset.pjdir; draw(); $('pA').value = keep.a; $('pD').value = keep.d; $('pT').value = keep.t; if ($('pN')) $('pN').value = keep.n; });
+    const again = () => { const keep = { a: $('pA').value, d: $('pD').value, t: $('pT').value, n: $('pN') && $('pN').value }; draw(); $('pA').value = keep.a; $('pD').value = keep.d; $('pT').value = keep.t; if ($('pN')) $('pN').value = keep.n; };
+    $('sheet').querySelectorAll('[data-pjdir]').forEach(x => x.onclick = () => { dir = x.dataset.pjdir; again(); }); if (!ed) sheetEye = again;
     $('pSave').onclick = () => {
       const who = name || $('pN').value.trim(), amount = parseRp($('pA').value), date = $('pD').value;
       if (!who) return $('pErr').textContent = 'Isi nama orang';
@@ -3669,7 +3691,7 @@ function projSheet(row) {
       <h3 id="sheetTitle" tabindex="-1">${p.row ? '🏗️ ' + esc(p.name) : 'Renovasi atau proyek rumah'}</h3>
       ${p.row ? `<p class="summary">Terpakai <b>${short(projUsed(p))}</b>${p.budget ? ' dari ' + short(p.budget) : ''} · ${txs.length} catatan</p>` : '<p class="lead">Pengeluaran Renovasi dan Tukang bisa ditandai ke proyek ini saat mencatat.</p>'}
       <label class="field">Nama proyek<input id="pjN" maxlength="40" autocomplete="off" value="${esc(keep ? keep.n : p.name)}" placeholder="Misal: Renov dapur"></label>
-      <label class="field">Anggaran total<input id="pjB" inputmode="numeric" class="${hideAmt && p.row ? 'masked' : ''}" value="${keep ? keep.b : p.budget ? p.budget.toLocaleString('id-ID') : ''}" placeholder="Rp0 (boleh kosong)"></label>
+      <label class="field">Anggaran total<input id="pjB" inputmode="numeric" class="${p.row ? 'mk' : ''}" value="${keep ? keep.b : p.budget ? p.budget.toLocaleString('id-ID') : ''}" placeholder="Rp0 (boleh kosong)"></label>
       <label class="field">Mulai<input id="pjS" type="date" value="${keep ? keep.s : p.start}"></label>
       <p class="eb" style="margin:14px 0 6px">Termin tukang (borongan)</p>
       <div class="card" style="margin-bottom:10px;padding:4px 12px">${ter.length ? ter.map((t, i) => `<div class="tmrow">
@@ -3686,6 +3708,7 @@ function projSheet(row) {
     $('pjB').oninput = e => fmtInput(e.target);
     $('sheet').querySelectorAll('[data-ta]').forEach(x => x.oninput = e => fmtInput(e.target));
     const read = () => $('sheet').querySelectorAll('[data-tn]').forEach(x => { const i = +x.dataset.tn; ter[i].n = x.value.trim(); ter[i].a = parseRp($('sheet').querySelector(`[data-ta="${i}"]`).value); ter[i].d = $('sheet').querySelector(`[data-td="${i}"]`).value; });
+    sheetEye = () => { read(); draw(); };
     $('pjAdd').onclick = () => { read(); ter.push({ n: ter.length ? 'Termin ' + (ter.length + 1) : 'DP', a: 0, d: '', tx: '' }); draw(); };
     $('sheet').querySelectorAll('[data-tdel]').forEach(b => b.onclick = () => { read(); ter.splice(+b.dataset.tdel, 1); draw(); });
     $('pjSave').onclick = () => {
@@ -3820,14 +3843,14 @@ function rekSheet(name) {
   const r = name ? (D.rek || []).find(x => x.name === name) : { row: null, name: '', start: 0, date: D.today, old: 0, jenis: 'bank' };
   if (!r) return;
   if (name && r.row == null) return toast('Rekening baru masih disimpan, coba sebentar lagi');
-  const bal = name ? rekBal(r) : 0, un = name ? unrekOf(r) : 0, ln = name && rekLine(r), mask = hideAmt && name ? ' masked' : '', lock = name && rekLockOf(r, '9999');
+  const bal = name ? rekBal(r) : 0, un = name ? unrekOf(r) : 0, ln = name && rekLine(r), mask = name ? ' mk' : '', lock = name && rekLockOf(r, '9999');
   const lastS = name && D.tx.filter(t => t.type === 'Sesuai' && t.metode === name).sort((a, b) => a.date.localeCompare(b.date)).pop(), since = lock ? D.tx.filter((t, i) => !rekSkip(t, r) && rekNew(t, i, lock) && rekAmt(t, name)).concat(tkRows().filter((t, j) => t.date >= r.date && tkAmt(t, name) && tkNew(t, j, lock))) : [];
   const before = name ? D.tx.filter(t => rekAmt(t, name)).concat(tkRows().filter(t => tkAmt(t, name))).filter(t => !since.includes(t)) : [], amtOf = t => D.tx.includes(t) ? rekAmt(t, name) : tkAmt(t, name);
   openSheet(`
     <p class="eb">${name ? (r.jenis === 'e-wallet' ? 'E-wallet' : 'Rekening') : 'Rekening / e-wallet baru'}</p>
     <h3 id="sheetTitle" tabindex="-1">${name ? metIco(r.name) + ' ' + esc(r.name) : 'Tambah rekening'}</h3>
     ${name ? `<div class="s2p"><div class="card" style="margin-bottom:14px"><div class="crow"><div class="grow"><b>Saldo sekarang</b><span class="multi">${lastS ? 'terakhir dicocokkan ' + dayLabel(lastS.date) : 'belum pernah dicocokkan'}${un ? ' · unrekon ' + short(un) : ''}</span></div><span class="amt">${fmt(bal)}</span></div><div class="seg" role="group" aria-label="Grafik" style="grid-template-columns:1fr 1fr;margin:4px 0 8px"><button type="button" data-rekg="io" aria-pressed="${rekG === 'io'}">Masuk & keluar</button><button type="button" data-rekg="sal" aria-pressed="${rekG === 'sal'}">Saldo</button></div><div id="rekG">${rekChart(r, ln)}</div></div>
-    <label class="field">Saldo akhir sebenarnya (lihat di m-banking)<input id="rA" inputmode="numeric" class="amount${hideAmt ? ' masked' : ''}" placeholder="Rp0" autocomplete="off"></label>
+    <label class="field">Saldo akhir sebenarnya (lihat di m-banking)<input id="rA" inputmode="numeric" class="amount mk" placeholder="Rp0" autocomplete="off"></label>
     <button class="btn primary block" id="rRek">Cocokkan saldo</button>
     <p class="err" id="rErrA" role="alert"></p><p class="hint" style="margin-bottom:22px">${lastS && !lock ? 'Pencocokan ' + dayLabel(lastS.date) + ' belum terkunci, jadi saldonya masih bisa bergeser. Cocokkan sekali lagi.' : 'Setelah dicocokkan saldo terkunci: catatan sebelumnya boleh diubah atau dihapus. Selisihnya tidak dihitung pengeluaran.'}</p></div>
     ${lock ? `<h4>Sejak dicocokkan · ${since.length} catatan</h4>${since.length ? `<div class="card">${byNew(since).map(t => accRow(t, amtOf(t))).join('')}</div>` : '<p class="hint">Belum ada, jadi saldonya sama dengan yang kamu isi.</p>'}${accFold('Sebelum dicocokkan', before, amtOf)}`
@@ -3993,6 +4016,7 @@ function trashSheet() {
     <p class="eb">Disimpan 30 hari</p>
     <h3 id="sheetTitle" tabindex="-1">Baru dihapus</h3>
     ${L.map(t => `<div class="crow"><span class="emo" aria-hidden="true">${t.src === 'toko' ? '🧁' : '🧾'}</span><div class="grow"><b>${esc(t.cat)} · ${fmt(t.amount)}</b><span class="multi">${esc(fmtTgl(t.date))}${t.note ? ' · ' + esc(t.note) : ''} · dihapus ${esc(fmtTgl(t.at.slice(0, 10)))}</span></div><button class="btn small" data-untrash="${esc(t.src + '|' + t.id)}">Pulihkan</button></div>`).join('') || '<p class="muted">Tidak ada.</p>'}`, '#sheetTitle');
+  sheetEye = trashSheet;
 }
 function importSheet() {
   openSheet(`
@@ -4047,12 +4071,13 @@ function reportSheet() {
     <p class="eb">Siap dibagikan</p>
     <h3 id="sheetTitle" tabindex="-1">Laporan ${ymLabel(cur)}${fWho === 'all' ? '' : ' · ' + esc(nameOf(fWho))}</h3>
     <p class="lead">Ringkasan pemasukan, pengeluaran, kategori, dan tujuan. Simpan sebagai gambar untuk arsip atau dikirim.</p>
-    <div class="note${hideAmt ? ' warn' : ' demo'}" style="margin:0 0 12px"><div><b>${hideAmt ? 'Angka di gambar disembunyikan' : 'Angka di gambar ditampilkan'}</b><span>Ketuk ikon mata untuk ${hideAmt ? 'menampilkan' : 'menyembunyikan'}.</span></div>${eyeBtnNote()}</div>
+    <div class="note${hideAmt ? ' warn' : ' demo'}" style="margin:0 0 12px"><div><b>${hideAmt ? 'Angka di gambar disembunyikan' : 'Angka di gambar ditampilkan'}</b><span>Ketuk ikon mata di kanan atas untuk ${hideAmt ? 'menampilkan' : 'menyembunyikan'}.</span></div></div>
     <div class="rep" id="rep">Menyiapkan gambar…</div>
     <p class="hint">Kalau tombol tidak jalan, tekan lama gambar lalu pilih Simpan gambar.</p>
     <div class="row2"><button class="btn" data-close>Tutup</button><button class="btn primary" id="rSave" disabled>Simpan gambar</button></div>`, '#sheetTitle');
+  const rep = $('rep'); sheetEye = reportSheet;
   drawReport().then(url => {
-    if (!$('rep')) return;
+    if ($('rep') !== rep) return;
     $('rep').innerHTML = `<img src="${url}" alt="Laporan ${ymLabel(cur)}">`;
     $('rSave').disabled = false;
     $('rSave').onclick = () => saveImage(url, 'Laporan-Duit-In-' + cur + '.png');
@@ -4334,12 +4359,12 @@ function openSheet(html, focusSel, cls, keep) {
     if (keep && top && top.k === keep.k) { ret = up.pop(); if (!quickMode) { hSkip++; history.back(); } }
     else if (sheetSelf && !sheetPend) { up.push({ ...sheetSelf, y, full }); deep = true; if (!quickMode) H.push({ v: view, s: 1 }); }
   }
-  sheetPend = false; sheetSelf = keep || null;
+  sheetPend = false; sheetSelf = keep || null; sheetEye = null;
   $('sheetWrap').classList.toggle('two', two); if (!stay) S2.off();
   $('sheet').className = 'sheet' + (cls ? ' ' + cls : '');
   if (!hSheet && !quickMode) { hSheet = true; H.push({ v: view, s: 1 }); }
   clearTimeout(sheetT); $('sheetWrap').classList.remove('out');
-  $('sheet').innerHTML = '<div class="sheetx"><button type="button" data-close aria-label="Tutup">✕</button></div>' + html; $('sheetWrap').hidden = false; dateUI($('sheet'));
+  $('sheet').innerHTML = '<div class="sheetx"><button type="button" class="xeye" data-act="eye" hidden></button><button type="button" data-close aria-label="Tutup">✕</button></div>' + html; $('sheetWrap').hidden = false; dateUI($('sheet')); eyeSheet(); queueMicrotask(eyeSheet);
   if (two && !$('sheet').querySelector('.s2top')) { const h = $('sheetTitle'), e = h.previousElementSibling, w = document.createElement('div'); w.className = 'shead s2top'; w.innerHTML = '<button type="button" class="s2grip"></button>'; h.before(w); if (e && e.matches('.eb')) w.append(e); w.append(h); }
   const f = $('sheet').querySelector(focusSel || '#sheetTitle, input'); if (f) f.focus({ preventScroll: two || !!ret });
   const wide = ret ? ret.full : same && full;
@@ -4478,11 +4503,11 @@ function addSheet(type, ed, draft) {
   let met = draft.cad ? CADG : same && src.metode ? src.metode : draft.metode || pref || (type === 'Keluar' ? ((D.cards || []).find(c => /everyday/i.test(c)) || mOpts[0]) : mOpts[0]);
   if (met && !mOpts.includes(met)) mOpts.push(met);
   if (type === 'Pindah' && !same) sel = (opts.find(o => o[0] !== met) || [''])[0];
-  const date = draft.date || (cur === thisMonth() ? todayNow() : cur + '-01'), hide = src && hideAmt;
+  const date = draft.date || (cur === thisMonth() ? todayNow() : cur + '-01');
   openSheet(`
     <h3 id="sheetTitle" tabindex="-1">${ed ? 'Ubah transaksi' : src ? 'Duplikat transaksi' : 'Catat'}</h3>
     <div class="seg seg4" style="grid-template-columns:1fr 1fr 1fr 1.5fr"><button data-type="Keluar" aria-pressed="${type === 'Keluar'}">Keluar</button><button data-type="Masuk" aria-pressed="${type === 'Masuk'}">Masuk</button><button data-type="Setor" aria-pressed="${type === 'Setor'}">Tabung</button><button data-type="Pindah" aria-pressed="${type === 'Pindah'}">Pindah dana</button></div>
-    <label class="field">Nominal<input id="fAmt" class="amount${hide ? ' masked' : ''}" inputmode="numeric" placeholder="Rp0" autocomplete="off" value="${draft.amount ? draft.amount.toLocaleString('id-ID') : ''}"></label>
+    <label class="field">Nominal<input id="fAmt" class="amount${src ? ' mk' : ''}" inputmode="numeric" placeholder="Rp0" autocomplete="off" value="${draft.amount ? draft.amount.toLocaleString('id-ID') : ''}"></label>
     ${type === 'Pindah' ? (rekNames().length ? metodeChips(mOpts, met, 'Dari') : '<p class="hint">Belum ada rekening. Tambahkan di menu Aset dulu supaya bisa pindah dana.</p>') : ''}
     <fieldset class="chips"><legend>${type === 'Setor' ? 'Tujuan' : type === 'Pindah' ? 'Ke' : 'Kategori'}</legend>
       ${type === 'Keluar' ? catQuick(sel) : opts.map(o => `<button type="button" data-cat="${esc(o[0])}" aria-pressed="${o[0] === sel}">${esc(o[1])}</button>`).join('')}</fieldset>
@@ -4573,10 +4598,10 @@ function goalSheet(i) {
     <h3 id="sheetTitle" tabindex="-1">${g.row ? esc(g.icon) + ' ' + esc(g.name) : 'Mau nabung untuk apa?'}</h3>
     <label class="field">Nama<input id="gN" maxlength="40" autocomplete="off" value="${esc(g.name)}" placeholder="Misal: Umroh, DP rumah"></label>
     <fieldset class="chips"><legend>Ikon</legend>${icons.map(x => `<button type="button" data-gicon="${x}" aria-pressed="${x === icon}" aria-label="Ikon ${x}">${x}</button>`).join('')}</fieldset>
-    <label class="field">Target<input id="gT" inputmode="numeric" class="${hideAmt && g.row ? 'masked' : ''}" value="${g.target && !g.pct ? g.target.toLocaleString('id-ID') : ''}" placeholder="Rp0" ${g.pct ? 'disabled' : ''}></label>
+    <label class="field">Target<input id="gT" inputmode="numeric" class="${g.row ? 'mk' : ''}" value="${g.target && !g.pct ? g.target.toLocaleString('id-ID') : ''}" placeholder="Rp0" ${g.pct ? 'disabled' : ''}></label>
     <label class="field">Atau % dari pemasukan (opsional)<input id="gP" inputmode="decimal" maxlength="5" autocomplete="off" value="${g.pct || ''}" placeholder="Misal 10"></label>
     <p class="hint" style="margin-top:-6px">Isi persen kalau targetnya ikut gaji. Target Rp dihitung otomatis dari pemasukan Januari sampai bulan target di tahun yang sama.</p>
-    <label class="field">Saldo awal (sebelum dicatat di aplikasi)<input id="gS" inputmode="numeric" class="${hideAmt && g.row ? 'masked' : ''}" value="${g.start ? g.start.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
+    <label class="field">Saldo awal (sebelum dicatat di aplikasi)<input id="gS" inputmode="numeric" class="${g.row ? 'mk' : ''}" value="${g.start ? g.start.toLocaleString('id-ID') : ''}" placeholder="Rp0"></label>
     <label class="field">Target tercapai (bulan)<input id="gD" type="month" value="${g.date}"></label>
     <p class="err" id="gErr" role="alert"></p>
     <button class="btn primary block" id="gSave">${g.row ? 'Simpan' : 'Tambah tujuan'}</button>
@@ -4749,7 +4774,7 @@ document.addEventListener('click', e => {
   else if (act === 'trash') trashSheet();
   else if (act === 'pin') pinSheet();
   else if (act === 'report') reportSheet();
-  else if (act === 'eye') { toggleEye(); if ($('rep')) reportSheet(); }
+  else if (act === 'eye') toggleEye();
   else if (act === 'goalnew') goalSheet(null);
   else if (act === 'reimb') reimbSheet();
   else if (act === 'subs') subsSheet();
