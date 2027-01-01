@@ -1823,12 +1823,19 @@ function pgGo(k) {
   document.addEventListener('touchend', () => end(false), { passive: true }); document.addEventListener('touchcancel', () => end(true), { passive: true });
 }
 addEventListener('resize', () => { if (!pg) pgPut(); }); if (document.fonts) document.fonts.ready.then(() => { if (!pg && D) pgPut(); });
-const bellOk = () => { try { return JSON.parse(localStorage.getItem('duit-bellok') || '[]'); } catch (e) { return []; } };
-const bellAck = k => { try { localStorage.setItem('duit-bellok', JSON.stringify([...new Set(bellOk().concat(k))].slice(-300))); } catch (e) {} };
+const bellLoc = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+const bellPut = (k, l) => { try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) {} };
+const okKey = () => 'duit-bellok-' + D.who;
+const bellOk = () => [...new Set(((D.bell || {}).ok || []).concat(bellLoc(okKey())))];
+const bellAck = k => { bellPut(okKey(), [...new Set(bellLoc(okKey()).concat(k))].slice(-300)); enqueue('bellset', { ok: k }); };
+function bellUp() {
+  const old = bellLoc('duit-bellok'); if (!D.bell || !old.length) return;
+  bellAck(old); try { localStorage.removeItem('duit-bellok'); } catch (e) {}
+}
 const bk = l => ` data-bk="${esc(l.join('\n'))}"`;
 const bellKeys = h => [...h.matchAll(/ data-bk="([^"]*)"/g)].map(m => m[1].split('\n'));
 const seenKey = () => 'duit-lihat-' + D.who;
-const bellSeen = () => { try { return JSON.parse(localStorage.getItem(seenKey()) || '[]'); } catch (e) { return []; } };
+const bellSeen = () => ((D.bell || {}).lihat || []).concat(bellLoc(seenKey()));
 let bellNow = null; // yang baru saat lonceng dibuka, diberi titik selama lembarnya terbuka
 const nt = (b, t, keys, attr, l = 'Lihat', cls = '') => `<div class="note${cls}"${bk(keys)}><div><b>${b}</b><span>${esc(t)}</span></div><button class="btn small" ${attr}>${l}</button></div>`;
 const more = (l, n = 3) => l.slice(0, n).join(', ') + (l.length > n ? ` +${l.length - n} lagi` : '');
@@ -1929,6 +1936,7 @@ function bellHtml() {
   return { h, n: (h.match(/class="note/g) || []).length, keys: keys.flat(), u: keys.filter(l => l.some(k => !seen.has(k))).length };
 }
 function bellDraw() {
+  bellUp();
   const { n, u } = bellHtml(), b = $('bellTop');
   b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${u ? `<i>${u}</i>` : ''}`;
   b.setAttribute('aria-label', u ? u + ' notifikasi baru' : n ? 'Notifikasi, ' + n + ' perlu perhatian, sudah dilihat' : 'Notifikasi, tidak ada yang baru');
@@ -1937,7 +1945,7 @@ function notesSheet() {
   if (!isTk(view) && cur !== thisMonth()) { cur = thisMonth(); render(); }
   const { h, n, keys } = bellHtml(), seen = new Set(bellSeen());
   if (!bellNow) bellNow = new Set(keys.filter(k => !seen.has(k)));
-  try { localStorage.setItem(seenKey(), JSON.stringify(keys)); } catch (e) {}
+  bellPut(seenKey(), keys); if (D.bell && keys.some(k => !D.bell.lihat.includes(k))) { D.bell.lihat = keys; enqueue('bellset', { lihat: keys }); }
   bellDraw();
   openSheet(`<h3 id="sheetTitle" tabindex="-1">Perlu perhatian</h3>${n ? `<div class="nlist">${h}</div>` : '<p class="lead">Semua aman, tidak ada yang perlu dicek 👍</p>'}<button class="btn block" data-close style="margin-top:14px">Tutup</button>`, '#sheetTitle', 'two', { k: 'notesSheet', fn: () => notesSheet() });
   $('sheet').querySelectorAll('.nlist .note').forEach(x => { if (x.dataset.bk.split('\n').some(k => bellNow.has(k) || bellNow.has(esc(k)))) x.querySelector('b').insertAdjacentHTML('beforeend', '<i class="nnew"><span class="sr">baru</span></i>'); });
@@ -5004,6 +5012,7 @@ function demoApi(pin, action, p) {
     else DB.rutin.push({ akr: !!p.akr, row: Math.max(1, ...DB.rutin.map(r => r.row)) + 1, jenis: p.jenis || 'Pindah', note: p.note || 'Jatah bulanan', dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, last: p.last || DB.today.slice(0, 7), oleh: who });
   }
   else if (action === 'emailset') {}
+  else if (action === 'bellset') { const b = (DB.bell = DB.bell || {})[who] = (DB.bell[who] || { ok: [], lihat: [] }); if (p.ok) b.ok = b.ok.concat(p.ok); if (p.lihat) b.lihat = p.lihat; }
   else if (action === 'gajicair') {
     const r = DB.rutin.find(x => x.row === p.row);
     if (r.last < p.m) { r.last = p.m; if (p.amount) DB.tx.push({ id: 'g' + r.row + 'm' + p.m.replace('-', ''), date: p.date, type: 'Masuk', cat: r.dari, amount: p.amount, note: r.note, metode: p.metode, oleh: r.oleh }); }
@@ -5041,7 +5050,7 @@ function demoApi(pin, action, p) {
  out.budgets = Object.fromEntries(byOrder(Object.entries(out.budgets || {}), o.bud || [], e => e[0])); out.from = addM(DB.today.slice(0, 7), -1); out.tx = out.tx.filter(t => t.type !== 'Keluar' || t.date >= out.from + '-01'); out.goalsArch = out.goals.filter(g => g.arsip); out.goals = out.goals.filter(g => !g.arsip);
   out.rfrom = out.from; out.htab = o.htab || []; out.ttab = o.ttab || []; out.prod = DEMO_PROD;
   out.rek = byOrder(out.rek, o.rek || [], r => r.name).map(r => ({ ...r, old: -sum(DB.tx.filter(t => t.type === 'Keluar' && t.metode === r.name && t.date >= r.date && t.date < out.from + '-01')) }));
-  return Object.assign(out, { imported, who, pinDefault: who === 'istri' ? DB.pinIstri === '2468' : DB.pin === '1234', istriPinDefault: DB.pinIstri === '2468', quickUrl: '?m=catat&k=' + (who === 'istri' ? 'demo-i' : 'demo-s'), tokoUrl: '', bayar: (DB.bayar || {})[who] || '' });
+  return Object.assign(out, { imported, who, pinDefault: who === 'istri' ? DB.pinIstri === '2468' : DB.pin === '1234', istriPinDefault: DB.pinIstri === '2468', quickUrl: '?m=catat&k=' + (who === 'istri' ? 'demo-i' : 'demo-s'), tokoUrl: '', bayar: (DB.bayar || {})[who] || '', bell: (DB.bell || {})[who] || { ok: [], lihat: [] } });
 }
 const DEMO_PROD = [];
 const DEMO_ASSETS = { at: new Date().toISOString(), missing: [], max: 40 };
