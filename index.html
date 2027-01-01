@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '59a0a71e';
+window.BOOT_V = 'dccb544f';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -2017,15 +2017,27 @@ const autoTx = () => { const ok = bellOk(), from = addD(D.today, -7); return D.t
 const dueSoon = () => dueItems().filter(x => { const n = x.d ? dayDiff(D.today, x.d) : 99; return !x.paid && n <= 3 && (n < 0 || !x.who || x.who === D.who); });
 // Gaji akrual yang sudah tanggalnya, atau yang tampaknya sudah dicatat sendiri. Ke pemilik gajinya.
 const akrDue = () => akrAll().filter(x => x.r.oleh === D.who && (x.date <= D.today || akrSelf(x).length));
+// Transaksi dari email bank (ID em…). emHit: email sudah mencatat ini lebih dulu.
+const isEm = t => /^em[0-9a-f]{12}$/.test(t.id), emSame = (a, b) => a.metode === b.metode && Math.round(a.amount) === Math.round(b.amount) && Math.abs(dayDiff(a.date, b.date)) <= 1;
+const emHit = (t, l) => t.type !== 'Masuk' && l.find(x => isEm(x) && emSame(x, t));
+const emNew = () => { const ok = bellOk(), from = addD(D.today, -14); return D.email ? D.tx.filter(t => isEm(t) && t.date >= from && !ok.includes(t.id)).sort((a, b) => b.date.localeCompare(a.date)) : []; };
+const emAsk = () => D.email ? D.email.l.filter(e => e.st !== 'tebak') : [];
+const emGuess = t => D.email.l.some(e => e.st === 'tebak' && e.ref === t.id) && t.cat === 'Belanja barang';
+const emLate = () => D.email && D.email.at && dayDiff(D.email.at.slice(0, 10), D.today) > 1;
+function emSet(id, catat) {
+  const e = D.email.l.find(x => x.id === id), t = catat && { id: 'em' + id.slice(-12), date: e.date, type: 'Keluar', cat: e.cat, amount: e.amount, note: e.m, metode: e.card, oleh: 'suami' };
+  instant('emailset', { id, catat: !!catat }, () => { D.email.l = D.email.l.filter(x => x !== e); if (t) D.tx.push(t); }, () => { D.email.l.push(e); if (t) D.tx = D.tx.filter(x => x !== t); }, catat ? 'Dicatat' : 'Dilewati');
+  sheetRe();
+}
 // 3. Kemungkinan dobel, 14 hari terakhir. Pindah dan uang masuk boleh beda 3 hari (rutin vs dicatat sendiri), pengeluaran suami-istri beda 1 hari, lainnya harus sehari.
 function dupGroups() {
   const from = addD(D.today, -14), ok = bellOk(), nn = t => (t.note || '').trim().toLowerCase(), note = (a, b) => !nn(a) || !nn(b) || nn(a) === nn(b);
   const gap = (a, b) => Math.abs(dayDiff(a.date, b.date)), base = (a, b) => a.type === b.type && a.cat === b.cat && Math.round(a.amount) === Math.round(b.amount);
-  const home = (a, b) => base(a, b) && (a.type === 'Pindah' ? a.metode === b.metode && gap(a, b) <= 3 : a.type === 'Masuk' ? gap(a, b) <= 3 && note(a, b)
+  const home = (a, b) => isEm(a) !== isEm(b) ? a.type === b.type && emSame(a, b) : isEm(a) ? false : base(a, b) && (a.type === 'Pindah' ? a.metode === b.metode && gap(a, b) <= 3 : a.type === 'Masuk' ? gap(a, b) <= 3 && note(a, b)
     : (a.oleh || 'suami') !== (b.oleh || 'suami') ? gap(a, b) <= 1 : a.date === b.date && note(a, b));
   const toko = (a, b) => base(a, b) && a.date === b.date && nn(a) === nn(b) && (!a.pembeli || !b.pembeli || a.pembeli === b.pembeli);
   const find = (l, same, tk) => { const g = []; l.filter(t => t.date >= from && t.date <= D.today && Math.abs(t.amount) >= 20000).forEach(t => { const x = g.find(y => y.l.some(z => same(z, t))); if (x) x.l.push(t); else g.push({ tk, l: [t] }); }); return g; };
-  return find(D.tx.filter(t => ['Keluar', 'Masuk', 'Pindah'].includes(t.type)), home, false).concat(find(TK().tx.filter(t => t.type !== 'Ambil'), toko, true))
+  return find(D.tx.filter(t => ['Keluar', 'Masuk', 'Pindah'].includes(t.type)), home, false).concat(find(TK().tx.filter(t => t.type !== 'Ambil'), toko, true), D.tx.filter(isEm).map(t => ({ l: [t].concat(TK().tx.filter(x => x.type === 'Beli' && emSame(x, t))) })).filter(x => x.l[0].date >= from))
     .filter(x => x.l.length > 1).map(x => ({ ...x, k: 'd:' + x.l.map(t => t.id).sort().join('+') })).filter(x => !ok.includes(x.k));
 }
 // 4. Rekening minus, atau lebih dari 30 hari belum dicocokkan.
@@ -2044,7 +2056,8 @@ function failRetry() { const l = failAll(); l.forEach(failDrop); l.forEach(x => 
 const custLate = () => { const ok = bellOk(); return Object.values(tkCustData().by).map(x => { const d = x.l[x.l.length - 1].date; return { ...x, d, days: dayDiff(d, D.today), k: 'c:' + x.n + '|' + d }; }).filter(x => x.l.length >= 2 && x.days > 30 && x.days <= 90 && !ok.includes(x.k)).sort((a, b) => b.amt - a.amt); };
 // Kabar versi: muncul paling atas di lonceng tiap orang sampai ketuk Mengerti; sesudahnya tetap bisa dibuka dari bawah Setting.
 // Versi berikutnya: ganti v dan isinya, lonceng memberi tahu lagi dengan sendirinya.
-const APP = { v: '2.8', sub: 'Uang masuk cukup pakai tanda +, dan semua yang baru sejak 2.0', list: [
+const APP = { v: '2.9', sub: 'Belanja kartu dan QRIS tercatat dari email bank, dan semua yang baru sejak 2.0', list: [
+  ['📧', 'Catat dari email bank', 'Belanja kartu kredit BCA dan QRIS tercatat sendiri dari email bank. Transfer ditanya dulu. Yang sudah dicatat tidak didobel, yang meragukan ditanyakan di lonceng.'],
   ['➕', 'Menu bawah baru', 'Catat sekarang di tengah, Setting pindah ke paling kanan.'],
   ['💼', 'Gaji akrual', 'Gaji masuk Laporan sejak awal bulan dengan label belum cair. Setelah kamu konfirmasi, angka aslinya menambah saldo rekening. Diatur di Transaksi rutin.'],
   ['👛', 'Toko dan rekeningnya', 'Ambil gaji menampilkan sisa laba yang bisa diambil. Penjualan dan biaya toko sekarang ikut menghitung saldo rekening toko.'],
@@ -2069,10 +2082,13 @@ const newsKey = () => 'v:' + APP.v + ':' + D.who;
 const newsSheet = (k, fn, ack) => openSheet(`<p class="eb">Yang baru</p><h3 id="sheetTitle" tabindex="-1">Duit In versi ${APP.v}</h3><div class="card" style="margin-bottom:12px">${APP.list.map(([e, t, d]) => `<div class="crow"><span class="emo" aria-hidden="true">${e}</span><div class="grow"><b>${t}</b><span class="multi">${esc(d)}</span></div></div>`).join('')}</div>${ack ? okBtn([newsKey()], 'Mengerti') : ''}<button class="btn block" data-close>${ack ? 'Kembali' : 'Tutup'}</button>`, '#sheetTitle', 'two', { k, fn });
 const openNews = () => newsSheet('news', openNews, false);
 function bellNew() {
-  const f = failAll(), du = dueSoon(), dp = dupGroups(), au = autoTx(), cu = custLate(), tn = t => t.note || t.pembeli || txKind(t);
+  const f = failAll(), du = dueSoon(), dp = dupGroups(), au = autoTx(), cu = custLate(), em = emNew(), ea = emAsk(), tn = t => t.note || t.pembeli || txKind(t);
   return { first: (bellOk().includes(newsKey()) ? '' : nt('✨ Yang baru di Duit In ' + APP.v, APP.sub, [newsKey()], 'data-act="bnews"')) + (f.length ? nt(`⚠️ ${f.length} catatan gagal terkirim`, more(f.map(x => (x.p.note || x.p.cat) + ' ' + short(x.p.amount))), f.map(x => 'f:' + x.p.id), 'data-act="bfail"', 'Periksa', ' warn') : '')
     + (du.length ? nt(`💸 ${du.length} tagihan perlu dibayar`, more(du.map(x => x.n + ' ' + whenDue(dayDiff(D.today, x.d)))), du.map(x => { const n = dayDiff(D.today, x.d); return 'u:' + x.n + '|' + x.d + (n < 0 ? '|lewat' : n ? '' : '|hari ini'); }), 'data-act="bdue"', 'Lihat', ' warn') : '')
     + akrDue().map(x => nt('💼 ' + esc(x.r.note) + ' sudah cair?', akrSelf(x).length ? 'Sepertinya sudah kamu catat, konfirmasi supaya tidak dihitung dua kali' : ymLabel(x.m) + ', jadwalnya ' + dayLabel(x.date), ['g:' + x.r.row + '|' + x.m + (dayDiff(x.date, D.today) > 2 ? '|telat' : '')], `data-akr="${x.r.row}|${x.m}"`, 'Cek', ' warn')).join('')
+    + (ea.length ? nt(`📧 ${ea.length} email bank perlu kamu putuskan`, more(ea.map(e => (e.m || 'Tidak terbaca') + (e.amount ? ' ' + short(e.amount) : ''))), ea.map(e => 'e:' + e.id), 'data-act="bmail"', 'Cek', ' warn') : '')
+    + (em.length ? nt(`📧 ${em.length} transaksi dari email bank`, more(em.map(t => t.note + ' ' + short(t.amount)), 2), em.map(t => 'm:' + t.id), 'data-act="bmail"') : '')
+    + (emLate() ? nt('📧 Email bank berhenti dicek', 'Terakhir ' + dayLabel(D.email.at.slice(0, 10)) + '. Transaksi setelah itu belum tercatat otomatis.', ['ml:' + D.email.at.slice(0, 10)], 'data-act="bmail"', 'Lihat', ' warn') : '')
     + (dp.length ? nt(`👯 ${dp.length} kemungkinan dobel`, more(dp.map(x => tn(x.l[0]) + ' ' + short(x.l[0].amount) + ' ×' + x.l.length)), dp.map(x => x.k), 'data-act="bdup"', 'Cek') : '')
     + (au.length ? nt(`🔁 ${au.length} transaksi rutin tercatat otomatis`, more(au.map(t => txKind(t) + ' ' + short(t.amount) + ' · ' + dayLabel(t.date)), 2), au.map(t => 'a:' + t.id), 'data-act="bauto"') : '')
     + rekLate().map(x => nt(metIco(x.r.name) + ' ' + esc(x.r.name), x.t, ['r:' + x.r.name + '|' + x.k], `data-rekm="${esc(x.r.name)}"`, 'Cocokkan')).join(''),
@@ -2083,8 +2099,15 @@ const okBtn = (l, t) => `<button class="btn primary block" data-bellok="${esc(l.
 const BELL = {
   bnews: () => { if (!bellOk().includes(newsKey())) newsSheet('bnews', BELL.bnews, true); },
   bauto: () => { const l = autoTx(); if (l.length) bellSheet('bauto', 'Tercatat otomatis', 'Kalau uangnya batal dipindah atau sudah kamu catat sendiri, ketuk transaksinya lalu Hapus.', `<div class="card" style="margin-bottom:12px">${l.map(t => txRow(t, true)).join('')}</div>`, okBtn(l.map(t => t.id), 'Sudah benar')); },
+  bmail: () => {
+    const a = emAsk(), l = emNew(), old = e => D.tx.find(t => t.id === e.ref) || TK().tx.find(t => t.id === e.ref), line = (i, b, x, amt) => `<div class="crow"><span class="emo" aria-hidden="true">${i}</span><span class="grow"><b>${esc(b)}</b><span class="multi">${esc(x)}</span></span><span class="amt">${amt}</span></div>`;
+    if (!a.length && !l.length && !emLate()) return;
+    bellSheet('bmail', 'Transaksi dari email bank', emLate() ? 'Email terakhir dicek ' + dayLabel(D.email.at.slice(0, 10)) + '. Buka proyek Duit In Email di Google Apps Script, lalu jalankan aktifkan.' : 'Kartu dan QRIS tercatat otomatis, transfer ditanya dulu.',
+      a.map(e => { const t = old(e); return `<div class="card" style="margin-bottom:12px">${line('📧', e.m || 'Email tidak terbaca', dayLabel(e.date) + ' · ' + (e.card || 'kartu belum dikenal'), e.amount ? fmt(e.amount) : '')}${e.st === 'ragu' && t ? line('📝', t.note || t.cat, 'sudah kamu catat ' + dayLabel(t.date) + ' · ' + metLbl(t.metode), fmt(t.amount)) : ''}${e.st === 'ragu' ? `<div class="row2"><button class="btn primary" data-emset="${esc(e.id)}|">Sama</button><button class="btn" data-emset="${esc(e.id)}|1">Beda, catat</button></div>` : e.st !== 'gagal' ? `<p class="hint">${e.st === 'curiga' ? 'Pengirimnya tidak bisa dipastikan, cek dulu emailnya. ' : ''}Kalau biaya, dicatat sebagai ${esc(e.cat)}. Kategorinya bisa diubah setelahnya.</p><div class="row2"><button class="btn primary" data-emset="${esc(e.id)}|1">Catat biaya</button><button class="btn" data-emset="${esc(e.id)}|">Bukan biaya</button></div>` : `<p class="hint">Mungkin mata uang asing atau pembatalan. Cek emailnya, catat sendiri kalau perlu.</p><button class="btn block" data-emset="${esc(e.id)}|">Sudah saya cek</button>`}</div>`; }).join('')
+      + (l.length ? `<div class="card" style="margin-bottom:12px">${l.map(t => txRow(t, true) + (emGuess(t) ? `<p class="hint" style="margin:6px 0 10px">Kategori belum dikenal. Ketuk lalu Ubah, berikutnya ikut pilihanmu.</p>` : '')).join('')}</div>` : ''), l.length ? okBtn(l.map(t => t.id), 'Sudah benar') : '');
+  },
   bdue: () => { const l = dueSoon(); if (l.length) bellSheet('bdue', 'Perlu dibayar', 'Tinggal 3 hari untuk yang biasa kamu bayar, dan yang sudah lewat jatuh tempo. Daftar lengkap ada di Catat.', `<div class="card" style="margin-bottom:12px">${l.map(x => { const n = dayDiff(D.today, x.d); return `<div class="bill ${n < 0 ? 'late due' : 'due'}"><span class="bday">${+x.d.slice(8)}</span><span class="grow"><b>${esc(x.n)}</b><span>${x.a ? short(x.a) : 'nominal berubah'} · ${whenDue(n)}${x.who && x.who !== D.who ? ' · biasanya ' + esc(nameOf(x.who)) : ''}</span></span><button class="btn small" ${x.btn} aria-label="${x.l} ${esc(x.n)}">${x.l}</button></div>`; }).join('')}</div>`); },
-  bdup: () => { const g = dupGroups(); if (g.length) bellSheet('bdup', 'Kemungkinan dobel', 'Ketuk salah satu untuk membuka lalu Hapus. Kalau memang berbeda, ketuk Bukan dobel.', g.map(x => `<div class="card" style="margin-bottom:12px">${x.l.map(t => x.tk ? `<button class="rekrow" data-tkedit="${esc(t.id)}"><span class="emo" aria-hidden="true">${tkIcon(t)}</span><span class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.pembeli, t.metode].filter(Boolean).join(' · '))}</span></span><span class="amt">${fmt(t.amount)}</span></button>` : txRow(t, true)).join('')}<button class="btn block" data-bellok="${esc(x.k)}">Bukan dobel</button></div>`).join('')); },
+  bdup: () => { const g = dupGroups(); if (g.length) bellSheet('bdup', 'Kemungkinan dobel', 'Ketuk salah satu untuk membuka lalu Hapus. Kalau memang berbeda, ketuk Bukan dobel.', g.map(x => `<div class="card" style="margin-bottom:12px">${x.l.map(t => x.tk || t.type === 'Beli' ? `<button class="rekrow" data-tkedit="${esc(t.id)}"><span class="emo" aria-hidden="true">${tkIcon(t)}</span><span class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.pembeli, t.metode].filter(Boolean).join(' · '))}</span></span><span class="amt">${fmt(t.amount)}</span></button>` : txRow(t, true)).join('')}<button class="btn block" data-bellok="${esc(x.k)}">Bukan dobel</button></div>`).join('')); },
   bfail: () => { const l = failAll(); if (l.length) bellSheet('bfail', 'Gagal terkirim', 'Catatan ini belum masuk ke Sheet. Coba lagi, atau buang kalau sudah dicatat ulang.', `<div class="card" style="margin-bottom:12px">${l.map((x, i) => `<div class="crow"><div class="grow"><b>${esc(x.p.note || x.p.cat)} · ${fmt(x.p.amount)}</b><span class="multi">${esc([x.p.date ? dayLabel(x.p.date) : '', x.m].filter(Boolean).join(' · '))}</span></div><button class="btn" data-bfdrop="${i}">Buang</button></div>`).join('')}</div>`, '<button class="btn primary block" data-act="bretry">Coba lagi semua</button>'); },
   bcust: () => { const l = custLate(); if (l.length) bellSheet('bcust', 'Lama tidak pesan', 'Pernah beli 2x atau lebih. Ketuk nama untuk melihat pesanan terakhirnya.', `<div class="card" style="margin-bottom:12px">${l.map(x => `<button class="rekrow" data-cust="${esc(x.n)}"><span class="emo" aria-hidden="true">👤</span><span class="grow"><b>${esc(x.n)}</b><span>${x.days} hari lalu · ${x.l.length}x pesan</span></span><span class="amt">${short(x.amt)}</span></button>`).join('')}</div>`, okBtn(l.map(x => x.k), 'Sudah saya sapa')); }
 };
@@ -4331,7 +4354,7 @@ ${sec('Kapasitas tabungan', eyeBtn())}
       <div class="seg" role="group" aria-label="Gelap otomatis malam" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">${[['0', 'Mati'], ['1', 'Nyala']].map(([k, l]) => `<button data-night="${k}" aria-pressed="${(NIGHT ? '1' : '0') === k}">${l}</button>`).join('')}</div>` : ''}
       <div class="crow"><div class="grow"><b>Urutan tampilan</b><span>Atur sendiri, sama untuk ${esc(nameOf('suami'))} dan ${esc(nameOf('istri'))}</span></div></div>
       <div class="ordbtns">${Object.entries(ORD).map(([k, o]) => `<button class="btn small" data-order="${k}">⇅ ${o.title}</button>`).join('')}</div>`, `      <div class="crow"><div class="grow"><b>Periode laporan</b><span>${PD() > 1 ? 'Mulai tanggal ' + PD() + ' (' + pRange(thisMonth()) + '), dinamai bulan akhirnya' : 'Bulan kalender (tanggal 1 sampai akhir bulan)'}</span></div><button class="btn small" data-act="period">Atur</button></div>
-      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}${D.mail && D.mail.gaji ? ' · pengingat gajian aktif' : ''}</span></div><button class="btn small" data-act="mail">Atur</button></div>`),
+      <div class="crow"><div class="grow"><b>Email Senin</b><span>${D.mail && D.mail.on ? esc([D.mail.suami, D.mail.istri].filter(Boolean).join(', ')) : 'Ringkasan mingguan untuk berdua, belum aktif'}${D.mail && D.mail.gaji ? ' · pengingat gajian aktif' : ''}</span></div><button class="btn small" data-act="mail">Atur</button></div>${D.email ? `<div class="crow"><div class="grow"><b>Catat dari email bank</b><span>${D.email.at ? 'Aktif, terakhir dicek ' + dayLabel(D.email.at.slice(0, 10)) + ' ' + D.email.at.slice(11).replace(':', '.') : 'Belum aktif'}</span></div></div>` : ''}`),
       data: box(`      <div class="crow"><div class="grow"><b>Kunci otomatis</b><span>Terkunci kalau tidak disentuh atau ditinggal selama ini. Berlaku di HP ini saja</span></div></div>
       <div class="seg" role="group" aria-label="Kunci otomatis" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">${IDLE_OPTS.map(m => `<button data-idle="${m}" aria-pressed="${idleMin() === m}">${m} mnt</button>`).join('')}</div>
       ${fpOk ? `<div class="crow"><div class="grow"><b>Masuk pakai ${FP_ID}</b><span>PIN tetap jadi cadangan. Berlaku di HP ini saja</span></div></div>
@@ -4941,7 +4964,7 @@ function addSheet(type, ed, draft) {
   wireChips(v => { met = v; metOwn = true; cic.draw(); }); cic.draw(); $('fNote').oninput();
   $('fAmt').addEventListener('input', cic.hint); $('fDate').addEventListener('change', cic.hint);
   if ($('fRmb')) $('fRmb').onclick = () => { reimb = !reimb; $('fRmb').setAttribute('aria-pressed', String(reimb)); $('fRmb').textContent = rmbTxt(reimb); };
-  let rut = false;
+  let rut = false, emAskd = 0;
   if ($('fRut')) $('fRut').onclick = () => { rut = !rut; $('fRut').setAttribute('aria-pressed', String(rut)); };
   $('fSave').onclick = () => {
     const amount = parseRp($('fAmt').value), d = $('fDate').value;
@@ -4955,6 +4978,8 @@ function addSheet(type, ed, draft) {
       Object.assign(ed, v); closeSheet(); render(); toast('Transaksi diubah' + rekHeld(ed)); buzz(); goalCheck(was);
       return enqueue('edit', { id: ed.id, ...v }, () => { Object.assign(ed, old); });
     }
+    const em = type === 'Keluar' && emAskd !== amount && emHit(v, D.tx);
+    if (em) { emAskd = amount; return $('fErr').textContent = 'Email bank sudah mencatat ' + em.note + ', ' + dayLabel(em.date) + '. Kalau ini transaksi lain, ketuk Simpan lagi.'; }
     if (type === 'Keluar') lastCat = sel;
     if (cic.n() > 1) {
       if (!cicOk(cic.n())) return $('fErr').textContent = 'Cicilan 2 sampai 36 bulan';
@@ -5138,6 +5163,7 @@ document.addEventListener('click', e => {
   if (b.dataset.bellok) { bellAck(b.dataset.bellok.split('\n')); buzz(); render(); return sheetRe(); }
   if (b.dataset.bfdrop) { failDrop(failAll()[+b.dataset.bfdrop]); render(); return sheetRe(); }
   if (b.dataset.oddok) { try { localStorage.setItem('duit-oddok', JSON.stringify(oddOk().concat(b.dataset.oddok).slice(-200))); } catch (x) {} render(); return oddSheet(); }
+  if (b.dataset.emset) { const [id, c] = b.dataset.emset.split('|'); return emSet(id, !!c); }
   if (b.dataset.akr) { const [r, m] = b.dataset.akr.split('|'); return gajiSheet(+r, m); }
   if (b.dataset.rutin) return rutinSheet(b.dataset.rutin === 'new' ? null : +b.dataset.rutin);
   if (b.dataset.pj != null) { return pjSheet(b.dataset.pj || null); }
@@ -5396,6 +5422,7 @@ function demoApi(pin, action, p) {
     else if (p.row) Object.assign(DB.rutin.find(r => r.row === p.row), { note: p.note, dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, jenis: p.jenis || 'Pindah', ...(p.akr != null ? { akr: !!p.akr } : {}) });
     else DB.rutin.push({ akr: !!p.akr, row: Math.max(1, ...DB.rutin.map(r => r.row)) + 1, jenis: p.jenis || 'Pindah', note: p.note || 'Jatah bulanan', dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, last: p.last || DB.today.slice(0, 7), oleh: who });
   }
+  else if (action === 'emailset') {}
   else if (action === 'gajicair') {
     const r = DB.rutin.find(x => x.row === p.row);
     if (r.last < p.m) { r.last = p.m; if (p.amount) DB.tx.push({ id: 'g' + r.row + 'm' + p.m.replace('-', ''), date: p.date, type: 'Masuk', cat: r.dari, amount: p.amount, note: r.note, metode: p.metode, oleh: r.oleh }); }
@@ -5668,6 +5695,12 @@ function qGuard(ts, run) {
   if (inc) {
     qPend = run; buzz(true);
     $('qErr').innerHTML = `<span class="qdup">⚠️ ${esc(inc[0].cat)} Rp${inc[0].amount.toLocaleString('id-ID')} sudah tercatat ${inc[1].date === localToday() ? 'hari ini' : dayLabel(inc[1].date)} di ${esc(metLbl(inc[1].metode))}. Dobel?</span>
+      <span class="qdupb"><button type="button" class="btn small" data-qdup="no">Batal</button><button type="button" class="btn small primary" data-qdup="ok">Tetap catat</button></span>`; return;
+  }
+  const em = ts.filter(t => !isInc(t)).map(t => [t, !qEd && qOv && emHit(t, qOv.D.tx)]).find(x => x[1]);
+  if (em) {
+    qPend = run; buzz(true);
+    $('qErr').innerHTML = `<span class="qdup">⚠️ Email bank sudah mencatat ${esc(em[1].note)} Rp${em[1].amount.toLocaleString('id-ID')}, ${dayLabel(em[1].date)}. Dobel?</span>
       <span class="qdupb"><button type="button" class="btn small" data-qdup="no">Batal</button><button type="button" class="btn small primary" data-qdup="ok">Tetap catat</button></span>`; return;
   }
   const hit = QT ? null : ts.filter(t => !isInc(t)).map(t => [t, (D.dup || []).find(([h, d]) => h === fnv(t.cat + '|' + Math.round(t.amount)) && Math.abs(new Date(d) - new Date(t.date)) <= 864e5)]).filter(x => x[1]);
