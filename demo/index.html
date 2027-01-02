@@ -353,7 +353,8 @@ putSkin();
   .coin .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
   .coin.shake { animation: shake .5s ease-in-out 2; }
   .coin.hop { animation: hop .6s var(--ease) both; }
-  .lock-coin { display: grid; place-items: center; margin-bottom: 8px; }
+  .lock-coin { position: relative; display: grid; place-items: center; margin-bottom: 8px; } .lockb { position: absolute; left: calc(50% + 14px); bottom: -2px; font-size: 32px; line-height: 1; }
+  .fly { position: fixed; z-index: 95; left: 0; top: 0; line-height: 1; pointer-events: none; will-change: transform; } span.fico.fico.fico { display: inline-block; overflow: visible; font-size: inherit; color: inherit; }
   .empty .coin { margin: 0 auto 10px; }
   #toast { display: flex; align-items: center; gap: 8px; }
   @keyframes bob { 50% { transform: translateY(-4px) rotate(3deg); } }
@@ -1180,6 +1181,48 @@ function moodOf(s) {
   return ['shock', 'waduh, lewat!'];
 }
 $('lockCoin').innerHTML = coin('happy', 92);
+const FLY = { go: 1540, back: 1120, lock: 1820 };
+const icoOf = s => { const g = String(s || '').trim().split(/\s/)[0]; return g && !/[\p{L}\p{N}]/u.test(g) ? g : ''; };
+function icoAt(el) {
+  const b = el && el.getBoundingClientRect(); if (!b || !b.width) return null;
+  const sh = el.closest('#sheet, #quick'), my = sh && sh.style.transform ? new DOMMatrix(sh.style.transform).m42 - new DOMMatrix(getComputedStyle(sh).transform).m42 : 0;
+  return { x: b.left + b.width / 2, y: b.top + b.height / 2 + my, s: parseFloat(getComputedStyle(el).fontSize) };
+}
+let flyNow = null;
+function fly(g, from, to, ms, end) {
+  if (calm() || !g || !from) return;
+  if (flyNow) { const l = flyNow(); if (l.g === g) from = l.at; }
+  const el = document.createElement('span'); el.className = 'fly'; el.setAttribute('aria-hidden', 'true'); el.textContent = g; document.body.append(el);
+  const t0 = performance.now(), ease = (t, n) => 1 - Math.pow(1 - t, n); let d = null, at = null, raf, pos = from;
+  const show = x => { if (x) x.style.opacity = ''; }, stop = () => { cancelAnimationFrame(raf); el.remove(); show(d); flyNow = null; if (end) end(d); return { g, at: pos }; };
+  flyNow = stop;
+  const step = () => {
+    const t = Math.min((performance.now() - t0) / ms, 1), n = to(), p = icoAt(n);
+    if (n !== d) { show(d); d = n; } if (!p) return stop(); at = p; d.style.opacity = '0';
+    const ex = ease(t, 3), ey = t < .5 ? 2 * t * t : ease(t, 2) * 2 - 1, k = Math.sin(Math.PI * t), dx = at.x - from.x, s = from.s + (at.s - from.s) * t; pos = { x: from.x + dx * ex, y: from.y + (at.y - from.y) * ey, s: s * (1 + .35 * k) };
+    el.style.fontSize = '32px'; el.style.transform = `translate(${pos.x}px, ${pos.y}px) translate(-50%, -50%) rotate(${Math.max(-16, Math.min(16, dx / 8)) * k}deg) scale(${pos.s / 32})`;
+    if (t < 1) { raf = requestAnimationFrame(step); return; }
+    const land = d; stop(); if (land) fx(land, [{ transform: 'scale(1.22)' }, { transform: 'none' }], { duration: 220, fill: 'none' });
+  };
+  step();
+}
+const FLYROW = '[data-cattx], .rkrow[data-rek], .rkrow[data-cardinfo], .rkrow[data-goal]', rowIco = b => b && b.querySelector('.fico, .emo');
+let flySrc = null, flyKey = null;
+addEventListener('click', e => { const b = e.target.closest && e.target.closest(FLYROW), i = rowIco(b); if (!i) return; flySrc = { g: i.textContent.trim(), at: icoAt(i), b }; setTimeout(() => { flySrc = null; }, 0); }, true);
+function flyIn() {
+  const s = flySrc, h = $('sheetTitle'); flySrc = null; if (!h || !s) return;
+  const n = h.firstChild, g = n && n.nodeType === 3 ? icoOf(n.data) : ''; if (!g || g !== s.g) return;
+  n.data = n.data.replace(/^\s*\S+/, ''); h.insertAdjacentHTML('afterbegin', `<span class="fico">${esc(g)}</span>`);
+  if (s.b.closest('#view')) { const k = ['cattx', 'rek', 'cardinfo', 'goal'].find(x => s.b.dataset[x] != null); flyKey = [k, s.b.dataset[k]]; }
+  fly(g, s.at, () => document.querySelector('#sheetTitle .fico'), FLY.go);
+}
+function flyOut() {
+  const k = flyKey, h = $('sheetTitle'); flyKey = null; if (!k || !h || $('sheetWrap').hidden) return;
+  if (k[0] === 'cattx') k[1] = rmCat; const row = () => rowIco([...document.querySelectorAll(`#view [data-${k[0]}]`)].find(x => x.dataset[k[0]] === k[1] && rowIco(x))); // irisan pie memakai kunci yang sama
+  const i = h.querySelector('.fico') || h, g = icoOf(h.textContent), to = row(), p = icoAt(to); if (!p || p.y < 0 || p.y > innerHeight || g !== to.textContent.trim()) return;
+  const b = i.getBoundingClientRect(), s = parseFloat(getComputedStyle(h).fontSize); if (b.top > innerHeight) return;
+  fly(g, { x: b.left + (i === h ? s / 2 : b.width / 2), y: b.top + b.height / 2, s }, row, FLY.back); i.style.opacity = '0';
+}
 
 let toastT;
 function toast(msg, bad, act) {
@@ -1684,7 +1727,7 @@ const pcDelta = (a, b, g) => `<em class="pdl${!b || a === b ? '' : a > b === !g 
 const pcWas = () => Object.fromEntries(byGroup(prevPart(stats(addM(cur, -1)).out, cur)));
 function pcRow([n, v], color, was, home) {
   const g = pcG(n), lim = (D.budgets || {})[g ? 'G:' + n : n], p = lim ? Math.round(sum(home.filter(t => catsOf(n).includes(t.cat))) / lim * 100) : 0;
-  return `<button class="pcrow" data-cattx="${esc(n)}"><i style="background:${color}"></i><span class="grow"><b>${pcIco(n)} ${esc(n)}</b>${lim ? `<span${p >= 100 ? ' class="late"' : ''}>${p}% bujet${fWho === 'all' ? '' : ' serumah'}</span>` : ''}</span><span class="pcv"><b>${short(v)}</b>${Object.keys(was).length ? pcDelta(v, was[n]) : ''}</span></button>`;
+  return `<button class="pcrow" data-cattx="${esc(n)}"><i style="background:${color}"></i><span class="grow"><b><span class="fico">${pcIco(n)}</span> ${esc(n)}</b>${lim ? `<span${p >= 100 ? ' class="late"' : ''}>${p}% bujet${fWho === 'all' ? '' : ' serumah'}</span>` : ''}</span><span class="pcv"><b>${short(v)}</b>${Object.keys(was).length ? pcDelta(v, was[n]) : ''}</span></button>`;
 }
 function pieSvg(parts, mid) {
   const C = 120, R = 112, r = 74, tot = parts.reduce((t, x) => t + x[1], 0); let a = -Math.PI / 2;
@@ -1966,7 +2009,7 @@ function goalSection() {
     const x = l[i], p = Math.round(x.pct * 100), done = g.target && !x.need;
     const a = !g.target ? (g.pct ? g.pct + '% pemasukan ' + g.date.slice(0, 4) + ', menunggu pemasukan' : 'Target belum diisi') : g.months ? (x.collected / (g.target / g.months)).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' dari ' + g.months + ' bulan pengeluaran' : short(x.collected) + ' dari ' + short(g.target) + (g.pct ? ' · ' + g.pct + '% pemasukan' : '');
     const b = !g.target ? '' : done ? (g.pct ? 'Sesuai target ✓' : 'Tercapai ✓') : (g.pct ? 'Kurang setor ' + short(x.need) : 'Setor ' + short(x.need) + '/bln');
-    return `<button class="rkrow" data-goal="${i}"><span class="ring" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/>${p > 0 ? `<circle class="on${done ? ' ok' : ''}" cx="24" cy="24" r="19" stroke-dasharray="${(c * x.pct).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg>${esc(g.icon)}</span>
+    return `<button class="rkrow" data-goal="${i}"><span class="ring" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/>${p > 0 ? `<circle class="on${done ? ' ok' : ''}" cx="24" cy="24" r="19" stroke-dasharray="${(c * x.pct).toFixed(1)} ${c.toFixed(1)}"/>` : ''}</svg><span class="fico">${esc(g.icon)}</span></span>
       <span class="grow"><b>${esc(g.name)}</b><span>${a}${b ? '<br>' + b : ''}</span></span><span class="rkv"><b>${g.target ? p + '%' : '–'}</b><span>${g.date ? ymShort(g.date) : ''}</span></span></button>`; }).join('')}</div></div>`;
 }
 const CARD_CLS = { everyday: 'bca', bca: 'bca', mandiri: 'mandiri', permata: 'permata' };
@@ -1997,7 +2040,7 @@ function cardSheet(name) {
   const b = bill(name), it = cardItems().find(x => x.name === name);
   openSheet(`
     <p class="eb">Kartu kredit</p>
-    <h3 id="sheetTitle" tabindex="-1">${esc(name)}</h3>
+    <h3 id="sheetTitle" tabindex="-1">💳 ${esc(name)}</h3>
     <div class="s2p"><div class="card" style="margin-bottom:12px"><dl class="sched">
       <dt>Tagihan</dt><dd>${fmt(b.stmt)} · periode ${dayLabel(addD(b.S0, 1))} s.d. ${dayLabel(b.S)}</dd>
       <dt>Dibayar</dt><dd>${fmt(b.paid)}</dd>
@@ -4400,7 +4443,7 @@ function openSheet(html, focusSel, cls, keep) {
   const wide = ret ? ret.full : same && full;
   if (two) S2.open(wide ? 'full' : 'half', stay || !!ret);
   if ((ret || same) && (!two || wide)) $('sheet').scrollTop = ret ? ret.y : y; else if (deep) $('sheet').scrollTop = 0;
-  pcSync();
+  pcSync(); flyIn();
 }
 function sheetUp(fromBack) {
   let n = fromBack ? 0 : 1, p;
@@ -4421,7 +4464,7 @@ function closeSheet(fromBack, all) {
     sheetPend = true; queueMicrotask(() => { if (sheetPend) { sheetPend = false; sheetUp(false); } }); return;
   }
   if (hSheet && !fromBack) { hSheet = false; hSkip++; history.go(-1 - up.length); }
-  up = []; sheetSelf = null; sheetPend = false; pcSync();
+  up = []; sheetSelf = null; sheetPend = false; pcSync(); flyOut();
   if ($('sheetWrap').hidden) return;
   const two = S2.at() !== 'closed'; if (two) S2.go('closed');
   $('sheetWrap').classList.add('out');
@@ -4843,7 +4886,9 @@ document.addEventListener('click', e => {
   else if (act === 'cadset') cadSet();
   else if (act === 'mail') mailSheet();
   else if (act === 'period') periodSheet();
-  else if (act === 'lock') lockAsk('Terkunci. Masukkan PIN untuk membuka lagi');
+  else if (act === 'lock') {
+    const i = icoAt(b.firstElementChild); lockAsk('Terkunci. Masukkan PIN untuk membuka lagi').then(() => { if (calm()) return; $('lockCoin').insertAdjacentHTML('beforeend', '<span class="lockb" aria-hidden="true">🔒</span>'); fly('🔒', i, () => document.querySelector('#lockCoin .lockb'), FLY.lock); });
+  }
   else if (act === 'yre') render();
   else if (act === 'dayall') { const l = [...$('txList').querySelectorAll('.dayg')], o = l.some(g => g.classList.contains('cl')); l.forEach(g => { const d = g.firstElementChild; DAYO[dayK(d.dataset.day)] = o; g.classList.toggle('cl', !o); d.setAttribute('aria-expanded', String(o)); }); b.textContent = o ? 'Lipat semua' : 'Buka semua'; }
   else if (act === 'tfsheet') tfSheet();
@@ -5648,9 +5693,16 @@ $('quick').addEventListener('click', e => {
   else if (b.dataset.qcat) qPick.cat = b.dataset.qcat; else qPick.met = b.dataset.qmet;
   qRender();
 });
+function qFly() {
+  const b = document.querySelector('#qCats [data-qcat][aria-pressed="true"]'), g = b && icoOf(b.textContent), r = b && b.getBoundingClientRect(); if (!g || !r.width) return () => {};
+  const s = parseFloat(getComputedStyle(b).fontSize), from = { x: r.left + parseFloat(getComputedStyle(b).paddingLeft) + s * .6, y: r.top + r.height / 2, s };
+  return () => { const ok = () => document.querySelector('#qOk:not([hidden]) > span'), o = ok(); if (!o || calm()) return; const c = o.textContent; o.textContent = g;
+    fly(g, from, ok, FLY.go, x => setTimeout(() => { if (x && x.textContent === g) { x.textContent = c; fx(x, [{ transform: 'scale(.3)' }, { transform: 'none' }], { duration: 260, easing: SPRING, fill: 'none' }); } }, 260)); };
+}
 $('qForm').onsubmit = e => {
   e.preventDefault();
   if (!D) return;
+  const go = qFly();
   const mu = qMulti();
   if (mu) {
     const bad = mu.find(x => !x.amount || !x.cat);
@@ -5679,7 +5731,7 @@ $('qForm').onsubmit = e => {
     $('qIn').value = ''; qPick.cat = qPick.met = qPick.inc = null; qCart = []; qFix = {}; $('qIn').blur(); $('qBuy').blur();
     if (ts.length === 1) favAdd(t);
     ts.forEach(x => { qBudAdd(x, 1); x.job = enqueue(QT ? 'qtadd' : 'qadd', Object.assign({ k: QK }, x, ganti ? { ganti } : {}), () => { x.fail = true; qBudAdd(x, -1); qSave(); qList(); }).id; });
-    qRender(); qList(); qConfirm(ts.length === 1 ? t : ts);
+    qRender(); qList(); qConfirm(ts.length === 1 ? t : ts); go();
     if (qOv && !QT && !old && isInc(t) && (t.cat === 'Bonus' || t.cat === 'THR')) setTimeout(() => { if (qOv && !QT && $('sheetWrap').hidden) { apStart(); bonusSheet(t); } }, 450);
   });
 };
