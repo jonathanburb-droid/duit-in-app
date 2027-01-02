@@ -35,7 +35,7 @@ window.google = { script: { run: (function mk(ok, bad) {
     } };
 })(), url: { getLocation: cb => cb({ parameter: Object.fromEntries(new URLSearchParams(location.search)) }) } } };
 // Versi halaman ini; dibandingkan dengan sw.js untuk tombol "Muat ulang".
-window.BOOT_V = '7447ebde';
+window.BOOT_V = '93bf4a28';
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 
@@ -534,6 +534,7 @@ putSkin();
   /* Kategori: yang tersering tampil semua tanpa digeser, sisanya di Lainnya. */
   #qCats { flex-wrap: wrap; overflow: visible; } #qCats .qinc { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--good); } #qCats .qpil { flex: 1 0 100%; font-size: 14px; font-weight: 600; color: #B4320F; } :root[data-theme="dark"] #qCats .qpil { color: #FF9A80; }
   #qCats button { max-width: 100%; } #qCats button[aria-pressed="true"], .qcgrid button[aria-pressed="true"] { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on, #fff) !important; }
+  .txwrap:has(+ .emcat), .txwrap:has(+ .emcat) :is(.txrow, .crow) { border-bottom: 0 !important; } .chips.emcat { margin: 0 0 4px; padding-bottom: 14px; border-bottom: 1px solid var(--line); } .chips.emcat:last-child { border-bottom: 0; padding-bottom: 6px; } .chips.emcat button { font-size: 14px; }
   .qcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
   .qcgrid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 8px 4px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.7); color: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; }
   :root[data-theme="dark"] .qcgrid button { background: rgba(255,255,255,.06); } .qcgrid i { font-style: normal; font-size: 24px; }
@@ -2082,7 +2083,20 @@ const isEm = t => /^em[0-9a-f]{12}$/.test(t.id), emSame = (a, b) => a.metode ===
 const emHit = (t, l) => t.type !== 'Masuk' && l.find(x => isEm(x) && emSame(x, t));
 const emNew = () => { const ok = bellOk(), from = addD(D.today, -14); return D.email ? D.tx.filter(t => isEm(t) && t.date >= from && !ok.includes(t.id)).sort((a, b) => b.date.localeCompare(a.date)) : []; };
 const emAsk = () => D.email ? D.email.l.filter(e => e.st !== 'tebak') : [];
-const emGuess = t => D.email.l.some(e => e.st === 'tebak' && e.ref === t.id) && t.cat === 'Belanja barang';
+// Kategorinya masih tebakan: pilihan satu ketukan di lonceng, lalu toko itu diingat (server, kolom Dipilih).
+const emGuess = t => D.email.l.find(e => e.st === 'tebak' && e.ref === t.id);
+const emChips = t => { const e = emGuess(t); if (!e) return ''; const o = [...new Set([t.cat].concat(e.opsi || []))].slice(0, 3), ic = c => (D.cats.find(x => x[0] === c) || ['', '🏷️'])[1];
+  return `<div class="chips emcat" role="group" aria-label="Kategori ${esc(t.note)}">${o.map(c => `<button type="button" data-emcat="${esc(t.id + '|' + c)}">${ic(c)} ${esc(c)}</button>`).join('')}<button type="button" data-emcat="${esc(t.id)}|">Lainnya</button></div>`; };
+function emCat(id, cat) {
+  const t = D.tx.find(x => x.id === id); if (!t) return;
+  if (!cat) {
+    openSheet(`<p class="eb">${esc(t.note)}</p><h3 id="sheetTitle" tabindex="-1">Pilih kategori</h3><div class="qcgrid" role="group" aria-label="Semua kategori">${D.cats.map(c => `<button type="button" data-emc="${esc(c[0])}" aria-pressed="${c[0] === t.cat}"><i>${c[1]}</i>${esc(c[0])}</button>`).join('')}</div>`, '#sheetTitle');
+    $('sheet').querySelectorAll('[data-emc]').forEach(b => b.onclick = () => { emCat(id, b.dataset.emc); closeSheet(); }); return;
+  }
+  const old = t.cat, e = emGuess(t);
+  instant('emailcat', { id, cat }, () => { t.cat = cat; D.email.l = D.email.l.filter(x => x !== e); }, () => { t.cat = old; if (e) D.email.l.push(e); }, cat + '. Berikutnya otomatis');
+  sheetRe();
+}
 const emLate = () => D.email && D.email.at && dayDiff(D.email.at.slice(0, 10), D.today) > 1;
 function emSet(id, catat) {
   const e = D.email.l.find(x => x.id === id), t = catat && { id: 'em' + id.slice(-12), date: e.date, type: 'Keluar', cat: e.cat, amount: e.amount, note: e.m, metode: e.card, oleh: 'suami' };
@@ -2164,7 +2178,7 @@ const BELL = {
     if (!a.length && !l.length && !emLate()) return;
     bellSheet('bmail', 'Transaksi dari email bank', emLate() ? 'Email terakhir dicek ' + dayLabel(D.email.at.slice(0, 10)) + '. Buka proyek Duit In Email di Google Apps Script, lalu jalankan aktifkan.' : 'Kartu dan QRIS tercatat otomatis, transfer ditanya dulu.',
       a.map(e => { const t = old(e); return `<div class="card" style="margin-bottom:12px">${line('📧', e.m || 'Email tidak terbaca', dayLabel(e.date) + ' · ' + (e.card || 'kartu belum dikenal'), e.amount ? fmt(e.amount) : '')}${e.st === 'ragu' && t ? line('📝', t.note || t.cat, 'sudah kamu catat ' + dayLabel(t.date) + ' · ' + metLbl(t.metode), fmt(t.amount)) : ''}${e.st === 'ragu' ? `<div class="row2"><button class="btn primary" data-emset="${esc(e.id)}|">Sama</button><button class="btn" data-emset="${esc(e.id)}|1">Beda, catat</button></div>` : e.st !== 'gagal' ? `<p class="hint">${e.st === 'curiga' ? 'Pengirimnya tidak bisa dipastikan, cek dulu emailnya. ' : ''}Kalau biaya, dicatat sebagai ${esc(e.cat)}. Kategorinya bisa diubah setelahnya.</p><div class="row2"><button class="btn primary" data-emset="${esc(e.id)}|1">Catat biaya</button><button class="btn" data-emset="${esc(e.id)}|">Bukan biaya</button></div>` : `<p class="hint">Mungkin mata uang asing atau pembatalan. Cek emailnya, catat sendiri kalau perlu.</p><button class="btn block" data-emset="${esc(e.id)}|">Sudah saya cek</button>`}</div>`; }).join('')
-      + (l.length ? `<div class="card" style="margin-bottom:12px">${l.map(t => txRow(t, true) + (emGuess(t) ? `<p class="hint" style="margin:6px 0 10px">Kategori belum dikenal. Ketuk lalu Ubah, berikutnya ikut pilihanmu.</p>` : '')).join('')}</div>` : ''), l.length ? okBtn(l.map(t => t.id), 'Sudah benar') : '');
+      + (l.length ? `<div class="card" style="margin-bottom:12px">${l.map(t => txRow(t, true) + emChips(t)).join('')}</div>` : ''), l.length ? okBtn(l.map(t => t.id), 'Sudah benar') : '');
   },
   bdue: () => { const l = dueSoon(); if (l.length) bellSheet('bdue', 'Perlu dibayar', 'Tinggal 3 hari untuk yang biasa kamu bayar, dan yang sudah lewat jatuh tempo. Daftar lengkap ada di Catat.', `<div class="card" style="margin-bottom:12px">${l.map(x => { const n = dayDiff(D.today, x.d); return `<div class="bill ${n < 0 ? 'late due' : 'due'}"><span class="bday">${+x.d.slice(8)}</span><span class="grow"><b>${esc(x.n)}</b><span>${x.a ? short(x.a) : 'nominal berubah'} · ${whenDue(n)}${x.who && x.who !== D.who ? ' · biasanya ' + esc(nameOf(x.who)) : ''}</span></span><button class="btn small" ${x.btn} aria-label="${x.l} ${esc(x.n)}">${x.l}</button></div>`; }).join('')}</div>`); },
   bdup: () => { const g = dupGroups(); if (g.length) bellSheet('bdup', 'Kemungkinan dobel', 'Ketuk salah satu untuk membuka lalu Hapus. Kalau memang berbeda, ketuk Bukan dobel.', g.map(x => `<div class="card" style="margin-bottom:12px">${x.l.map(t => x.tk || t.type === 'Beli' ? `<button class="rekrow" data-tkedit="${esc(t.id)}"><span class="emo" aria-hidden="true">${tkIcon(t)}</span><span class="grow"><b>${esc(t.note || t.cat)}</b><span>${esc([dayLabel(t.date), t.pembeli, t.metode].filter(Boolean).join(' · '))}</span></span><span class="amt">${fmt(t.amount)}</span></button>` : txRow(t, true)).join('')}<button class="btn block" data-bellok="${esc(x.k)}">Bukan dobel</button></div>`).join('')); },
@@ -5224,6 +5238,7 @@ document.addEventListener('click', e => {
   if (b.dataset.bellok) { bellAck(b.dataset.bellok.split('\n')); buzz(); render(); return sheetRe(); }
   if (b.dataset.bfdrop) { failDrop(failAll()[+b.dataset.bfdrop]); render(); return sheetRe(); }
   if (b.dataset.oddok) { try { localStorage.setItem('duit-oddok', JSON.stringify(oddOk().concat(b.dataset.oddok).slice(-200))); } catch (x) {} render(); return oddSheet(); }
+  if (b.dataset.emcat) { const [id, c] = b.dataset.emcat.split('|'); return emCat(id, c); }
   if (b.dataset.emset) { const [id, c] = b.dataset.emset.split('|'); return emSet(id, !!c); }
   if (b.dataset.akr) { const [r, m] = b.dataset.akr.split('|'); return gajiSheet(+r, m); }
   if (b.dataset.rutin) return rutinSheet(b.dataset.rutin === 'new' ? null : +b.dataset.rutin);
@@ -5487,6 +5502,7 @@ function demoApi(pin, action, p) {
     else DB.rutin.push({ akr: !!p.akr, row: Math.max(1, ...DB.rutin.map(r => r.row)) + 1, jenis: p.jenis || 'Pindah', note: p.note || 'Jatah bulanan', dari: p.dari, ke: p.ke, amount: p.amount, day: p.day, last: p.last || DB.today.slice(0, 7), oleh: who });
   }
   else if (action === 'emailset') {}
+  else if (action === 'emailcat') DB.tx.find(t => t.id === p.id).cat = p.cat;
   else if (action === 'bellset') { const b = (DB.bell = DB.bell || {})[who] = (DB.bell[who] || { ok: [], lihat: [] }); if (p.ok) b.ok = b.ok.concat(p.ok); if (p.lihat) b.lihat = p.lihat; }
   else if (action === 'gajicair') {
     const r = DB.rutin.find(x => x.row === p.row);
